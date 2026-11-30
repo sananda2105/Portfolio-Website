@@ -1,0 +1,409 @@
+import CaseStudyShell from '@/components/CaseStudyShell';
+import Link from 'next/link';
+
+export const metadata = {
+  title: 'A change that sticks · Sananda Sengupta',
+  description:
+    'Sustainable menstrual products awareness campaign: exploring how sustainable menstrual products can be a viable option for women in rural Rajasthan.',
+};
+
+export default function SmpCaseStudyPage() {
+  return (
+    <CaseStudyShell>
+      <section className="cover sec" aria-label="Cover">
+        <div className="wrap">
+          <h1 className="H rv">
+            Sustainable
+            <br />
+            menstrual
+            <br />
+            products
+            <br />
+            awareness
+            <br />
+            campaign
+          </h1>
+          <div className="low">
+            <div className="rv">
+              <p className="small">
+                Exploring how sustainable menstrual products can be a viable
+                option for women in rural Rajasthan through field research,
+                narrative exploration, observation and on-ground testing.
+              </p>
+              <dl className="facts">
+                <div>
+                  <dt>Role</dt>
+                  <dd className="todo">To add</dd>
+                </div>
+                <div>
+                  <dt>Team</dt>
+                  <dd className="todo">To add</dd>
+                </div>
+                <div>
+                  <dt>Timeline</dt>
+                  <dd className="todo">To add</dd>
+                </div>
+                <div>
+                  <dt>Location</dt>
+                  <dd>Rural Rajasthan</dd>
+                </div>
+              </dl>
+            </div>
+            <p className="tag H rv">
+              A
+              <br />
+              change
+              <br />
+              that
+              <br />
+              sticks
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" style={{ paddingTop: 20 }}>
+        <div className="wrap">
+          <p className="k rv">The assumption.</p>
+          <p
+            className="rv"
+            style={{
+              fontSize: 'clamp(20px,2vw,26px)',
+              fontWeight: 500,
+              margin: 0,
+            }}
+          >
+            The answer seemed obvious.
+          </p>
+          <div
+            className="strike H rv"
+            role="img"
+            aria-label="Access, crossed out"
+          >
+            Access.
+            <i className="xl l1" aria-hidden="true" />
+            <i className="xl l2" aria-hidden="true" />
+          </div>
+          <p className="k rv" style={{ maxWidth: '20ch' }}>
+            The first conversation changed everything
+          </p>
+          <p className="quote rv">&ldquo;We already use pads.&rdquo;</p>
+        </div>
+      </section>
+
+      <section className="sec" style={{ paddingTop: 20 }}>
+        <div className="wrap">
+          <div className="found">
+            <div>
+              <p className="k rv">What we found</p>
+              <h2 className="H rv">There wasn&rsquo;t an access gap.</h2>
+              <h2 className="H rv" style={{ marginTop: 44 }}>
+                The barriers are quiet.
+                <br />
+                <span className="r">But deep.</span>
+              </h2>
+              <p className="small rv" style={{ marginTop: 28 }}>
+                Through conversations, and observations, three barriers kept
+                showing up.
+              </p>
+            </div>
+            <div className="cluster">
+              <div className="cv" id="cv-notes">
+                <div
+                  className="note stk t1"
+                  style={{ '--rot': '-4deg' }}
+                >
+                  <span className="n">01.</span>
+                  <h3>Lack of privacy.</h3>
+                  <p>
+                    Privacy was a major concern when washing and drying
+                    menstrual cloths.
+                  </p>
+                </div>
+                <div
+                  className="note stk t3"
+                  style={{ '--rot': '-12deg' }}
+                >
+                  <span className="n">03.</span>
+                  <h3>Awareness gap</h3>
+                  <p>
+                    They lacked information about reusable alternatives and
+                    their care.
+                  </p>
+                </div>
+                <div
+                  className="note stk t2"
+                  style={{ '--rot': '5deg' }}
+                >
+                  <span className="n">02.</span>
+                  <h3>Disposal anxiety</h3>
+                  <p>
+                    Women expressed confusion and stress around disposing used
+                    menstrual products.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div className="people">
+            <div className="person rv">
+              <h3>Riya</h3>
+              <p className="age">17</p>
+              <p className="role">Student</p>
+              <p className="qm" aria-hidden="true">
+                &ldquo;
+              </p>
+              <blockquote>I cant dry menstrual cloths outside.</blockquote>
+            </div>
+            <div className="person rv">
+              <h3>Sunita</h3>
+              <p className="age">34</p>
+              <p className="role">Homemaker</p>
+              <p className="qm" aria-hidden="true">
+                &ldquo;
+              </p>
+              <blockquote>
+                If I burn them, there&rsquo;s smoke. If I bury them the animals
+                dig it up.
+              </blockquote>
+            </div>
+            <div className="person rv">
+              <h3>Anita</h3>
+              <p className="age">40</p>
+              <p className="role">Facilitator</p>
+              <p className="qm" aria-hidden="true">
+                &ldquo;
+              </p>
+              <blockquote>
+                People stop listening the moment the topic is uncomfortable.
+              </blockquote>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec dark">
+        <div className="wrap">
+          <p className="k rv">Reframing.</p>
+          <h2 className="H rv">The question changed.</h2>
+          <p className="lede rv">
+            At first, the goal was to improve access to menstrual products.
+            <br />
+            Research revealed a different challenge. Awareness needed to address
+            the realities of using them.
+          </p>
+          <p className="hmw rv">
+            How might we create culturally sensitive, easy to understand,
+            educational resources that builds menstrual awareness among women,
+            reduces social stigma and empowers them to manage their periods with
+            confidence and dignity?
+          </p>
+          <div className="labels">
+            <div className="cv" id="cv-labels" aria-hidden="true">
+              <span
+                className="stk a"
+                style={{ '--rot': '2deg' }}
+              >
+                Posters
+              </span>
+              <span
+                className="stk b"
+                style={{ '--rot': '-2deg' }}
+              >
+                Murals
+              </span>
+              <span
+                className="stk c"
+                style={{
+                  '--rot': '0deg',
+                  flexDirection: 'column',
+                }}
+              >
+                Facilitated
+                <span style={{ position: 'static' }}>discussions</span>
+              </span>
+              <span
+                className="stk d"
+                style={{ '--rot': '-9deg' }}
+              >
+                Brochures
+              </span>
+              <span
+                className="stk e"
+                style={{ '--rot': '8deg' }}
+              >
+                Street plays
+              </span>
+            </div>
+          </div>
+          <p className="sr" style={{ position: 'absolute', left: -9999 }}>
+            Approaches explored: posters, murals, facilitated discussions,
+            brochures, street plays.
+          </p>
+          <div className="explore">
+            <p className="small rv">
+              Brainstroming multiple ways to address the barriers through
+              communication, access and community engagement
+            </p>
+            <h2 className="H rv">
+              Exploring
+              <br />
+              <span className="r">different</span>
+              <br />
+              approaches.
+            </h2>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <div className="ptest">
+            <div>
+              <p className="k rv">Testing.</p>
+              <h2 className="H rv">
+                The
+                <br />
+                poster
+                <br />
+                test.
+              </h2>
+              <p className="sub rv">That didn&rsquo;t work.</p>
+              <p className="small rv">
+                Upon putting up the posters, a pattern emerged in people&rsquo;s
+                reactions. It became a lesson about format and context.
+              </p>
+            </div>
+            <figure className="rv" style={{ margin: 0 }}>
+              <img
+                src="/assets/work/smp/posters.webp"
+                alt="Two campaign posters: one for reusable period pads, one showing a woman holding period underwear with a Hindi caption"
+                loading="lazy"
+              />
+            </figure>
+          </div>
+          <div className="three rv">
+            <span>Too public.</span>
+            <span>Too visible</span>
+            <span>Too uncomfortable.</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec redb">
+        <div className="wrap">
+          <p className="k rv">Testing.</p>
+          <h2 className="H one rv" style={{ maxWidth: '14ch' }}>
+            They not only needed more information.
+          </h2>
+          <h2 className="H rv" style={{ maxWidth: '15ch', marginTop: 30 }}>
+            They needed a safer, private way to engage with it.
+          </h2>
+        </div>
+      </section>
+
+      <section className="sec">
+        <div className="wrap">
+          <div className="again">
+            <div>
+              <p className="k rv">Trying again.</p>
+              <h2 className="H rv">
+                This
+                <br />
+                time
+                <br />
+                <span className="r">
+                  people
+                  <br />
+                  stopped.
+                </span>
+              </h2>
+              <p className="small rv">
+                We returned to village, with a new format. This time, the
+                villagers were interested in having a discussion. Brochures
+                allowed them to keep it private, and revisit information in the
+                future.
+              </p>
+            </div>
+            <div className="pros">
+              <div className="rv">
+                <h3>Private.</h3>
+                <p>Can be read in private.</p>
+              </div>
+              <div className="rv">
+                <h3>Portable.</h3>
+                <p>Easy to carry, easy to keep.</p>
+              </div>
+              <div className="rv">
+                <h3>Revisitable</h3>
+                <p>Information that can be revisited.</p>
+              </div>
+            </div>
+          </div>
+          <figure
+            className="media rv"
+            style={{ marginLeft: 0, marginRight: 0 }}
+          >
+            <img
+              src="/assets/work/smp/brochures.webp"
+              alt="Four Hindi brochure panels: how to use period underwear, the cover, a comparison of sustainable products against disposable pads, and how to use reusable pads"
+              loading="lazy"
+            />
+          </figure>
+        </div>
+      </section>
+
+      <section className="sec white">
+        <div className="wrap">
+          <p className="k rv">The outcome.</p>
+          <div className="shift H rv">Shift.</div>
+          <div className="out">
+            <h2 className="H rv">
+              From passive
+              <br />
+              awareness
+              <span className="gap r">
+                to active
+                <br />
+                curiousity.
+              </span>
+            </h2>
+            <p className="small rv">
+              Women began asking questions, sharing concerns, and exploring
+              alternatives on their own terms.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec dark closing">
+        <div className="wrap">
+          <p className="k rv">Design beyond education.</p>
+          <h2 className="H rv">
+            Designing for sensitive topics isn&rsquo;t just about education.
+          </h2>
+          <p className="H big rv">Its about diginity.</p>
+        </div>
+      </section>
+
+      <section className="next">
+        <div className="wrap">
+          <Link className="nc" href="/#work">
+            <div>
+              <p className="k">Next case study</p>
+              <h2>Kintsugi</h2>
+              <p>
+                Turning repair into identity, so sustainable choices feel
+                personal instead of dutiful.
+              </p>
+            </div>
+            <img src="/assets/work/kintsugi.webp" alt="" loading="lazy" />
+          </Link>
+          <Link className="back" href="/#work">
+            &larr; Back to all work
+          </Link>
+        </div>
+      </section>
+    </CaseStudyShell>
+  );
+}
