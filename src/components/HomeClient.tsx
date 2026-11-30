@@ -49,11 +49,15 @@ export default function HomeClient() {
     toastTimerRef.current = window.setTimeout(() => setToastMsg(''), 1800);
   };
 
-  // Lazy-mount persistent Three.js WebGL canvas after first paint (unless reduced motion)
+  // Lazy-mount persistent Three.js WebGL canvas after loader/first paint (unless reduced motion)
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return;
-    const id = window.setTimeout(() => setMountWebGL(true), 250);
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('ss-loader') === '1';
+    } catch {}
+    const id = window.setTimeout(() => setMountWebGL(true), seen ? 250 : 2500);
     return () => window.clearTimeout(id);
   }, []);
 
@@ -73,68 +77,33 @@ export default function HomeClient() {
     const flower = $('flower');
     const copy = $('copy');
     const loader = $('loader');
-    const lc = $('lc') as HTMLCanvasElement | null;
 
-    if (!main || !svg || !r3 || !fishG || !flower || !copy || !loader || !lc) return;
+    if (!main || !svg || !r3 || !fishG || !flower || !copy || !loader) return;
 
     const R = [r3];
-    const lx = lc.getContext('2d');
 
-    /* loader */
+    /* loader (GPU-composited CSS transform/opacity animations) */
+    let loaderTimers: number[] = [];
     function runLoader() {
-      if (!lx || !loader || !lc) return;
-      const loaderEl = loader;
-      const lcEl = lc;
+      const loaderEl = loader!;
       document.body.classList.add('loading');
-      loaderEl.classList.remove('gone');
-      loaderEl.style.setProperty('--r', '0px');
+      loaderEl.classList.remove('gone', 'fade', 'play');
       if (reduce) {
         loaderEl.classList.add('gone');
         document.body.classList.remove('loading');
         return;
       }
-      const d = Math.min(window.devicePixelRatio || 1, 2);
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      lcEl.width = W * d;
-      lcEl.height = H * d;
-      lx.setTransform(d, 0, 0, d, 0, 0);
-      const cx = W / 2;
-      const cy = H / 2;
-      const maxR = Math.hypot(W, H) / 2 + 20;
-      const t0 = performance.now();
-
-      function step(now: number) {
-        if (!lx) return;
-        const t = now - t0;
-        lx.clearRect(0, 0, W, H);
-        if (t < 420) {
-          const k = t / 420;
-          lx.fillStyle = 'rgba(239,233,220,.9)';
-          lx.beginPath();
-          lx.ellipse(cx, lerp(H * 0.18, cy, k * k), 3, 3 + k * 3, 0, 0, 6.283);
-          lx.fill();
-        } else {
-          for (const o of [0, 170, 340]) {
-            const tt = t - 420 - o;
-            if (tt < 0) continue;
-            const a = Math.max(0, 0.55 - tt / 1400);
-            lx.strokeStyle = 'rgba(239,233,220,' + a.toFixed(3) + ')';
-            lx.lineWidth = 1.2;
-            lx.beginPath();
-            lx.arc(cx, cy, tt * 0.55, 0, 6.283);
-            lx.stroke();
-          }
-        }
-        if (t > 700) {
-          const k = Math.min(1, (t - 700) / 800);
-          loaderEl.style.setProperty('--r', (ease(k) * maxR).toFixed(1) + 'px');
-          if (k > 0.35) document.body.classList.remove('loading');
-        }
-        if (t < 1500) requestAnimationFrame(step);
-        else loaderEl.classList.add('gone');
-      }
-      requestAnimationFrame(step);
+      void loaderEl.offsetWidth;
+      loaderEl.classList.add('play');
+      loaderTimers.push(
+        window.setTimeout(() => {
+          loaderEl.classList.add('fade');
+          document.body.classList.remove('loading');
+        }, 1350),
+        window.setTimeout(() => {
+          loaderEl.classList.add('gone');
+        }, 2450),
+      );
     }
 
     let seen = false;
@@ -488,9 +457,9 @@ export default function HomeClient() {
         pts = [
           [0.1 * W, -10],
           [0.05 * W, h.h * 0.36],
-          [0.075 * W, h.h * 0.84],
-          [0.24 * W, h.h * 0.99],
-          [0.64 * W, a.top + a.h * 0.16],
+          [0.08 * W, h.h * 0.85],
+          [0.34 * W, h.h * 1.01],
+          [0.66 * W, a.top + a.h * 0.16],
           [0.8 * W, a.top + a.h * 0.5],
           [0.58 * W, a.top + a.h * 0.92],
           [0.18 * W, w.top + w.h * 0.14],
@@ -700,6 +669,7 @@ export default function HomeClient() {
     if (ce) ro.observe(ce);
 
     return () => {
+      loaderTimers.forEach((id) => window.clearTimeout(id));
       cancelAnimationFrame(rafId);
       window.removeEventListener('hashchange', route);
       window.removeEventListener('scroll', onScroll);
@@ -831,7 +801,10 @@ export default function HomeClient() {
       {mountWebGL && <WaterCanvas />}
 
       <div className="loader" id="loader" aria-hidden="true">
-        <canvas id="lc" />
+        <span className="drop" />
+        <span className="rip r1" />
+        <span className="rip r2" />
+        <span className="rip r3" />
       </div>
 
       <a className="skip" href="#work">
