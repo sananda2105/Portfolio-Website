@@ -1,4 +1,4 @@
-# Sananda Sengupta — River Portfolio
+# Sananda Sengupta 
 
 A personal UX / interaction design portfolio built with **Next.js (App Router, static export)**, **MDX**, **Three.js (`@react-three/fiber`)**, and **WebGL**, structured around a continuous scroll down a Bengal river.
 
