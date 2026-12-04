@@ -15,7 +15,7 @@ main>section{position:relative;z-index:1}
 .lbl{font-size:13px;color:var(--muted);margin:0 0 12px}
 h2.big{font-size:clamp(32px,4vw,48px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
 /* firefly hero & menu (aligned with FireflyHero.dc.html) */
-.hero{position:relative;z-index:2;min-height:100vh;min-height:100dvh;overflow:hidden;background:#0E1412;color:var(--ink)}
+.hero{position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;color:var(--ink)}
 .fly-profile{position:absolute;left:clamp(20px,3.2vw,40px);bottom:clamp(32px,7vh,56px);max-width:min(920px,calc(100vw - 40px));z-index:2}
 .fly-hello{margin:0 0 10px;font-size:15px;color:#b6b8aa}
 .fly-name{margin:0;font-family:var(--font-fraunces),'Fraunces',Georgia,serif;font-weight:300;font-size:clamp(46px,8.75vw,112px);line-height:.95;color:#EFE9DC}
