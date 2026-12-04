@@ -3,11 +3,14 @@
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { CASE_STUDIES, PROCESS_STEPS } from '@/data/portfolio';
+import { type CaseStudyCard } from '@/data/portfolio';
 import { useAmbientRiverAudio } from '@/hooks/useAmbientRiverAudio';
+import AboutPondSection from './AboutPondSection';
 import FireflyHero from './FireflyHero';
-import LotusCanvas from './LotusCanvas';
-import RiverOverlay from './RiverOverlay';
+import FishEncounter from './FishEncounter';
+import ProcessJourney from './ProcessJourney';
+import RiverAtmosphere from './RiverAtmosphere';
+import SelectedWorkJourney from './SelectedWorkJourney';
 
 const WaterCanvas = dynamic(() => import('./WaterCanvas'), { ssr: false });
 
@@ -36,7 +39,7 @@ export default function HomeClient() {
 
   const { sndOn, toggleSound } = useAmbientRiverAudio(showToast);
 
-  // Lazy-mount persistent Three.js WebGL canvas after firefly entrance
+  // Lazy-mount persistent Three.js WebGL caustics/ripples after firefly entrance
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return;
@@ -44,35 +47,24 @@ export default function HomeClient() {
     return () => window.clearTimeout(id);
   }, []);
 
-  // Scroll reveals, sea wave edge, and #archive hash redirect
+  // Scroll reveals for Contact and #archive hash redirect
   useEffect(() => {
-    const $ = (id: string) => document.getElementById(id);
-
-    const revealSecs = (
-      [
-        ['work', '.lbl,h2,.intro,.card'],
-        ['process', '.lbl,h2,.intro,.steps li'],
-        ['contact', '.in>*,.foot,.legal'],
-      ] as const
-    )
-      .map(([id, sel]) => {
-        const el = $(id);
-        if (!el) return null;
-        [...el.querySelectorAll<HTMLElement>(sel)].forEach((e, i) => {
+    const contactEl = document.getElementById('contact');
+    if (contactEl) {
+      [...contactEl.querySelectorAll<HTMLElement>('.in>*,.foot,.legal')].forEach(
+        (e, i) => {
           e.classList.add('rv');
           e.style.setProperty('--d', (Math.min(i, 8) * 0.1).toFixed(2) + 's');
-        });
-        return el;
-      })
-      .filter((el): el is HTMLElement => Boolean(el));
+        },
+      );
+    }
 
     function checkReveal() {
+      if (!contactEl) return;
       const h = window.innerHeight;
-      for (const el of revealSecs) {
-        const t = el.getBoundingClientRect().top;
-        if (t < h * 0.72) el.classList.add('shown');
-        else if (t > h * 0.88) el.classList.remove('shown');
-      }
+      const t = contactEl.getBoundingClientRect().top;
+      if (t < h * 0.78) contactEl.classList.add('shown');
+      else if (t > h * 0.92) contactEl.classList.remove('shown');
     }
 
     function route() {
@@ -80,13 +72,6 @@ export default function HomeClient() {
         router.replace('/archive');
       }
     }
-
-    document
-      .querySelector<HTMLElement>('.contact')
-      ?.style.setProperty(
-        '--wave',
-        "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cpath d='M0 90V45C200 90 400 20 600 50S1000 85 1200 40V90Z' fill='%23123230'/%3E%3C/svg%3E\")",
-      );
 
     window.addEventListener('hashchange', route);
     window.addEventListener('scroll', checkReveal, { passive: true });
@@ -111,27 +96,27 @@ export default function HomeClient() {
     return () => window.removeEventListener('keydown', onKey);
   }, [veilState.open]);
 
-  const handleCardClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    card: (typeof CASE_STUDIES)[number],
-  ) => {
-    e.preventDefault();
-    lastCardRef.current = e.currentTarget;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    setVeilState({
-      open: true,
-      title: card.title,
-      hasPage: card.ready,
-      x: (e.clientX || window.innerWidth / 2) + 'px',
-      y: (e.clientY || window.innerHeight / 2) + 'px',
-    });
+  const handleCardClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>, card: CaseStudyCard) => {
+      e.preventDefault();
+      lastCardRef.current = e.currentTarget;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setVeilState({
+        open: true,
+        title: card.title,
+        hasPage: card.ready,
+        x: (e.clientX || window.innerWidth / 2) + 'px',
+        y: (e.clientY || window.innerHeight / 2) + 'px',
+      });
 
-    if (card.ready) {
-      window.setTimeout(() => router.push(card.href), reduce ? 0 : 650);
-    } else {
-      window.setTimeout(() => veilBackRef.current?.focus(), reduce ? 0 : 500);
-    }
-  };
+      if (card.ready) {
+        window.setTimeout(() => router.push(card.href), reduce ? 0 : 650);
+      } else {
+        window.setTimeout(() => veilBackRef.current?.focus(), reduce ? 0 : 500);
+      }
+    },
+    [router],
+  );
 
   const handleCopyEmail = async () => {
     const btn = copyEmailBtnRef.current;
@@ -149,6 +134,7 @@ export default function HomeClient() {
 
   return (
     <>
+      <RiverAtmosphere />
       {mountWebGL && <WaterCanvas />}
 
       <a className="skip" href="#work">
@@ -182,124 +168,23 @@ export default function HomeClient() {
       </button>
 
       <main id="main">
-        <RiverOverlay />
-
         <FireflyHero
           onResumeClick={() => showToast('Your resume PDF opens here.')}
         />
 
-        <section className="about" id="about" aria-labelledby="about-h">
-          <LotusCanvas />
-          <div className="copy" id="copy">
-            <p className="lbl">
-              <span className="chap">II · The still pond</span>About my approach
-            </p>
-            <h2 className="big serif" id="about-h">
-              Ask first, build second.
-            </h2>
-            <p>
-              I&apos;m a third-year interaction design student who starts with
-              people, not pixels. Interviews, observation, diary studies and
-              usage data tell me who a design is for and where the current
-              experience gets in their way.
-            </p>
-            <p>
-              Team projects with <b>real constraints</b> (accessibility needs,
-              tight timelines, stakeholders who disagree) taught me to document
-              decisions, test rough prototypes early, and let evidence settle
-              arguments.
-            </p>
-            <ul className="tags" aria-label="Skills">
-              <li>Interaction design</li>
-              <li>User research</li>
-              <li>Design thinking</li>
-              <li>Prototyping</li>
-              <li>Accessibility</li>
-            </ul>
-          </div>
-        </section>
+        <AboutPondSection />
 
-        <section className="work" id="work" aria-labelledby="work-h">
-          <p className="lbl">
-            <span className="chap">III · The current</span>Selected work
-          </p>
-          <h2 className="big serif" id="work-h">
-            Case studies
-          </h2>
-          <p className="intro">
-            Three projects, from fieldwork in rural Rajasthan to app concepts
-            built solo.
-          </p>
-          <div className="grid">
-            {CASE_STUDIES.map((card) => (
-              <a
-                key={card.slug}
-                className="card"
-                href={card.href}
-                data-title={card.title}
-                onClick={(e) => handleCardClick(e, card)}
-              >
-                <div className="im">
-                  <img src={card.image} alt={card.alt} />
-                </div>
-                <div className="tx">
-                  <h3>{card.title}</h3>
-                  <p className="kind">{card.kind}</p>
-                  <p className="one">{card.summary}</p>
-                  <span className="go">Read case study &rarr;</span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
+        <SelectedWorkJourney onCardClick={handleCardClick} />
 
-        <section className="process" id="process" aria-labelledby="proc-h">
-          <p className="lbl">
-            <span className="chap">IV · The delta</span>Design process
-          </p>
-          <h2 className="big serif" id="proc-h">
-            Patience, then precision.
-          </h2>
-          <p className="intro">
-            Six steps I return to on every project. The order flexes; the
-            evidence doesn&apos;t.
-          </p>
-          <ol className="steps">
-            {PROCESS_STEPS.map((step) => (
-              <li key={step.num}>
-                <span className="num serif">{step.num}</span>
-                <div className="what">
-                  <h3 className="serif">{step.title}</h3>
-                  <p>{step.description}</p>
-                </div>
-                <p className="eg">
-                  {step.exampleProject && (
-                    <>
-                      <span>In practice</span>
-                      {step.num === '01' ? (
-                        <>
-                          {step.exampleText}
-                          <i>{step.exampleProject}</i>.
-                        </>
-                      ) : (
-                        <>
-                          <i>{step.exampleProject}</i>
-                          {step.exampleText}
-                        </>
-                      )}
-                    </>
-                  )}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <FishEncounter />
+
+        <ProcessJourney />
 
         <section className="contact" id="contact" aria-labelledby="contact-h">
           <div className="in">
             <p className="lbl" style={{ color: '#b9cbc3' }}>
-              <span className="chap">V · The sea</span>Where the river meets the
-              sea
+              <span className="chap">V · The open sea</span>Where the river
+              meets the sea
             </p>
             <h2 className="serif" id="contact-h">
               Let&apos;s create something meaningful together.

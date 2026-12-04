@@ -3,6 +3,12 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  DAWN_STOPS,
+  HERO_COPY,
+  NAV_DESTINATIONS,
+  SELF_PORTRAIT_CONFIG,
+} from '@/config/ecosystem';
+import {
   ACTIVE_LIGHTING_PRESET,
   FIREFLY_SEEDS,
   GATHER_REF,
@@ -46,6 +52,20 @@ interface LayoutMetrics {
   spawn: [number, number][];
 }
 
+function samplePresence(scrollP: number): number {
+  const p = Math.max(0, Math.min(1, scrollP));
+  for (let i = 0; i < DAWN_STOPS.length - 1; i++) {
+    const a = DAWN_STOPS[i];
+    const b = DAWN_STOPS[i + 1];
+    if (p >= a.at && p <= b.at) {
+      const span = b.at - a.at || 1;
+      const t = (p - a.at) / span;
+      return a.fireflyPresence + (b.fireflyPresence - a.fireflyPresence) * t;
+    }
+  }
+  return DAWN_STOPS[DAWN_STOPS.length - 1].fireflyPresence;
+}
+
 export default function FireflyHero({
   onResumeClick,
 }: {
@@ -53,9 +73,11 @@ export default function FireflyHero({
 }) {
   const [open, setOpen] = useState(false);
   const [ready, setReady] = useState(false);
+  const [scrolledPastHero, setScrolledPastHero] = useState(false);
 
   const rootRef = useRef<HTMLElement | null>(null);
   const profileRef = useRef<HTMLDivElement | null>(null);
+  const portraitRef = useRef<HTMLDivElement | null>(null);
   const darkRef = useRef<HTMLCanvasElement | null>(null);
   const bodiesRef = useRef<HTMLCanvasElement | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -69,12 +91,14 @@ export default function FireflyHero({
     t: number;
     last: number;
     raf: number;
-    op: [number, number, number, number];
+    op: number[];
     open: boolean;
     hov: number;
     rm: boolean;
     ds: number;
     dpr: number;
+    scrollP: number;
+    pastHero: boolean;
     kick: () => void;
     send: (mode: FireflyMode, lagKey: 'lg' | 'lm' | 'lc') => void;
     wake: () => void;
@@ -83,6 +107,7 @@ export default function FireflyHero({
   const measureLayout = useCallback((): LayoutMetrics | null => {
     const root = rootRef.current;
     const profile = profileRef.current;
+    const portrait = portraitRef.current;
     if (!root) return null;
 
     const rootRect = root.getBoundingClientRect();
@@ -106,8 +131,8 @@ export default function FireflyHero({
 
     let profLeft = 40 * (W / REF_VIEWPORT.W);
     let profTop = H - 260 * (H / REF_VIEWPORT.H);
-    let profW = Math.min(900, W * 0.72);
-    let profH = 204 * (H / REF_VIEWPORT.H);
+    let profW = Math.min(720, W * 0.56);
+    let profH = 220 * (H / REF_VIEWPORT.H);
 
     if (profile) {
       const pr = profile.getBoundingClientRect();
@@ -117,28 +142,42 @@ export default function FireflyHero({
       profH = Math.max(120, pr.height);
     }
 
+    // Include reserved portrait area when gathering if portrait is active or on desktop
+    let gatherW = profW;
+    if (SELF_PORTRAIT_CONFIG.src && portrait) {
+      const ptr = portrait.getBoundingClientRect();
+      gatherW = Math.max(profW, ptr.right - rootRect.left - profLeft);
+    }
+
     const gather: [number, number][] = GATHER_REF.map(([gx, gy]) => {
       const nx = (gx - 40) / 900;
       const ny = (gy - 540) / 204;
       return [
-        Math.max(24, Math.min(W - 24, profLeft + nx * profW)),
+        Math.max(24, Math.min(W - 24, profLeft + nx * gatherW)),
         Math.max(24, Math.min(H - 24, profTop + ny * profH)),
       ];
     });
 
-    const links: [number, number][] = LINKS_REF.map(([lx, ly], k) => {
+    const linkCount = NAV_DESTINATIONS.length;
+    const links: [number, number][] = NAV_DESTINATIONS.map((_, k) => {
       const el = linkRefs.current[k];
       if (el) {
         const lr = el.getBoundingClientRect();
-        const cx = lr.right - Math.min(80, lr.width * 0.24) - rootRect.left;
-        const cy = lr.top + lr.height * 0.5 - rootRect.top;
+        // When menu is fixed in viewport, measure relative to viewport (0, 0)
+        const cx = lr.right - Math.min(80, lr.width * 0.24);
+        const cy = lr.top + lr.height * 0.5;
         return [cx, cy];
       }
-      return [(lx / REF_VIEWPORT.W) * W, (ly / REF_VIEWPORT.H) * H];
+      const refIdx = Math.min(LINKS_REF.length - 1, k);
+      return [
+        (LINKS_REF[refIdx][0] / REF_VIEWPORT.W) * W,
+        ((140 + k * 76) / REF_VIEWPORT.H) * H,
+      ];
     });
 
-    const menu: [number, number, number][] = MENU_REF.map(([mx, my, k]) => {
-      const refL = LINKS_REF[k];
+    const menu: [number, number, number][] = MENU_REF.map(([mx, my], i) => {
+      const k = i % linkCount;
+      const refL = LINKS_REF[MENU_REF[i][2]];
       const curL = links[k];
       return [
         curL[0] + (mx - refL[0]) * scale,
@@ -184,12 +223,14 @@ export default function FireflyHero({
       t: 0,
       last: 0,
       raf: 0,
-      op: [0, 0, 0, 0] as [number, number, number, number],
+      op: NAV_DESTINATIONS.map(() => 0),
       open: false,
       hov: -1,
       rm,
       ds,
       dpr,
+      scrollP: 0,
+      pastHero: false,
       kick: () => {},
       send: (_mode: FireflyMode, _lagKey: 'lg' | 'lm' | 'lc') => {},
       wake: () => {},
@@ -207,6 +248,14 @@ export default function FireflyHero({
     function targetFor(f: Firefly, m: LayoutMetrics): [number, number] {
       const t = sim.t;
       if (f.mode === 'scatter') {
+        if (sim.pastHero && !sim.open && f.i % 4 === 0) {
+          // Gentle downstream environmental guidance drift
+          const base = m.scatter[f.i];
+          return [
+            base[0] + Math.sin(t * 0.45 + f.ph) * 48 * m.scale,
+            base[1] + Math.cos(t * 0.35 + f.ph * 1.2) * 32 * m.scale,
+          ];
+        }
         const p = m.scatter[f.i];
         return [p[0], p[1]];
       }
@@ -245,10 +294,13 @@ export default function FireflyHero({
       const b = bd.getContext('2d');
       if (!x || !b) return;
 
+      // Darkness mask: full darkness in hero, restrained focus dim (0.76) when menu opened downstream
+      const darkStrength =
+        sim.open && sim.pastHero ? light.max * 0.78 : light.max;
       const s = sim.ds;
       x.globalCompositeOperation = 'source-over';
       x.clearRect(0, 0, dk.width, dk.height);
-      x.fillStyle = `rgba(${light.dark[0]},${light.dark[1]},${light.dark[2]},${light.max})`;
+      x.fillStyle = `rgba(${light.dark[0]},${light.dark[1]},${light.dark[2]},${darkStrength})`;
       x.fillRect(0, 0, dk.width, dk.height);
       x.globalCompositeOperation = 'destination-out';
 
@@ -281,14 +333,22 @@ export default function FireflyHero({
       b.setTransform(sim.dpr, 0, 0, sim.dpr, 0, 0);
       b.clearRect(0, 0, m.W, m.H);
       const szScale = Math.max(0.75, m.scale);
+      const envPresence = samplePresence(sim.scrollP);
 
       for (const f of sim.F) {
-        if (!f.on || f.vis < 0.01) continue;
+        if (!f.on) continue;
+        let vis = f.vis;
+        if (sim.pastHero && !sim.open) {
+          // Only a few guide fireflies appear downstream, fading completely by Contact
+          vis = f.i % 4 === 0 ? envPresence * 0.65 : 0;
+        }
+        if (vis < 0.01) continue;
+
         const fl = Math.pow(
           0.5 + 0.5 * Math.sin(sim.t * f.ff * 6.283 + f.ph),
           3,
         );
-        const a = f.vis * f.br * (0.45 + 0.55 * fl);
+        const a = vis * f.br * (0.45 + 0.55 * fl);
         const r = f.sz * szScale;
         const g = b.createRadialGradient(f.x, f.y, 0, f.x, f.y, r * 5);
         g.addColorStop(0, `rgba(255,232,150,${0.32 * a})`);
@@ -303,7 +363,7 @@ export default function FireflyHero({
         b.fill();
       }
 
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < NAV_DESTINATIONS.length; k++) {
         const el = linkRefs.current[k];
         if (el) el.style.opacity = sim.op[k].toFixed(3);
       }
@@ -311,6 +371,7 @@ export default function FireflyHero({
 
     function tick(now: number) {
       sim.raf = 0;
+      if (document.hidden) return;
       const m = sim.L;
       if (!m) return;
 
@@ -324,6 +385,8 @@ export default function FireflyHero({
         scatter: 2.0,
         menu: 2.2,
       };
+      const envPresence = samplePresence(sim.scrollP);
+      const guideActive = sim.pastHero && !sim.open && envPresence > 0.02;
 
       for (const f of sim.F) {
         if (!f.on) {
@@ -339,7 +402,7 @@ export default function FireflyHero({
           f.rest = false;
         }
         if (f.pend) busy = true;
-        if (f.rest) {
+        if (f.rest && !(guideActive && f.i % 4 === 0)) {
           if (f.vis > 0.001) {
             f.vis = Math.max(0, f.vis - dt * 0.7);
             busy = true;
@@ -374,6 +437,7 @@ export default function FireflyHero({
 
         if (
           f.mode === 'scatter' &&
+          !guideActive &&
           d < 4 * kScale &&
           Math.hypot(f.vx, f.vy) < 20
         ) {
@@ -393,7 +457,11 @@ export default function FireflyHero({
 
       if (sim.phase === 'intro') {
         const all = sim.F.every(
-          (f) => f.on && f.mode === 'gather' && f.d !== undefined && f.d < 60 * m.scale,
+          (f) =>
+            f.on &&
+            f.mode === 'gather' &&
+            f.d !== undefined &&
+            f.d < 60 * m.scale,
         );
         if (all || now - sim.t0 > 6500) {
           sim.phase = 'lit';
@@ -402,7 +470,7 @@ export default function FireflyHero({
         }
       }
 
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < NAV_DESTINATIONS.length; k++) {
         let s = 0;
         if (sim.open) {
           for (const f of sim.F) {
@@ -411,12 +479,12 @@ export default function FireflyHero({
                 0,
                 1 -
                   Math.hypot(f.x - m.links[k][0], f.y - m.links[k][1]) /
-                    (190 * m.scale),
+                    (210 * m.scale),
               );
             }
           }
         }
-        const tg = Math.min(1, s * 0.9);
+        const tg = Math.min(1, s * 0.95);
         const nv = tg > sim.op[k] ? tg : Math.max(tg, sim.op[k] - dt * 1.6);
         if (Math.abs(nv - sim.op[k]) > 0.0005) busy = true;
         sim.op[k] = nv;
@@ -427,7 +495,7 @@ export default function FireflyHero({
     }
 
     sim.kick = () => {
-      if (!sim.raf) {
+      if (!sim.raf && !document.hidden) {
         sim.last = 0;
         sim.raf = requestAnimationFrame(tick);
       }
@@ -471,7 +539,7 @@ export default function FireflyHero({
       const now = performance.now();
       sim.phase = 'intro';
       sim.t0 = now;
-      sim.op = [0, 0, 0, 0];
+      sim.op = NAV_DESTINATIONS.map(() => 0);
 
       sim.F.forEach((f, i) => {
         f.x = m.spawn[i][0];
@@ -503,6 +571,20 @@ export default function FireflyHero({
       sim.kick();
     }
 
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      sim.scrollP =
+        max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
+      const past = window.scrollY > window.innerHeight * 0.45;
+      if (past !== sim.pastHero) {
+        sim.pastHero = past;
+        setScrolledPastHero(past);
+      }
+      if (!sim.rm && (past || sim.open)) {
+        sim.kick();
+      }
+    };
+
     let rt = 0;
     const onResize = () => {
       window.clearTimeout(rt);
@@ -531,14 +613,23 @@ export default function FireflyHero({
       }, 80);
     };
 
+    const onVisibility = () => {
+      if (!document.hidden && !sim.rm) sim.kick();
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
+    document.addEventListener('visibilitychange', onVisibility);
     document.fonts?.ready.then(onResize);
     start();
+    onScroll();
 
     return () => {
       window.clearTimeout(rt);
       cancelAnimationFrame(sim.raf);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibility);
       simRef.current = null;
     };
   }, [measureLayout]);
@@ -585,6 +676,19 @@ export default function FireflyHero({
     sim.wake();
   };
 
+  const handleHashNav = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    e.preventDefault();
+    setMenuOpen(false);
+    const target = document.querySelector(href);
+    if (target) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+    }
+  };
+
   return (
     <section
       className={`hero${open ? ' menu-open' : ''}`}
@@ -593,9 +697,27 @@ export default function FireflyHero({
       ref={rootRef}
     >
       <div className="fly-profile" ref={profileRef}>
-        <p className="fly-hello">Hello, I&apos;m</p>
-        <h1 className="fly-name serif">Sananda Sengupta</h1>
-        <p className="fly-tag serif">Come downstream with me.</p>
+        <p className="fly-hello">{HERO_COPY.hello}</p>
+        <h1 className="fly-name serif">{HERO_COPY.name}</h1>
+        <p className="fly-philosophy">{HERO_COPY.philosophy}</p>
+        <p className="fly-tag serif">{HERO_COPY.invite}</p>
+      </div>
+
+      {/* Reserved 40-45% right-side space for the future self-portrait illustration */}
+      <div
+        className="fly-portrait-slot"
+        ref={portraitRef}
+        aria-hidden={!SELF_PORTRAIT_CONFIG.src}
+      >
+        {SELF_PORTRAIT_CONFIG.src && (
+          <img
+            src={SELF_PORTRAIT_CONFIG.src}
+            alt={SELF_PORTRAIT_CONFIG.alt}
+            style={{
+              transform: `translate(${SELF_PORTRAIT_CONFIG.offsetX}%, ${SELF_PORTRAIT_CONFIG.offsetY}%) scale(${SELF_PORTRAIT_CONFIG.scale})`,
+            }}
+          />
+        )}
       </div>
 
       <nav
@@ -604,75 +726,64 @@ export default function FireflyHero({
         className={`fly-menu${open ? ' open' : ''}`}
         aria-hidden={!open}
       >
-        <a
-          href="#work"
-          className="fl"
-          data-l="0"
-          ref={(el) => {
-            linkRefs.current[0] = el;
-          }}
-          tabIndex={open ? 0 : -1}
-          aria-current="page"
-          onMouseEnter={() => onEnterLink(0)}
-          onMouseLeave={onLeaveLink}
-          onFocus={() => onEnterLink(0)}
-          onBlur={onLeaveLink}
-          onClick={() => setMenuOpen(false)}
-        >
-          <span className="n">01</span>Work
-        </a>
-        <Link
-          href="/archive?tab=art"
-          className="fl"
-          data-l="1"
-          ref={(el) => {
-            linkRefs.current[1] = el;
-          }}
-          tabIndex={open ? 0 : -1}
-          onMouseEnter={() => onEnterLink(1)}
-          onMouseLeave={onLeaveLink}
-          onFocus={() => onEnterLink(1)}
-          onBlur={onLeaveLink}
-          onClick={() => setMenuOpen(false)}
-        >
-          <span className="n">02</span>Art
-        </Link>
-        <Link
-          href="/archive?tab=photo"
-          className="fl"
-          data-l="2"
-          ref={(el) => {
-            linkRefs.current[2] = el;
-          }}
-          tabIndex={open ? 0 : -1}
-          onMouseEnter={() => onEnterLink(2)}
-          onMouseLeave={onLeaveLink}
-          onFocus={() => onEnterLink(2)}
-          onBlur={onLeaveLink}
-          onClick={() => setMenuOpen(false)}
-        >
-          <span className="n">03</span>Photography
-        </Link>
-        <a
-          href="#resume"
-          className="fl"
-          data-l="3"
-          ref={(el) => {
-            linkRefs.current[3] = el;
-          }}
-          tabIndex={open ? 0 : -1}
-          onMouseEnter={() => onEnterLink(3)}
-          onMouseLeave={onLeaveLink}
-          onFocus={() => onEnterLink(3)}
-          onBlur={onLeaveLink}
-          onClick={(e) => {
-            e.preventDefault();
-            setMenuOpen(false);
-            onResumeClick();
-          }}
-        >
-          <span className="n">04</span>Resume ↗
-        </a>
+        {NAV_DESTINATIONS.map((item, idx) => {
+          const commonProps = {
+            className: 'fl',
+            'data-l': idx,
+            ref: (el: HTMLAnchorElement | null) => {
+              linkRefs.current[idx] = el;
+            },
+            tabIndex: open ? 0 : -1,
+            onMouseEnter: () => onEnterLink(idx),
+            onMouseLeave: onLeaveLink,
+            onFocus: () => onEnterLink(idx),
+            onBlur: onLeaveLink,
+          };
+
+          if (item.kind === 'route') {
+            return (
+              <Link
+                key={item.num}
+                href={item.href}
+                {...commonProps}
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className="n">{item.num}</span>
+                {item.label}
+              </Link>
+            );
+          }
+
+          if (item.kind === 'resume') {
+            return (
+              <a
+                key={item.num}
+                href={item.href}
+                {...commonProps}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setMenuOpen(false);
+                  onResumeClick();
+                }}
+              >
+                <span className="n">{item.num}</span>
+                {item.label}
+              </a>
+            );
+          }
+
+          return (
+            <a
+              key={item.num}
+              href={item.href}
+              {...commonProps}
+              onClick={(e) => handleHashNav(e, item.href)}
+            >
+              <span className="n">{item.num}</span>
+              {item.label}
+            </a>
+          );
+        })}
       </nav>
 
       <canvas
@@ -683,7 +794,7 @@ export default function FireflyHero({
       />
       <canvas
         ref={bodiesRef}
-        className={`fly-canvas${open ? ' open' : ''}`}
+        className={`fly-canvas${open ? ' open' : ''}${scrolledPastHero && !open ? ' guide' : ''}`}
         data-bodies=""
         aria-hidden="true"
       />
