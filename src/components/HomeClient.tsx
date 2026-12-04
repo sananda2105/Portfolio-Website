@@ -1,28 +1,15 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CASE_STUDIES, PROCESS_STEPS } from '@/data/portfolio';
 import { useAmbientRiverAudio } from '@/hooks/useAmbientRiverAudio';
-import Loader from './Loader';
+import FireflyHero from './FireflyHero';
 import LotusCanvas from './LotusCanvas';
 import RiverOverlay from './RiverOverlay';
 
 const WaterCanvas = dynamic(() => import('./WaterCanvas'), { ssr: false });
-
-const NAME_FIRST = [
-  { bn: 'সা', en: 'Sa' },
-  { bn: 'ন', en: 'na' },
-  { bn: 'ন্দা', en: 'nda' },
-];
-const NAME_LAST = [
-  { bn: 'সে', en: 'Se' },
-  { bn: 'ন', en: 'n' },
-  { bn: 'গু', en: 'gu' },
-  { bn: 'প্ত', en: 'pta' },
-];
 
 export default function HomeClient() {
   const router = useRouter();
@@ -49,32 +36,15 @@ export default function HomeClient() {
 
   const { sndOn, toggleSound } = useAmbientRiverAudio(showToast);
 
-  // Lazy-mount persistent Three.js WebGL canvas after loader/first paint
-  const handleLoaderComplete = useCallback((wasSeen: boolean) => {
+  // Lazy-mount persistent Three.js WebGL canvas after firefly entrance
+  useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return;
-    window.setTimeout(() => setMountWebGL(true), wasSeen ? 250 : 2500);
-
-    // Bengali-to-English syllable decode on name
-    const sys = [...document.querySelectorAll<HTMLElement>('.name .sy')];
-    sys.forEach((e) => {
-      e.textContent = e.dataset.bn || '';
-      e.classList.add('bn');
-    });
-    window.setTimeout(() => {
-      sys.forEach((e, i) => {
-        window.setTimeout(() => {
-          e.classList.add('out');
-          window.setTimeout(() => {
-            e.textContent = e.dataset.en || '';
-            e.classList.remove('bn', 'out');
-          }, 220);
-        }, i * 170);
-      });
-    }, wasSeen ? 900 : 2300);
+    const id = window.setTimeout(() => setMountWebGL(true), 3200);
+    return () => window.clearTimeout(id);
   }, []);
 
-  // Scroll reveals, nav scroll-spy, sea wave edge, and #archive hash routing
+  // Scroll reveals, sea wave edge, and #archive hash redirect
   useEffect(() => {
     const $ = (id: string) => document.getElementById(id);
 
@@ -105,25 +75,6 @@ export default function HomeClient() {
       }
     }
 
-    const spyLinks = [
-      ...document.querySelectorAll<HTMLAnchorElement>('[data-spy]'),
-    ];
-    function spy() {
-      const mid = window.innerHeight * 0.4;
-      let cur: HTMLAnchorElement | null = null;
-      for (const a of spyLinks) {
-        const targetEl = $(a.dataset.spy || '');
-        if (!targetEl) continue;
-        const r = targetEl.getBoundingClientRect();
-        if (r.top <= mid && r.bottom > mid) cur = a;
-      }
-      spyLinks.forEach((a) => {
-        a.classList.toggle('on', a === cur);
-        if (a === cur) a.setAttribute('aria-current', 'true');
-        else a.removeAttribute('aria-current');
-      });
-    }
-
     function route() {
       if (window.location.hash === '#archive') {
         router.replace('/archive');
@@ -137,22 +88,16 @@ export default function HomeClient() {
         "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 90' preserveAspectRatio='none'%3E%3Cpath d='M0 90V45C200 90 400 20 600 50S1000 85 1200 40V90Z' fill='%23123230'/%3E%3C/svg%3E\")",
       );
 
-    const onScroll = () => {
-      checkReveal();
-      spy();
-    };
-
     window.addEventListener('hashchange', route);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', checkReveal, { passive: true });
     route();
-    spy();
     checkReveal();
 
     return () => {
       window.removeEventListener('hashchange', route);
-      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', checkReveal);
     };
-  }, []);
+  }, [router]);
 
   // Escape closes case-study veil
   useEffect(() => {
@@ -205,41 +150,10 @@ export default function HomeClient() {
   return (
     <>
       {mountWebGL && <WaterCanvas />}
-      <Loader onComplete={handleLoaderComplete} />
 
       <a className="skip" href="#work">
         Skip to case studies
       </a>
-
-      <nav className="nav" aria-label="Main">
-        <a className="me js-home" href="#top">
-          Sananda Sengupta
-        </a>
-        <ul>
-          <li>
-            <a href="#work" className="js-home" data-spy="work">
-              Work
-            </a>
-          </li>
-          <li>
-            <Link href="/archive" id="nav-archive">
-              Archive
-            </Link>
-          </li>
-          <li>
-            <a
-              href="#resume"
-              className="pill js-resume"
-              onClick={(e) => {
-                e.preventDefault();
-                showToast('Your resume PDF opens here.');
-              }}
-            >
-              Resume
-            </a>
-          </li>
-        </ul>
-      </nav>
 
       <div className={`toast${toastMsg ? ' on' : ''}`} id="toast" role="status">
         {toastMsg}
@@ -270,50 +184,9 @@ export default function HomeClient() {
       <main id="main">
         <RiverOverlay />
 
-        <section className="hero" id="top" aria-label="Introduction">
-          <div className="in">
-            <p className="chap">I · The source</p>
-            <p className="hello">Hello, I&apos;m</p>
-            <h1 className="name serif" id="name" aria-label="Sananda Sengupta">
-              <span aria-hidden="true">
-                <span className="w">
-                  {NAME_FIRST.map((s, i) => (
-                    <span key={i} className="sy" data-bn={s.bn} data-en={s.en}>
-                      {s.en}
-                    </span>
-                  ))}
-                </span>{' '}
-                <span className="w">
-                  {NAME_LAST.map((s, i) => (
-                    <span key={i} className="sy" data-bn={s.bn} data-en={s.en}>
-                      {s.en}
-                    </span>
-                  ))}
-                </span>
-              </span>
-            </h1>
-            <p className="tag serif">Come downstream with me.</p>
-            <p className="meta">
-              Interaction design student · open to design internships
-            </p>
-            <div className="acts">
-              <a className="btn" href="#work">
-                See my work
-              </a>
-              <a
-                className="ghost js-resume"
-                href="#resume"
-                onClick={(e) => {
-                  e.preventDefault();
-                  showToast('Your resume PDF opens here.');
-                }}
-              >
-                Resume
-              </a>
-            </div>
-            <p className="cue">Or scroll to follow the river &darr;</p>
-          </div>
-        </section>
+        <FireflyHero
+          onResumeClick={() => showToast('Your resume PDF opens here.')}
+        />
 
         <section className="about" id="about" aria-labelledby="about-h">
           <LotusCanvas />

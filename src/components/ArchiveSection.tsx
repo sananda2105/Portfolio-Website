@@ -13,6 +13,11 @@ interface LightboxItem {
 
 export default function ArchiveSection() {
   const [filter, setFilter] = useState<'all' | 'art' | 'photo'>('all');
+
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'art' || tab === 'photo') setFilter(tab);
+  }, []);
   const [viewAllPhotos, setViewAllPhotos] = useState(false);
   const [lightbox, setLightbox] = useState<{
     items: LightboxItem[];
