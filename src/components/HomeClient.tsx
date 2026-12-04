@@ -1,11 +1,11 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CASE_STUDIES, PROCESS_STEPS } from '@/data/portfolio';
 import { useAmbientRiverAudio } from '@/hooks/useAmbientRiverAudio';
-import ArchiveSection from './ArchiveSection';
 import Loader from './Loader';
 import LotusCanvas from './LotusCanvas';
 import RiverOverlay from './RiverOverlay';
@@ -124,26 +124,9 @@ export default function HomeClient() {
       });
     }
 
-    const arch = $('archive');
-    const navA = $('nav-archive');
     function route() {
-      const on = window.location.hash === '#archive';
-      document.body.classList.toggle('in-archive', on);
-      if (arch) arch.hidden = !on;
-      if (on) {
-        navA?.setAttribute('aria-current', 'page');
-        window.scrollTo(0, 0);
-        const archH = $('arch-h');
-        if (archH) {
-          archH.setAttribute('tabindex', '-1');
-          archH.focus({ preventScroll: true });
-        }
-      } else {
-        navA?.removeAttribute('aria-current');
-        window.setTimeout(() => {
-          checkReveal();
-          spy();
-        }, 30);
+      if (window.location.hash === '#archive') {
+        router.replace('/archive');
       }
     }
 
@@ -239,9 +222,9 @@ export default function HomeClient() {
             </a>
           </li>
           <li>
-            <a href="#archive" id="nav-archive">
+            <Link href="/archive" id="nav-archive">
               Archive
-            </a>
+            </Link>
           </li>
           <li>
             <a
@@ -566,8 +549,6 @@ export default function HomeClient() {
           </div>
         </section>
       </main>
-
-      <ArchiveSection />
 
       <div
         className={`veil${veilState.open ? ' open' : ''}`}

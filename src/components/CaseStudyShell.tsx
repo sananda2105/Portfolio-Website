@@ -155,7 +155,7 @@ export default function CaseStudyShell({
             </Link>
           </li>
           <li>
-            <Link href="/#archive">Archive</Link>
+            <Link href="/archive">Archive</Link>
           </li>
           <li>
             <a
