@@ -4,11 +4,11 @@ import { useEffect, useRef } from 'react';
 import { CASE_STUDIES, type CaseStudyCard } from '@/data/portfolio';
 
 const WORK_FISH = [
-  { y: '18%', scale: 0.72, speed: 0.55, offset: 4, opacity: 0.34 },
-  { y: '24%', scale: 0.58, speed: 0.42, offset: 18, opacity: 0.24 },
-  { y: '74%', scale: 0.85, speed: 0.7, offset: 10, opacity: 0.38 },
-  { y: '81%', scale: 0.64, speed: 0.48, offset: 26, opacity: 0.28 },
-  { y: '86%', scale: 0.52, speed: 0.62, offset: 40, opacity: 0.22 },
+  { y: '16%', scale: 0.78, speed: 0.55, offset: 4, opacity: 0.48 },
+  { y: '23%', scale: 0.62, speed: 0.42, offset: 18, opacity: 0.36 },
+  { y: '76%', scale: 0.9, speed: 0.7, offset: 10, opacity: 0.54 },
+  { y: '83%', scale: 0.68, speed: 0.48, offset: 26, opacity: 0.4 },
+  { y: '88%', scale: 0.56, speed: 0.62, offset: 40, opacity: 0.32 },
 ];
 
 export default function SelectedWorkJourney({
@@ -34,6 +34,7 @@ export default function SelectedWorkJourney({
     let currentX = 0;
     let targetX = 0;
     let rafId = 0;
+    let lastNow = 0;
 
     const measure = () => {
       if (!wrap || !track) return;
@@ -54,11 +55,14 @@ export default function SelectedWorkJourney({
       wrap.style.height = `${window.innerHeight + maxShift}px`;
     };
 
-    const applyFrame = () => {
+    const applyFrame = (now = performance.now()) => {
       rafId = 0;
       if (!wrap || !track) return;
       const isDesktop = window.innerWidth >= 760 && !reduce;
       if (!isDesktop) return;
+
+      const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016;
+      lastNow = now;
 
       const r = wrap.getBoundingClientRect();
       const progress =
@@ -67,21 +71,21 @@ export default function SelectedWorkJourney({
 
       const diff = targetX - currentX;
       currentX =
-        Math.abs(diff) < 0.3 ? targetX : currentX + diff * 0.16;
+        Math.abs(diff) < 0.25
+          ? targetX
+          : currentX + diff * (1 - Math.exp(-dt * 11));
 
       track.style.transform = `translate3d(${-currentX.toFixed(1)}px, 0, 0)`;
 
-      // Subtle focal emphasis near viewport center-left without forcing a stop
+      // Subtle opacity emphasis without mutating transform (avoids CSS transition conflicts)
       const focalX = window.innerWidth * 0.42;
       cardRefs.current.forEach((card) => {
         if (!card) return;
         const cr = card.getBoundingClientRect();
         const cardCenter = cr.left + cr.width * 0.5;
         const dist = Math.abs(cardCenter - focalX);
-        const norm = Math.min(1, dist / (window.innerWidth * 0.55));
-        const sc = 1 - norm * 0.035;
-        const op = 1 - norm * 0.2;
-        card.style.transform = `scale(${sc.toFixed(3)})`;
+        const norm = Math.min(1, dist / (window.innerWidth * 0.6));
+        const op = 1 - norm * 0.16;
         card.style.opacity = op.toFixed(3);
       });
 

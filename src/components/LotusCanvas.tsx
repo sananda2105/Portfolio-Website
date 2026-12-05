@@ -17,9 +17,9 @@ const FRAGMENT_SRC =
   ASP.toFixed(4) +
   ';' +
   'void main(){vec2 p=vec2(v.x,v.y*asp);vec2 cc=vec2(c.x,c.y*asp);vec2 d=p-cc;float r=length(d);float th=atan(d.y,d.x);' +
-  'float sc=mix(.5,1.,b);float rs=r/sc;float k=1.-smoothstep(0.,.75,rs);float ths=th+(1.-b)*(1.0*k+.35);' +
+  'float sc=mix(.55,1.,b);float rs=r/sc;float k=1.-smoothstep(0.,.75,rs);float ths=th+(1.-b)*(1.0*k+.35);' +
   'vec2 q=cc+vec2(cos(ths),sin(ths))*rs;vec2 u=vec2(q.x,q.y/asp);vec4 col=texture2D(s,u);if(u.x<0.||u.x>1.||u.y<0.||u.y>1.)col=vec4(0.);' +
-  'float edge=mix(.07,.98,b)+.045*sin(th*7.+1.3)+.025*sin(th*13.);float m=1.-smoothstep(edge-.12,edge,rs);col*=m;col.rgb*=mix(.8,1.,b);gl_FragColor=col;}';
+  'float edge=mix(.12,1.15,b)+.045*sin(th*7.+1.3)+.025*sin(th*13.);float m=mix(1.-smoothstep(edge-.12,edge,rs),1.,smoothstep(.88,1.,b));col*=m;col.rgb*=mix(.85,1.,b);gl_FragColor=col;}';
 
 export default function LotusCanvas() {
   const flowerRef = useRef<HTMLDivElement | null>(null);
@@ -113,11 +113,17 @@ export default function LotusCanvas() {
       if (!ab) return;
       const t = ab.getBoundingClientRect().top;
       const h = window.innerHeight;
-      target = Math.max(0, Math.min(1, (h * 0.36 - t) / (h * 0.36)));
-      if (copy) copy.classList.toggle('on', t < h * 0.78);
+      target = Math.max(0, Math.min(1, (h * 0.85 - t) / (h * 0.45)));
+      if (copy) copy.classList.toggle('on', t < h * 0.82);
+      if (!rafId && !document.hidden) {
+        lastNow = 0;
+        rafId = requestAnimationFrame(frame);
+      }
     }
 
     function frame(now: number) {
+      rafId = 0;
+      if (document.hidden) return;
       const dt = lastNow ? Math.min(64, now - lastNow) : 16;
       lastNow = now;
       const before = prog;
@@ -128,7 +134,7 @@ export default function LotusCanvas() {
         prog =
           Math.abs(diffP) < 0.001
             ? target
-            : lerp(prog, target, 1 - Math.exp(-dt * 0.0065));
+            : lerp(prog, target, 1 - Math.exp(-dt * 0.0075));
       }
       if (prog !== before || dirty) {
         const b = ease(prog);
@@ -140,7 +146,9 @@ export default function LotusCanvas() {
         }
         dirty = false;
       }
-      rafId = requestAnimationFrame(frame);
+      if (Math.abs(target - prog) >= 0.001 || dirty) {
+        rafId = requestAnimationFrame(frame);
+      }
     }
 
     const onReady = () => {

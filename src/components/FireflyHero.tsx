@@ -294,40 +294,40 @@ export default function FireflyHero({
       const b = bd.getContext('2d');
       if (!x || !b) return;
 
-      // Darkness mask: full darkness in hero, restrained focus dim (0.76) when menu opened downstream
-      const darkStrength =
-        sim.open && sim.pastHero ? light.max * 0.78 : light.max;
+      // Hero darkness mask stays faithful to prototype; downstream menu uses .fly-scrim
       const s = sim.ds;
       x.globalCompositeOperation = 'source-over';
       x.clearRect(0, 0, dk.width, dk.height);
-      x.fillStyle = `rgba(${light.dark[0]},${light.dark[1]},${light.dark[2]},${darkStrength})`;
-      x.fillRect(0, 0, dk.width, dk.height);
-      x.globalCompositeOperation = 'destination-out';
+      if (!sim.pastHero) {
+        x.fillStyle = `rgba(${light.dark[0]},${light.dark[1]},${light.dark[2]},${light.max})`;
+        x.fillRect(0, 0, dk.width, dk.height);
+        x.globalCompositeOperation = 'destination-out';
 
-      for (const f of sim.F) {
-        if (!f.on) continue;
-        const R = radiusFor(f, m) * s;
-        const act = f.rest ? 0 : Math.min(1, Math.hypot(f.vx, f.vy) / 60);
-        const pk =
-          1 -
-          0.16 *
-            act *
-            Math.pow(0.5 + 0.5 * Math.sin(sim.t * f.ff * 6.283 + f.ph), 2);
-        const g = x.createRadialGradient(
-          f.x * s,
-          f.y * s,
-          0,
-          f.x * s,
-          f.y * s,
-          R,
-        );
-        for (const st of GRADIENT_PROFILE) {
-          g.addColorStop(st[0], `rgba(0,0,0,${st[1] * pk})`);
+        for (const f of sim.F) {
+          if (!f.on) continue;
+          const R = radiusFor(f, m) * s;
+          const act = f.rest ? 0 : Math.min(1, Math.hypot(f.vx, f.vy) / 60);
+          const pk =
+            1 -
+            0.16 *
+              act *
+              Math.pow(0.5 + 0.5 * Math.sin(sim.t * f.ff * 6.283 + f.ph), 2);
+          const g = x.createRadialGradient(
+            f.x * s,
+            f.y * s,
+            0,
+            f.x * s,
+            f.y * s,
+            R,
+          );
+          for (const st of GRADIENT_PROFILE) {
+            g.addColorStop(st[0], `rgba(0,0,0,${st[1] * pk})`);
+          }
+          x.fillStyle = g;
+          x.beginPath();
+          x.arc(f.x * s, f.y * s, R, 0, 6.2832);
+          x.fill();
         }
-        x.fillStyle = g;
-        x.beginPath();
-        x.arc(f.x * s, f.y * s, R, 0, 6.2832);
-        x.fill();
       }
 
       b.setTransform(sim.dpr, 0, 0, sim.dpr, 0, 0);
@@ -720,6 +720,11 @@ export default function FireflyHero({
         )}
       </div>
 
+      <div
+        className={`fly-scrim${open && scrolledPastHero ? ' open' : ''}`}
+        aria-hidden="true"
+      />
+
       <nav
         aria-label="Main"
         id="fly-menu"
@@ -788,7 +793,7 @@ export default function FireflyHero({
 
       <canvas
         ref={darkRef}
-        className={`fly-canvas${open ? ' open' : ''}`}
+        className="fly-canvas"
         data-dark=""
         aria-hidden="true"
       />

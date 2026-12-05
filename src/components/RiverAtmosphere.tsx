@@ -40,77 +40,48 @@ function sampleDawn(p: number) {
 
 export default function RiverAtmosphere() {
   const bgRef = useRef<HTMLDivElement | null>(null);
-  const texRef = useRef<HTMLDivElement | null>(null);
   const shimmerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const bg = bgRef.current;
-    const tex = texRef.current;
     const shimmer = shimmerRef.current;
-    if (!bg || !tex || !shimmer) return;
+    if (!bg || !shimmer) return;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let targetP = 0;
-    let currentP = 0;
-    let driftX = 0;
     let rafId = 0;
-    let lastNow = 0;
 
-    const apply = (p: number, drift: number) => {
-      if (!bg || !tex || !shimmer) return;
+    // Deterministic mapping: identical scrollY always yields identical colours
+    const update = () => {
+      rafId = 0;
+      if (!bg || !shimmer) return;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
       const d = sampleDawn(p);
       bg.style.background = `linear-gradient(180deg, rgb(${d.top.join(',')}) 0%, rgb(${d.bottom.join(',')}) 100%)`;
-      tex.style.opacity = d.waterAlpha.toFixed(3);
+      shimmer.style.opacity = d.waterAlpha.toFixed(3);
       if (!reduce) {
-        tex.style.transform = `translate3d(${(-drift % 720).toFixed(1)}px, 0, 0)`;
-        shimmer.style.transform = `translate3d(${((-drift * 0.45) % 480).toFixed(1)}px, 0, 0)`;
+        const shiftX = -(p * 160);
+        shimmer.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
       }
     };
 
     const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      targetP = max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0;
-      if (reduce) {
-        currentP = targetP;
-        apply(currentP, 0);
-      }
+      if (!rafId) rafId = requestAnimationFrame(update);
     };
 
-    const frame = (now: number) => {
-      rafId = 0;
-      if (document.hidden) return;
-      const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016;
-      lastNow = now;
-      currentP = lerp(currentP, targetP, 1 - Math.exp(-dt * 6));
-      // Subtle continuous lateral drift simulating moving downstream on a boat
-      driftX += (8 + currentP * 14) * dt;
-      apply(currentP, driftX);
-      rafId = requestAnimationFrame(frame);
-    };
-
-    const onVisibility = () => {
-      if (!document.hidden && !reduce && !rafId) {
-        lastNow = 0;
-        rafId = requestAnimationFrame(frame);
-      }
-    };
-
-    onScroll();
-    apply(targetP, 0);
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    document.addEventListener('visibilitychange', onVisibility);
-    if (!reduce) rafId = requestAnimationFrame(frame);
+    window.addEventListener('resize', onScroll);
 
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
-      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('resize', onScroll);
     };
   }, []);
 
   return (
     <div className="eco-atmo" ref={bgRef} aria-hidden="true">
-      <div className="eco-tex" ref={texRef} />
       <div className="eco-shimmer" ref={shimmerRef} />
     </div>
   );

@@ -1,6 +1,5 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { type CaseStudyCard } from '@/data/portfolio';
@@ -12,11 +11,8 @@ import ProcessJourney from './ProcessJourney';
 import RiverAtmosphere from './RiverAtmosphere';
 import SelectedWorkJourney from './SelectedWorkJourney';
 
-const WaterCanvas = dynamic(() => import('./WaterCanvas'), { ssr: false });
-
 export default function HomeClient() {
   const router = useRouter();
-  const [mountWebGL, setMountWebGL] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
   const [veilState, setVeilState] = useState<{
     open: boolean;
@@ -38,14 +34,6 @@ export default function HomeClient() {
   }, []);
 
   const { sndOn, toggleSound } = useAmbientRiverAudio(showToast);
-
-  // Lazy-mount persistent Three.js WebGL caustics/ripples after firefly entrance
-  useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
-    const id = window.setTimeout(() => setMountWebGL(true), 3200);
-    return () => window.clearTimeout(id);
-  }, []);
 
   // Scroll reveals for Contact and #archive hash redirect
   useEffect(() => {
@@ -135,7 +123,6 @@ export default function HomeClient() {
   return (
     <>
       <RiverAtmosphere />
-      {mountWebGL && <WaterCanvas />}
 
       <a className="skip" href="#work">
         Skip to case studies

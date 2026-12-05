@@ -19,6 +19,7 @@ export default function ProcessJourney() {
     let currentX = 0;
     let targetX = 0;
     let rafId = 0;
+    let lastNow = 0;
 
     const measure = () => {
       if (!wrap || !track) return;
@@ -34,11 +35,14 @@ export default function ProcessJourney() {
       wrap.style.height = `${window.innerHeight + maxShift}px`;
     };
 
-    const applyFrame = () => {
+    const applyFrame = (now = performance.now()) => {
       rafId = 0;
       if (!wrap || !track) return;
       const isDesktop = window.innerWidth >= 760 && !reduce;
       if (!isDesktop) return;
+
+      const dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016;
+      lastNow = now;
 
       const r = wrap.getBoundingClientRect();
       const progress =
@@ -47,14 +51,16 @@ export default function ProcessJourney() {
 
       const diff = targetX - currentX;
       currentX =
-        Math.abs(diff) < 0.3 ? targetX : currentX + diff * 0.14;
+        Math.abs(diff) < 0.25
+          ? targetX
+          : currentX + diff * (1 - Math.exp(-dt * 10));
 
       track.style.transform = `translate3d(${-currentX.toFixed(1)}px, 0, 0)`;
 
       // Tiger moves with slower midground riverbank parallax across multiple stages
       if (tiger) {
-        const tigerX = 56 - progress * 72;
-        const tigerVis = Math.min(1, progress * 3.5 + 0.15, (1 - progress) * 4 + 0.2);
+        const tigerX = 58 - progress * 64;
+        const tigerVis = Math.min(0.92, progress * 3 + 0.35, (1 - progress) * 3.5 + 0.35);
         tiger.style.transform = `translate3d(${tigerX.toFixed(1)}vw, 0, 0)`;
         tiger.style.opacity = tigerVis.toFixed(3);
       }
