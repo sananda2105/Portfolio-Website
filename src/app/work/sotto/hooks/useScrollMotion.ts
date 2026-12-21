@@ -25,7 +25,7 @@ export default function useScrollMotion(ref:RefObject<HTMLDivElement|null>){
     if(b.top<h*.45)curr=n.id;n.classList.toggle('current',b.top<h*.45&&b.bottom>h*.45)
    });
    root.querySelectorAll<HTMLAnchorElement>('.meta a').forEach(n=>{const on=n.hash==='#'+curr;n.classList.toggle('on',on);if(on)n.setAttribute('aria-current','location');else n.removeAttribute('aria-current')});
-   root.querySelectorAll<HTMLElement>('.fg-travel-artifacts').forEach(n=>{let b=n.parentElement!.getBoundingClientRect();const chosen=root.querySelector('.step.active');if(n.id==='screen'&&chosen)b=chosen.getBoundingClientRect();n.style.translate='0 '+m*clamp((b.top+b.height/2-h/2)*.2,-27,27)+'px'});
+   root.querySelectorAll<HTMLElement>('.fg-travel-artifacts').forEach(n=>{const b=n.parentElement!.getBoundingClientRect();n.style.translate='0 '+m*clamp((b.top+b.height/2-h/2)*.2,-27,27)+'px'});
   };
   const queue=()=>{if(active&&!frame)frame=requestAnimationFrame(paint)};
   window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);motion.addEventListener('change',queue);document.fonts.ready.then(queue);queue();
