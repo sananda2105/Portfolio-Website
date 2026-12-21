@@ -43,3 +43,25 @@
 @media(max-width:990px) and (min-width:641px){.sotto-root .screen-journey{--stage-height:min(73svh,620px);grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px}.sotto-root .screen-journey .step{min-height:58svh}.sotto-root .screen-window{height:94%;max-width:92%}}
 @media(max-width:640px){.sotto-root .screen-journey{--stage-height:52svh;display:block;margin:25px 0 0}.sotto-root .screen-stage{top:0;z-index:3;background:var(--paper);height:var(--stage-height);padding:8px 0 6px;gap:0;border-bottom:1px solid #1b256625;box-shadow:0 10px 14px -13px #1b256670}.sotto-root .screen-window{height:98%;max-width:82%}.sotto-root .screen-orbit{width:79%;max-width:300px}.sotto-root .screen-controls{gap:8px;padding:3px 0 0}.sotto-root .screen-count{font-size:10px}.sotto-root .screen-journey .step{min-height:54svh;gap:11px;padding:22px 0}.sotto-root .screen-journey .step h3{font-size:28px}.sotto-root .screen-journey .step:first-child{border-top:0}}
 @media(prefers-reduced-motion:reduce){.sotto-root .screen-slide,.sotto-root .screen-orbit{will-change:auto}.sotto-root .screen-journey .step{transition:none}}
+
+/* Stop 01–02: travel artifacts. Original branding colors and type retained. */
+.sotto-root .interview-heading{display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,144px);gap:16px;align-items:center}
+.sotto-root .interview-heading small{display:block;margin-bottom:8px}
+.sotto-root .interview-map{display:block;width:100%;height:auto;aspect-ratio:144/84;object-fit:contain;justify-self:end}
+.sotto-root .journey-overview{margin-top:0}
+.sotto-root .motion-enabled .name-ticket:not(.ticket-arrived){opacity:0;transform:translateY(16px)}
+.sotto-root .name-ticket.ticket-arrived{animation:ticket-settle 620ms cubic-bezier(.22,1,.36,1) both}
+@keyframes ticket-settle{from{opacity:0;transform:translateY(16px) rotate(-.65deg)}to{opacity:1;transform:translateY(0) rotate(0)}}
+/* Route states: muted upcoming, cobalt active, heritage green completed. */
+.sotto-root .route{border:0;opacity:1;width:3px}
+.sotto-root .route .route-segment{position:absolute;left:-1px;width:3px;height:0;display:block;background:var(--sky);transition:background-color 300ms ease-out;border-radius:2px}
+.sotto-root .route .route-segment[data-state=upcoming]{background:repeating-linear-gradient(to bottom,var(--sky) 0 4px,transparent 4px 9px);width:2px}
+.sotto-root .route .route-segment[data-state=active]{background:var(--b)}
+.sotto-root .route .route-segment[data-state=completed]{background:var(--green)}
+.sotto-root section[data-route-state=upcoming] aside i{background:var(--paper);border-color:var(--sky)}
+.sotto-root section[data-route-state=active] aside i{background:var(--b);border-color:var(--b)}
+.sotto-root section[data-route-state=completed] aside i{background:var(--green);border-color:var(--green);box-shadow:0 0 0 4px var(--paper)}
+.sotto-root section[data-route-state=completed] aside .stop{color:var(--green)}
+.sotto-root aside i{transition:background-color 300ms ease-out,border-color 300ms ease-out}
+@media(max-width:640px){.sotto-root .interview-heading{grid-template-columns:minmax(0,1fr);gap:8px}.sotto-root .interview-map{width:124px;justify-self:start}.sotto-root .interview-heading small{margin-bottom:5px}}
+@media(prefers-reduced-motion:reduce){.sotto-root .motion-enabled .name-ticket:not(.ticket-arrived),.sotto-root .name-ticket.ticket-arrived{opacity:1;transform:none;animation:none}.sotto-root .route .route-segment,.sotto-root aside i{transition:none}}

@@ -8,6 +8,14 @@ export default function useScrollMotion(ref:RefObject<HTMLDivElement|null>){
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(n:number,min:number,max:number)=>Math.min(max,Math.max(min,n));
   let frame=0,active=true;
+  const ticket=get('.name-ticket');
+  root.classList.add('motion-enabled');
+  const entrance=new IntersectionObserver(entries=>{
+   if(entries.some(e=>e.isIntersecting && e.intersectionRatio>=.35)){
+    ticket.classList.add('ticket-arrived'); entrance.disconnect();
+   }
+  },{threshold:.35});
+  if(motion.matches)ticket.classList.add('ticket-arrived'); else entrance.observe(ticket);
   const paint=()=>{
    frame=0;if(!active)return;
    const h=innerHeight,y=scrollY,m=motion.matches?0:innerWidth<641?.38:1,t=clamp(y/(get('.postcard').offsetHeight*.78),0,1)*m;
@@ -17,7 +25,18 @@ export default function useScrollMotion(ref:RefObject<HTMLDivElement|null>){
    get('.letter').style.transform='translateY('+(-t*52)+'px) scaleY('+(1-fold*.055)+')';
    get('.stamp').style.translate='0 '+(-m*clamp(y*.2,0,32))+'px';
    get('.bg-parallax').style.transform='translateY('+(-clamp(y*.30,0,h*.14)*m)+'px)';
-   const r=get('.route').getBoundingClientRect();get('.route i').style.height=clamp(h*.43-r.top,0,r.height)+'px';
+   const route=get('.route'),r=route.getBoundingClientRect();
+   const stops=Array.from(root.querySelectorAll<HTMLElement>('section[id]'));
+   const segments=Array.from(route.querySelectorAll<HTMLElement>('.route-segment'));
+   const boxes=stops.map(n=>n.getBoundingClientRect());
+   const line=h*.45, atEnd=y+h>=document.documentElement.scrollHeight-4;
+   stops.forEach((n,i)=>{
+    const b=boxes[i],start=clamp(b.top-r.top+parseFloat(getComputedStyle(n).paddingTop),0,r.height);
+    const next=stops[i+1],end=next?clamp(boxes[i+1].top-r.top+parseFloat(getComputedStyle(next).paddingTop),start,r.height):r.height;
+    const status=b.bottom<=line||(atEnd&&i===stops.length-1)?'completed':b.top<=line?'active':'upcoming';
+    n.dataset.routeState=status;segments[i].dataset.state=status;
+    segments[i].style.top=start+'px';segments[i].style.height=Math.max(0,end-start)+'px';
+   });
    let curr='';
    root.querySelectorAll<HTMLElement>('section').forEach(n=>{
     const b=n.getBoundingClientRect(),x=n.querySelector<HTMLElement>('.mid-letter')!,enter=clamp((b.top-h*.50)/(h*.5),0,1),exit=clamp((-b.top-b.height+h*.38)/(h*.38),0,1);
@@ -29,6 +48,6 @@ export default function useScrollMotion(ref:RefObject<HTMLDivElement|null>){
   };
   const queue=()=>{if(active&&!frame)frame=requestAnimationFrame(paint)};
   window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);motion.addEventListener('change',queue);document.fonts.ready.then(queue);queue();
-  return()=>{active=false;cancelAnimationFrame(frame);window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);motion.removeEventListener('change',queue)};
+  return()=>{active=false;entrance.disconnect();root.classList.remove('motion-enabled');cancelAnimationFrame(frame);window.removeEventListener('scroll',queue);window.removeEventListener('resize',queue);motion.removeEventListener('change',queue)};
  },[ref]);
 }
