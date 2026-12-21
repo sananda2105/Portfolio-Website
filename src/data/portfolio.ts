@@ -32,6 +32,16 @@ export interface PhotoPiece {
 
 export const CASE_STUDIES: CaseStudyCard[] = [
   {
+    slug: 'sotto',
+    title: 'Sotto',
+    kind: 'Conversational interfaces · product design · August 2026',
+    summary: 'A quiet, context-aware travel companion that helps visitors discover the stories behind the places they explore.',
+    image: '/assets/work/sotto.webp',
+    alt: 'Sotto travel postcard case study cover',
+    href: '/work/sotto',
+    ready: true,
+  },
+  {
     slug: 'smp',
     title: 'A change that sticks',
     kind: 'Awareness campaign · field research · rural Rajasthan',
@@ -178,3 +188,4 @@ export const JAIPUR_PHOTOS: PhotoPiece[] = [
   { src: '/assets/archive/photo/p120.webp', title: 'Through the arch', description: 'A natural keyhole frame looking into sunlit courtyard life.' },
   { src: '/assets/archive/photo/p238.webp', title: 'Door', description: 'Heavy panelled wood and faded paint anchored in symmetry.' },
 ];
+
