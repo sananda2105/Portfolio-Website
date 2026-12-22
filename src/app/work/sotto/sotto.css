@@ -146,3 +146,17 @@
 .sotto-root .flow-end:before{background:var(--green);border-color:var(--green)}
 @media(max-width:640px){.sotto-root .mic-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.sotto-root .mic-choice{min-height:112px}.sotto-root .call-flow .flow-options{grid-template-columns:1fr}.sotto-root .call-flow .flow-options button{min-height:58px}.sotto-root .call-flow .flow-thread{padding-left:15px}.sotto-root .flow-turn:before,.sotto-root .flow-end:before{left:-20px}.sotto-root .call-flow .flow-turn{padding:12px}}
 @media(prefers-reduced-motion:reduce){.sotto-root .mic-choice[aria-pressed=true] i.live{animation:none}}
+
+
+/* Admission ticket: confirmed project context, without a separate section. */
+.sotto-root .name-ticket .project-details{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px 24px;padding-top:14px;border-top:1px solid #e9e5db70}
+.sotto-root .name-ticket .project-details>div{min-width:0}
+.sotto-root .name-ticket .project-details dt{font:10px/1.4 SottoSignal;letter-spacing:.05em;color:var(--paper);opacity:.85;margin-bottom:5px}
+.sotto-root .name-ticket .project-details dd{font:16px/1.4 SottoInterface;overflow-wrap:break-word}
+.sotto-root .name-ticket .project-deliverable{grid-column:1/-1;padding-top:12px;border-top:1px dashed #e9e5db70}
+.sotto-root .journey-overview .slip{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:640px){
+ .sotto-root .name-ticket .project-details{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 10px}
+ .sotto-root .name-ticket .project-details dd{font-size:14px}
+ .sotto-root .journey-overview .slip{grid-template-columns:1fr}
+}

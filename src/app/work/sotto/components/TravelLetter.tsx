@@ -28,7 +28,13 @@ export default function TravelLetter(){
  <div className="stop-rail"><aside><i aria-hidden="true"/><span className="stop">STOP 0{i+1}</span><small>{tag}</small></aside></div>
  <div className="mid-letter"><h2>{title}</h2><p>{p}</p><p>{q}</p><div className={i===6?'label':'pull'}>{last}</div>
  {[0,2,3].includes(i)&&<Findings index={i}/>}
- {i===0&&<><Ticket stub="ADMIT ONE" variant="name-ticket"><small>PROJECT &nbsp; / &nbsp; AUG 2026</small><h3>Sananda Sengupta</h3><p>Interaction designer · Figma, FigJam &amp; Gemini</p></Ticket><Ticket stub="OVERVIEW" variant="stats journey-overview"><h3>04<small>INTERVIEWS</small></h3><h3>01<small>LIVE TEST</small></h3><h3>06<small>ITERATIONS</small></h3></Ticket></>}
+ {i===0&&<><Ticket stub="ADMIT ONE" variant="name-ticket"><small>ACADEMIC PROJECT &nbsp; / &nbsp; AUG 2026</small><h3>Sananda Sengupta</h3><dl className="project-details">
+ <div><dt>COURSE</dt><dd>Conversational Interfaces</dd></div>
+ <div><dt>DURATION</dt><dd>3 weeks</dd></div>
+ <div><dt>ROLE</dt><dd>Interaction Designer</dd></div>
+ <div><dt>TOOLS</dt><dd>Figma, Claude &amp; Gemini</dd></div>
+ <div className="project-deliverable"><dt>DELIVERABLES</dt><dd>Interface design in Figma + Gemini-powered web-based voice demo built with Claude</dd></div>
+ </dl></Ticket><Ticket stub="OVERVIEW" variant="stats journey-overview"><h3>04<small>INTERVIEWS</small></h3><h3>05<small>SCRIPTED SCENARIOS</small></h3><h3>01<small>WIZARD OF OZ TEST</small></h3></Ticket></>}
  {i===1&&<ResearchTickets/>}{i===4&&<ConversationDemo/>}{i===6&&<MicConcept/>}
  {i===7&&<div className="sign">Sananda Sengupta</div>}
  </div>{i===5&&<AppWalkthrough/>}</section>)}
