@@ -65,3 +65,19 @@
 .sotto-root aside i{transition:background-color 300ms ease-out,border-color 300ms ease-out}
 @media(max-width:640px){.sotto-root .interview-heading{grid-template-columns:minmax(0,1fr);gap:8px}.sotto-root .interview-map{width:124px;justify-self:start}.sotto-root .interview-heading small{margin-bottom:5px}}
 @media(prefers-reduced-motion:reduce){.sotto-root .motion-enabled .name-ticket:not(.ticket-arrived),.sotto-root .name-ticket.ticket-arrived{opacity:1;transform:none;animation:none}.sotto-root .route .route-segment,.sotto-root aside i{transition:none}}
+
+/* Printed atlas detail: surrounding geography, graticules and place labels. */
+.sotto-root .interview-heading{grid-template-columns:minmax(0,1fr) minmax(145px,232px)}
+.sotto-root .interview-map{aspect-ratio:232/126}
+@media(min-width:641px) and (max-width:990px){.sotto-root .interview-heading{grid-template-columns:minmax(0,1fr) minmax(138px,184px)}}
+/* The stationery is translated upwards by the scroll choreography.
+   Compensate that displacement so the sticky marker's outer ring never
+   touches the top edge while it is pinned. */
+.sotto-root aside{top:calc(22px + var(--letter-shift,0px))}
+@media(min-width:641px) and (max-width:990px){.sotto-root aside{top:calc(16px + var(--letter-shift,0px))}}
+@media(max-width:640px){
+ .sotto-root .interview-heading{grid-template-columns:minmax(0,1fr)}
+ .sotto-root .interview-map{width:min(100%,232px)}
+ .sotto-root aside{top:calc(16px + var(--letter-shift,0px))}
+ .sotto-root .screen-stage{top:calc(60px + var(--letter-shift,0px))}
+}

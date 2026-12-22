@@ -22,6 +22,7 @@ export default function useScrollMotion(ref:RefObject<HTMLDivElement|null>){
    get('.postcard').style.transform='translateY('+(-t*24)+'px) scale('+(1-t*.055)+')';
    const fold=(1-clamp(y/300,0,1))*m;
    get('.letter').style.setProperty('--fold',String(fold));
+   root.style.setProperty('--letter-shift',(t*52)+'px');
    get('.letter').style.transform='translateY('+(-t*52)+'px) scaleY('+(1-fold*.055)+')';
    get('.stamp').style.translate='0 '+(-m*clamp(y*.2,0,32))+'px';
    get('.bg-parallax').style.transform='translateY('+(-clamp(y*.30,0,h*.14)*m)+'px)';
