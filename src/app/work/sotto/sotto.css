@@ -82,20 +82,21 @@
  .sotto-root .screen-stage{top:calc(60px + var(--letter-shift,0px))}
 }
 
-/* One stationary chapter label, outside the moving letter. */
-.sotto-root section > aside{position:relative;top:auto;z-index:auto}
-.sotto-root.anchor-visible section > aside{opacity:0;pointer-events:none}
-.sotto-root .stop-anchor{position:fixed;top:22px;left:var(--anchor-left);width:var(--anchor-width);display:grid;gap:8px;align-content:start;z-index:18;color:var(--ink);pointer-events:none;background:var(--paper);padding:8px 0 12px;box-shadow:0 0 18px 12px var(--paper)}
-.sotto-root .stop-anchor .anchor-number{font:14px SottoSignal;color:var(--b)}
-.sotto-root .stop-anchor .anchor-name{color:var(--ink);font:11px/1.45 SottoSignal;max-width:16ch}
-.sotto-root .stop-anchor i{position:absolute;left:var(--anchor-marker-left);top:9px;translate:-50% 0;width:17px;height:17px;border-radius:50%;background:var(--b);border:2px solid var(--b);box-shadow:0 0 0 5px var(--paper),0 0 0 6px var(--b)}
+/* The original stop labels live inside their own chapter's rail.
+   The rail ends with the intro row, before the full-width screen journey. */
+.sotto-root .stop-rail{align-self:stretch;min-width:0;position:relative}
+.sotto-root .stop-rail aside{position:sticky;top:calc(22px + var(--letter-shift,0px))}
+.sotto-root .screen-journey{overflow:clip;isolation:isolate}
+.sotto-root #s6{padding-bottom:clamp(26px,4vw,60px)}
+.sotto-root .screen-journey .screen-stage{top:calc((100svh - var(--stage-height))/2 + var(--letter-shift,0px))}
 @media(max-width:990px){
- .sotto-root .stop-anchor{top:0;min-height:60px;display:flex;align-items:center;gap:14px;padding:8px 0;box-shadow:0 0 0 9px var(--paper),0 14px 10px 3px #0e1b4512}
- .sotto-root .stop-anchor .anchor-name{max-width:none}
- .sotto-root .stop-anchor i{top:50%;translate:-50% -50%;width:14px;height:14px}
- .sotto-root section[id]{scroll-margin-top:90px}
+ .sotto-root .stop-rail aside{position:relative;top:auto;z-index:auto;background:transparent;padding:0}
+ .sotto-root .stop-rail aside i{top:2px}
+ .sotto-root section[id]{scroll-margin-top:24px}
 }
-@media(max-width:640px){.sotto-root .stop-anchor .anchor-number{font-size:12px}.sotto-root .stop-anchor .anchor-name{font-size:10px}.sotto-root .stop-anchor{gap:10px}}
+@media(max-width:640px){
+ .sotto-root .screen-journey .screen-stage{top:calc(12px + var(--letter-shift,0px))}
+}
 /* Four directly selectable voice feedback states. */
 .sotto-root .mic-exhibit{display:grid;gap:16px;border-block:1px solid #1b25664d;padding:22px 0}
 .sotto-root .mic-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}

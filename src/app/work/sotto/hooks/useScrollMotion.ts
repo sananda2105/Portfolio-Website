@@ -8,8 +8,7 @@ export default function useScrollMotion(ref:RefObject<HTMLDivElement|null>){
   const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
   const clamp=(n:number,min:number,max:number)=>Math.min(max,Math.max(min,n));
   let frame=0,active=true;
-  const ticket=get('.name-ticket'), anchor=get('.stop-anchor');
-  let displayedStop='';
+  const ticket=get('.name-ticket');
   root.classList.add('motion-enabled');
   const entrance=new IntersectionObserver(entries=>{
    if(entries.some(e=>e.isIntersecting && e.intersectionRatio>=.35)){
@@ -31,21 +30,8 @@ export default function useScrollMotion(ref:RefObject<HTMLDivElement|null>){
    const stops=Array.from(root.querySelectorAll<HTMLElement>('section[id]'));
    const segments=Array.from(route.querySelectorAll<HTMLElement>('.route-segment'));
    const boxes=stops.map(n=>n.getBoundingClientRect());
-   const line=innerWidth>990?100:96, atEnd=y+h>=document.documentElement.scrollHeight-4;
+   const line=h*.45, atEnd=y+h>=document.documentElement.scrollHeight-4;
    const activeIndex=atEnd?stops.length-1:boxes.reduce((index,b,i)=>b.top<=line?i:index,-1);
-   const showAnchor=activeIndex>=0&&get('.letter').getBoundingClientRect().bottom>line;
-   anchor.hidden=!showAnchor;root.classList.toggle('anchor-visible',showAnchor);
-   if(showAnchor){
-    const current=stops[activeIndex],aside=current.querySelector<HTMLElement>('aside')!,ab=aside.getBoundingClientRect();
-    anchor.style.setProperty('--anchor-left',ab.left+'px');
-    anchor.style.setProperty('--anchor-width',ab.width+'px');
-    anchor.style.setProperty('--anchor-marker-left',(r.left+r.width/2-ab.left)+'px');
-    if(displayedStop!==current.id){
-     anchor.querySelector<HTMLElement>('.anchor-number')!.textContent=aside.querySelector('.stop')!.textContent;
-     anchor.querySelector<HTMLElement>('.anchor-name')!.textContent=aside.querySelector('small')!.textContent;
-     displayedStop=current.id;
-    }
-   }
    stops.forEach((n,i)=>{
     const b=boxes[i],start=clamp(b.top-r.top+parseFloat(getComputedStyle(n).paddingTop),0,r.height);
     const next=stops[i+1],end=next?clamp(boxes[i+1].top-r.top+parseFloat(getComputedStyle(next).paddingTop),start,r.height):r.height;
