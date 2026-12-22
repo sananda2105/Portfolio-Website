@@ -32,6 +32,16 @@ export interface PhotoPiece {
 
 export const CASE_STUDIES: CaseStudyCard[] = [
   {
+    slug: 'echo-chambers',
+    title: 'Echo Chambers',
+    kind: 'Interaction design · music & emotional wellbeing · September 2025',
+    summary: 'A music experience exploring the fine line between emotional comfort and dependence, through mood-led discovery and human-curated listening.',
+    image: '/assets/work/echo-chambers-cover.svg',
+    alt: 'Echo Chambers analog record-sleeve cover',
+    href: '/work/echo-chambers',
+    ready: true,
+  },
+  {
     slug: 'sotto',
     title: 'Sotto',
     kind: 'Conversational interfaces · product design · August 2026',
@@ -188,4 +198,5 @@ export const JAIPUR_PHOTOS: PhotoPiece[] = [
   { src: '/assets/archive/photo/p120.webp', title: 'Through the arch', description: 'A natural keyhole frame looking into sunlit courtyard life.' },
   { src: '/assets/archive/photo/p238.webp', title: 'Door', description: 'Heavy panelled wood and faded paint anchored in symmetry.' },
 ];
+
 
