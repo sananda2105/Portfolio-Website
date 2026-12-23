@@ -28,6 +28,7 @@ function SectionHeading({n,title,sub}:{n:string;title:string;sub?:string}){retur
 function Phone({name,alt}:{name:string;alt:string}){return <figure className="ec-phone"><div><img src={base+name+'.png'} alt={alt} width="390" height="844" loading="lazy"/></div><figcaption>{alt}</figcaption></figure>}
 export default function EchoClient(){
  const [progress,setProgress]=useState(0),[active,setActive]=useState('context'),[themeIndex,setThemeIndex]=useState(0);
+ const [linerMinimized,setLinerMinimized]=useState(false);
  const trackRef=useRef<HTMLDivElement>(null);
  const pinStage=useRef<HTMLDivElement>(null), pinSticky=useRef<HTMLDivElement>(null);
  const thumbRef=useRef<HTMLSpanElement>(null);
@@ -89,7 +90,7 @@ export default function EchoClient(){
     <div className="ec-wrap">
      <div className="ec-issue"><span>Echo Chambers / Sound Masks</span><span>Product design · 2025</span></div>
      <div className="ec-hero-grid">
-      <div className="ec-hero-copy"><h1>echo<br/><em>chambers.</em></h1><p>Earphones stay in during commutes, showers, and late nights—less for the songs themselves, and more to keep silence from feeling awkward.</p><div className="ec-hero-meta" aria-label="Project details">Sananda Sengupta · UI Design (Figma) · 3 Weeks</div><a href="#context" className="ec-start">Explore the case study <span>↓</span></a></div>
+      <div className="ec-hero-copy"><h1>echo<br/><em>chambers.</em></h1><p>Earphones stay in during commutes, showers, and late nights—less for the songs themselves, and more to keep silence from feeling awkward.</p><div className="ec-hero-meta ec-hero-meta-labelled" aria-label="Project details">{[['Designer','Sananda Sengupta'],['Role / Tools','UI Design (Figma)'],['Duration','3 Weeks']].map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div><a href="#context" className="ec-start">Explore the case study <span>↓</span></a></div>
       <div className="ec-hero-art ec-sleeve-hero">
        <div className="ec-sleeve-autoplay" aria-hidden="true">
         <div className="ec-sleeve-stage">
@@ -97,9 +98,10 @@ export default function EchoClient(){
          <div className="ec-jacket"><div className="ec-jacket-ink"><div className="ec-jacket-top"><span>EC / 2025</span><span>STEREO</span></div><div className="ec-jacket-grooves" aria-hidden="true"/><div className="ec-jacket-name"><span>echo</span><span>chambers.</span></div><div className="ec-jacket-bottom"><span>Sound Masks</span><span>33⅓ RPM</span></div></div><span className="ec-jacket-spine">ECHO CHAMBERS · SANANDA SENGUPTA</span></div>
         </div>
         </div>
-       <div id="echo-liner" className="ec-liner ec-liner-autoplay"><div className="ec-liner-clip"><div className="ec-liner-paper"><small>LINER NOTES</small><h3>What happens when the music stops?</h3><p>Echo Chambers began with a question about the sound we never turn off. Not every listen is for entertainment. Sometimes music gives structure, comfort or a way to move through the day. This case study explores how a listening experience can support emotional regulation without becoming the only way to cope.</p></div></div></div>
+       <div id="echo-liner" className="ec-liner ec-liner-autoplay"><div className="ec-liner-clip"><div className="ec-liner-paper"><div className="ec-liner-heading"><small>LINER NOTES</small><button type="button" className="ec-liner-toggle" aria-expanded={!linerMinimized} aria-controls="echo-liner-content" onClick={()=>setLinerMinimized(v=>!v)}><span aria-hidden="true">{linerMinimized?"▾":"−"}</span> {linerMinimized?"Open":"Minimize"}</button></div><div id="echo-liner-content" className="ec-liner-content" hidden={linerMinimized}><h3>What happens when the music stops?</h3><p>Echo Chambers began with a question about the sound we never turn off. Not every listen is for entertainment. Sometimes music gives structure, comfort or a way to move through the day. This case study explores how a listening experience can support emotional regulation without becoming the only way to cope.</p></div></div></div></div>
       </div>
      </div>
+     <div className="ec-meta ec-research-meta" aria-label="Project scope">{[['Research','10 interviews'],['Synthesis','04 themes'],['Outcome','01 prototype']].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
     </div>
    </section>
    <section id="context" className="ec-section ec-wrap">
