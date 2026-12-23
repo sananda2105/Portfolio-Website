@@ -30,56 +30,57 @@ export default function EchoClient(){
  const [progress,setProgress]=useState(0),[active,setActive]=useState('context'),[sleeveOpen,setSleeveOpen]=useState(false),[themeIndex,setThemeIndex]=useState(0);
  const trackRef=useRef<HTMLDivElement>(null);
  const pinStage=useRef<HTMLDivElement>(null), pinSticky=useRef<HTMLDivElement>(null);
- const [isPinned,setIsPinned]=useState(true);
  const thumbRef=useRef<HTMLSpanElement>(null);
- const dragRef=useRef<{pointer:number;x:number;left:number}|null>(null);
+ const railRef=useRef<HTMLDivElement>(null);
  useEffect(()=>{
-  const track=trackRef.current,stage=pinStage.current,sticky=pinSticky.current;
-  if(!track||!stage||!sticky)return;
+  const viewport=trackRef.current,rail=railRef.current,stage=pinStage.current,sticky=pinSticky.current;
+  if(!viewport||!rail||!stage||!sticky)return;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let raf=0, distance=0, top=0, pinned=false;
+  const cards=Array.from(rail.querySelectorAll<HTMLElement>('.ec-carousel-slide'));
+  let raf=0, distance=0, top=0, travel=0, pinned=false, offsets:number[]=[];
   const update=()=>{
-   const max=Math.max(1,track.scrollWidth-track.clientWidth);
-   if(pinned){
-    const ratio=Math.max(0,Math.min(1,(top-stage.getBoundingClientRect().top)/Math.max(1,distance)));
-    track.scrollLeft=ratio*max;
-   }
-   const ratio=Math.max(0,Math.min(1,track.scrollLeft/max));
-   if(thumbRef.current)thumbRef.current.style.transform='translateX('+ratio*300+'%)';
-   const cards=Array.from(track.querySelectorAll<HTMLElement>('.ec-carousel-slide'));
-   const left=track.getBoundingClientRect().left;
+   if(!pinned){rail.style.setProperty('--rail-x','0px');return;}
+   const ratio=Math.max(0,Math.min(1,(top-stage.getBoundingClientRect().top)/Math.max(1,distance)));
+   // Short reading holds at each complete sleeve; eased continuous movement between them.
+   const step=ratio*(cards.length-1),index=Math.min(cards.length-2,Math.floor(step));
+   const local=Math.max(0,Math.min(1,(step-index-.13)/.74));
+   const eased=local*local*(3-2*local);
+   const x=ratio>=1?travel:offsets[index]+(offsets[index+1]-offsets[index])*eased;
+   rail.style.setProperty('--rail-x',(-x)+'px');
+   if(thumbRef.current)thumbRef.current.style.transform='translateX('+(travel?x/travel*300:0)+'%)';
    let closest=0,nearest=Infinity;
    cards.forEach((card,i)=>{
-    const delta=card.getBoundingClientRect().left-left;
+    const delta=offsets[i]-x;
     if(Math.abs(delta)<nearest){nearest=Math.abs(delta);closest=i;}
-    const depth=Math.max(-1,Math.min(1,delta/Math.max(1,track.clientWidth)));
+    const depth=Math.max(-1,Math.min(1,delta/Math.max(1,viewport.clientWidth)));
     card.style.setProperty('--record-x',(depth*24)+'px');
     card.style.setProperty('--record-angle',(-12-depth*26)+'deg');
    });
-   setThemeIndex(ratio>.995?themes.length-1:closest);
+   setThemeIndex(closest);
   };
   const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update)};
   const measure=()=>{
    const nav=document.querySelector('.ec-nav');
    top=nav?.getBoundingClientRect().height??62;
    stage.style.setProperty('--pin-top',top+'px');
+   stage.dataset.pinned='true';
    const available=window.innerHeight-top;
-   const max=Math.max(0,track.scrollWidth-track.clientWidth);
-   pinned=!reduced.matches&&sticky.offsetHeight<=available+4&&available>=480&&max>0;
-   distance=pinned?Math.max(600,Math.min(max,window.innerHeight*2.15)):0;
+   stage.style.setProperty('--pin-height',available+'px');
+   offsets=cards.map(c=>c.offsetLeft-(cards[0]?.offsetLeft??0));
+   travel=offsets[offsets.length-1]??0;
+   pinned=!reduced.matches&&sticky.offsetHeight<=available+4&&available>=450&&travel>0;
+   distance=pinned?Math.max(600,Math.min(travel*1.05,window.innerHeight*2.7)):0;
    stage.dataset.pinned=String(pinned);
    stage.style.setProperty('--pin-distance',distance+'px');
-   setIsPinned(pinned);
    schedule();
   };
   const observer=new ResizeObserver(measure);
-  observer.observe(sticky);observer.observe(track);
-  track.addEventListener('scroll',schedule,{passive:true});
+  observer.observe(sticky);observer.observe(viewport);
   window.addEventListener('scroll',schedule,{passive:true});
   window.addEventListener('resize',measure);
   reduced.addEventListener('change',measure);
   measure();
-  return()=>{cancelAnimationFrame(raf);observer.disconnect();track.removeEventListener('scroll',schedule);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);reduced.removeEventListener('change',measure)};
+  return()=>{cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);reduced.removeEventListener('change',measure)};
  },[]);
  const root=useRef<HTMLDivElement>(null);
  useEffect(()=>{let raf=0;const update=()=>{const el=root.current;if(!el)return;const rect=el.getBoundingClientRect();const max=Math.max(1,el.scrollHeight-window.innerHeight);const value=Math.min(1,Math.max(0,-rect.top/max));setProgress(Math.round(value*180));let s='context';for(const [id] of nav){const section=document.getElementById(id);if(section&&section.getBoundingClientRect().top<=window.innerHeight*.36)s=id;}setActive(s);el.style.setProperty('--ec-shift',Math.max(0,Math.min(110,-rect.top*.11))+'px');};const onScroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update);};update();window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);return()=>{cancelAnimationFrame(raf);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);};},[]);
@@ -111,17 +112,11 @@ export default function EchoClient(){
     <div className="ec-stats"><article><strong>73<span>%</span></strong><h3>Music for emotional regulation</h3><p>Daily use among Gen Z and millennials, as reported in the project’s secondary-research summary.</p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7907216/" target="_blank" rel="noreferrer">Research referenced in deck ↗</a></article><article><strong>+35<span>%</span></strong><h3>Collaborative playlists</h3><p>Engagement increase reported for collaborative mood-based playlists in the secondary research.</p><a href="https://papers.iafor.org/submission73224/" target="_blank" rel="noreferrer">Research referenced in deck ↗</a></article><article><strong>10+<span> hr</span></strong><h3>Earphone use</h3><p>Daily use reported by one primary interview participant, across work, study and gaming.</p><small>Primary interview 04</small></article></div>
     <div className="ec-chain"><div><small>Behavior</small><b>Solitary listening</b></div><span>→</span><div><small>Function</small><b>Regulates emotion</b></div><span>→</span><div><small>Risk</small><b>Primary coping mechanism</b></div></div><p className="ec-footnote">Secondary figures are from the original project presentation; the primary finding describes one participant, not an average across all ten.</p>
    </section>
-   <section id="interviews" className="ec-section ec-interviews"><div className="ec-pin-stage" ref={pinStage}><div className="ec-pin-sticky" ref={pinSticky}><div className="ec-wrap"><SectionHeading n="02 / 10 primary interviews" title="What We Heard in the Noise" sub="Across ten interviews, playlists were chosen less to change a mood and more to anchor it."/>
+   <section id="interviews" className="ec-section ec-interviews"><div className="ec-pin-stage" ref={pinStage} data-pinned="true"><div className="ec-pin-sticky" ref={pinSticky}><div className="ec-wrap"><SectionHeading n="02 / 10 primary interviews" title="What We Heard in the Noise" sub="Across ten interviews, playlists were chosen less to change a mood and more to anchor it."/>
     <div className="ec-carousel" aria-label="Interview theme sleeves">
-     <div className="ec-track-signifier"><div className="ec-track-caption" id="ec-track-instructions"><span>{isPinned?'Scroll to slide 01–04':'Swipe / scroll to slide 01–04'} <span aria-hidden="true">→</span></span><span className="ec-carousel-count" aria-live="polite" aria-atomic="true">0{themeIndex+1} / 04</span></div><div className="ec-track-line" aria-hidden="true"><span ref={thumbRef}/></div></div>
-     <div className="ec-carousel-window" ref={trackRef} tabIndex={0} role="region" aria-label="Four interview themes, horizontally scrollable" aria-describedby="ec-track-instructions"
-      onPointerDown={e=>{if(isPinned||e.pointerType!=='mouse'||e.button!==0)return;const el=e.currentTarget;dragRef.current={pointer:e.pointerId,x:e.clientX,left:el.scrollLeft};el.dataset.dragging='true';el.setPointerCapture(e.pointerId);e.preventDefault();el.focus({preventScroll:true});}}
-      onPointerMove={e=>{const drag=dragRef.current;if(drag?.pointer===e.pointerId)e.currentTarget.scrollLeft=drag.left+drag.x-e.clientX;}}
-      onLostPointerCapture={()=>{dragRef.current=null;if(trackRef.current)delete trackRef.current.dataset.dragging;}}
-      onPointerUp={e=>{if(dragRef.current?.pointer===e.pointerId){dragRef.current=null;delete e.currentTarget.dataset.dragging;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}}}
-      onPointerCancel={e=>{dragRef.current=null;delete e.currentTarget.dataset.dragging;}}
-      onKeyDown={e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const el=e.currentTarget;const cards=Array.from(el.querySelectorAll<HTMLElement>('.ec-carousel-slide'));const next=e.key==='Home'?0:e.key==='End'?3:Math.max(0,Math.min(3,themeIndex+(e.key==='ArrowRight'?1:-1)));const card=cards[next];if(card){const left=el.scrollLeft+card.getBoundingClientRect().left-el.getBoundingClientRect().left;if(isPinned&&pinStage.current){const stage=pinStage.current;const top=parseFloat(stage.style.getPropertyValue('--pin-top'))||0;const distance=parseFloat(stage.style.getPropertyValue('--pin-distance'))||0;window.scrollTo({top:window.scrollY+stage.getBoundingClientRect().top-top+Math.max(0,Math.min(1,left/Math.max(1,el.scrollWidth-el.clientWidth)))*distance,behavior:'smooth'});}else el.scrollTo({left,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}}>
-      <div className="ec-carousel-track">
+     <div className="ec-track-signifier"><div className="ec-track-caption" id="ec-track-instructions"><span>Scroll to move through 01–04</span><span className="ec-carousel-count" aria-live="polite" aria-atomic="true">0{themeIndex+1} / 04</span></div><div className="ec-track-line" aria-hidden="true"><span ref={thumbRef}/></div></div>
+     <div className="ec-carousel-window" ref={trackRef} role="region" aria-label="Four interview themes, driven by vertical scrolling" aria-describedby="ec-track-instructions">
+      <div className="ec-carousel-track" ref={railRef}>
       {themes.map((theme,i)=><article key={theme.name} className="ec-carousel-slide" style={{'--theme-color':theme.color} as CSSProperties}>
        <div className="ec-theme-disc"><Disc color={theme.color} label={'0'+(i+1)+' / 04'}/></div>
        <div className="ec-theme-sleeve"><div className="ec-theme-top"><small>THEME 0{i+1} / 04</small></div><h3>{theme.name}</h3><blockquote>“{theme.quote}”</blockquote><p>{theme.text}</p><div className="ec-theme-bottom"><small>Echo Chambers / Primary research</small><span aria-hidden="true">◉</span></div></div>
@@ -141,8 +136,8 @@ export default function EchoClient(){
      <div className="ec-type"><article><small>Display / Space Grotesk</small><b>Aa</b><p>Headlines, stats and labels</p></article><article><small>Body / Mulish</small><b>Aa</b><p>Body copy and interview quotes</p></article></div>
      <div className="ec-palette-groups">{[['Rebrand palette',palette],['Earlier interface palette',older]].map(([label,colors])=><div className="ec-palette-group" key={label as string}><h3>{label as string}</h3><div className="ec-swatches">{(colors as string[][]).map(([name,color])=><div key={name}><div style={{background:color}}/><b>{name}</b><small>{color}</small></div>)}</div></div>)}</div>
     </div>
-    <figure className="ec-wireframe"><small>Early wireframes / initial user flow</small><span className="ec-swipe-cue">Swipe screens →</span><div className="ec-wireframe-track" tabIndex={0} aria-label="Original early wireframes"><a href={base+"wireframes.png"} target="_blank" rel="noreferrer"><img src={base+"wireframes.png"} width="1493" height="430" alt="Six original early wireframes: home, search, loading, recommendations, song and playlist" loading="lazy"/></a></div><figcaption>Original wireframes from the project presentation. <a href={base+"wireframes.png"} target="_blank" rel="noreferrer">View full-size ↗</a></figcaption></figure>
-    <div className="ec-iteration"><div className="ec-iteration-visual"><span className="ec-swipe-cue">Swipe screens →</span><div className="ec-iteration-track" tabIndex={0} aria-label="Before and after comparison"><div><small>Before / earlier interface</small><Phone name="previous-home" alt="Earlier home interface"/></div><span aria-hidden="true">→</span><div><small>After / rebrand</small><Phone name="home" alt="Rebranded home interface"/></div></div></div><article><h3>From listening tracker to listening companion.</h3><p>The earlier screen organized time and mood in separate cards. The rebrand brings the listening buddy, visual battery and mood check-in into a more cohesive, expressive experience.</p><p>The visual system keeps the same core tasks but makes the experience feel more personal and approachable.</p></article></div>
+    <figure className="ec-wireframe"><small>Before / early concept wireframes (presentation deck)</small><span className="ec-swipe-cue">Swipe screens →</span><div className="ec-wireframe-track" tabIndex={0} aria-label="Original early wireframes"><a href={base+"wireframes.png"} target="_blank" rel="noreferrer"><img src={base+"wireframes.png"} width="1493" height="430" alt="Six original early wireframes: home, search, loading, recommendations, song and playlist" loading="lazy"/></a></div><figcaption>Historical reference only — these early wireframes precede the updated app UI. <a href={base+"wireframes.png"} target="_blank" rel="noreferrer">View full-size ↗</a></figcaption></figure>
+    <div className="ec-iteration"><div className="ec-iteration-visual"><span className="ec-swipe-cue">Swipe screens →</span><div className="ec-iteration-track" tabIndex={0} aria-label="Before and after comparison"><div><small>Before / earlier Figma interface</small><Phone name="previous-home" alt="Earlier home interface"/></div><span aria-hidden="true">→</span><div><small>After / current rebrand</small><Phone name="home" alt="Current rebrand home screen"/></div></div></div><article><h3>From listening tracker to listening companion.</h3><p>The earlier screen organized time and mood in separate cards. The rebrand brings the listening buddy, visual battery and mood check-in into a more cohesive, expressive experience.</p><p>The visual system keeps the same core tasks but makes the experience feel more personal and approachable.</p><p className="ec-iteration-source"><a href="https://www.figma.com/design/n6ZDciMuepSLNnwhVkCvVO/Sound-Masks--Sananda?node-id=162-1173" target="_blank" rel="noreferrer">Earlier interface ↗</a> · <a href="https://www.figma.com/design/n6ZDciMuepSLNnwhVkCvVO/Sound-Masks--Sananda?node-id=374-2840" target="_blank" rel="noreferrer">Current rebrand ↗</a></p></article></div>
    </div></section>
    <footer className="ec-footer"><div className="ec-wrap"><div className="ec-summary"><span>10 interviews</span><span>04 themes</span><span>01 prototype</span></div><h2>Make room<br/>for <em>silence.</em></h2><p>Designing for audio habits challenged me to look beyond engagement and consider how an interface can support awareness, agency and connection. The next step is testing whether these choices feel supportive in everyday listening routines.</p><div className="ec-footer-bottom"><a href="/">↖ Portfolio</a><a href="#echo-top">Back to top ↑</a><span>Sananda Sengupta · 2025</span></div></div></footer>
   </main>

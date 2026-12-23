@@ -48,12 +48,12 @@
 .ec-track-line{position:relative;height:2px;background:#1b25594d;overflow:visible}
 .ec-track-line>span{position:absolute;left:0;top:-2px;width:25%;height:6px;background:var(--ink);transform:translateX(0);will-change:transform}
 .ec-carousel-window:focus-visible{outline:2px solid var(--navy);outline-offset:4px}
-.ec-carousel-window{overflow-x:auto;overflow-y:hidden;padding:8px 0 12px;scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
-.ec-carousel-window::-webkit-scrollbar{display:none}
-.ec-carousel-window[data-dragging="true"]{scroll-snap-type:none;cursor:grabbing}
-.ec-carousel-track{display:flex;width:100%;gap:var(--slide-gap);align-items:stretch}
-.ec-carousel-track:after{content:"";flex:0 0 calc(100% - var(--slide-size) - var(--slide-gap));pointer-events:none}
-.ec-carousel-slide{position:relative;flex:0 0 var(--slide-size);min-width:0;isolation:isolate;display:flex;align-items:stretch;padding-right:20%;padding-bottom:6px;scroll-snap-align:start}
+.ec-carousel-window{overflow:clip;padding:8px 0 12px;touch-action:pan-y}
+
+
+.ec-carousel-track{position:relative;display:flex;width:100%;gap:var(--slide-gap);align-items:stretch;transform:translate3d(var(--rail-x,0px),0,0);will-change:transform}
+
+.ec-carousel-slide{position:relative;flex:0 0 var(--slide-size);min-width:0;isolation:isolate;display:flex;align-items:stretch;padding-right:20%;padding-bottom:6px}
 .ec-theme-sleeve{position:relative;z-index:2;min-height:clamp(340px,31vw,455px);width:100%;border:3px solid var(--ink);background:var(--theme-color);padding:clamp(22px,3.8vw,48px);box-shadow:5px 5px 0 var(--ink);display:flex;flex-direction:column;gap:clamp(14px,2vw,23px);isolation:isolate;overflow:hidden}
 .ec-theme-sleeve:before{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(circle,#1b2559 1px,transparent 1.3px) 0 0/7px 7px;mask-image:linear-gradient(145deg,transparent 63%,#000 100%);opacity:.3}
 .ec-theme-top,.ec-theme-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;letter-spacing:.07em;text-transform:uppercase;font:700 12px/1.2 'Space Grotesk',sans-serif}
@@ -72,7 +72,7 @@
 .ec-interviews{padding-block:0}
 .ec-pin-stage{--pin-top:62px;--pin-distance:0px;position:relative}
 .ec-pin-stage:after{content:"";display:block;height:var(--pin-distance)}
-.ec-pin-sticky{position:sticky;top:var(--pin-top);min-height:calc(100svh - var(--pin-top));display:flex;align-items:center;padding-block:clamp(18px,2.9vh,36px);z-index:1}
+.ec-pin-sticky{position:sticky;top:var(--pin-top);min-height:var(--pin-height,calc(100svh - var(--pin-top)));display:flex;align-items:center;padding-block:clamp(18px,2.9vh,36px);z-index:1}
 .ec-pin-stage[data-pinned="false"] .ec-pin-sticky{position:relative;top:auto;min-height:0;padding-block:65px 30px}
 .ec-pin-sticky .ec-section-head{margin-bottom:clamp(16px,3vh,32px)}
 .ec-pin-sticky .ec-kicker{margin-bottom:12px}
@@ -82,7 +82,13 @@
 .ec-pin-sticky .ec-theme-sleeve h3{font-size:clamp(35px,4.4vw,61px)}
 .ec-pin-sticky .ec-theme-sleeve blockquote{font-size:clamp(17px,1.9vw,28px)}
 .ec-pin-sticky .ec-theme-sleeve p{font-size:clamp(13px,1.2vw,16px)}
-.ec-pin-stage[data-pinned="true"] .ec-carousel-window{overflow:hidden;scroll-snap-type:none;cursor:default;touch-action:pan-y}
+.ec-pin-stage[data-pinned="true"] .ec-carousel-window{overflow:clip;touch-action:pan-y}
+.ec-pin-stage[data-pinned="false"] .ec-track-signifier{display:none}
+.ec-pin-stage[data-pinned="false"] .ec-carousel-track{display:grid;gap:20px;transform:none;will-change:auto}
+.ec-pin-stage[data-pinned="false"] .ec-carousel-slide{width:100%;min-width:0;flex:auto}
+.ec-pin-stage[data-pinned="false"] .ec-theme-disc{transform:translateY(-50%);will-change:auto}
+.ec-pin-stage[data-pinned="false"] .ec-carousel-window{overflow:visible}
+.ec-pin-stage[data-pinned="false"] .ec-carousel-slide{padding-right:20%}
 .ec-interview-extra{padding-bottom:clamp(36px,6vw,72px)}
 .ec-interview-extra .ec-interview-notes{margin-top:0}
 .ec-interview-notes[open] summary span{transform:rotate(180deg)}
@@ -146,3 +152,5 @@
  .ec-iteration-track>span{flex:0 0 auto;font-size:21px}
 }
 @media(prefers-reduced-motion:reduce){.ec-pin-sticky{position:relative;top:auto;min-height:0}.ec-pin-stage:after{height:0}.ec-carousel-window{scroll-behavior:auto}}
+
+.ec-iteration-source a{font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
