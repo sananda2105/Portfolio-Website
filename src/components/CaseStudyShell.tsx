@@ -1,184 +1,55 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import '@/app/work/smp/case-study.css';
 
-export default function CaseStudyShell({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const [toastMsg, setToastMsg] = useState('');
-  const timerRef = useRef<number | null>(null);
-
-  const showToast = (msg: string) => {
-    setToastMsg(msg);
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setToastMsg(''), 1800);
-  };
-
+export default function CaseStudyShell({children}: {children: React.ReactNode}) {
+  const root = useRef<HTMLDivElement>(null);
+  const progress = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const $ = (id: string) => document.getElementById(id);
-    const secs = [...document.querySelectorAll<HTMLElement>('.cs-root .sec')];
-
-    secs.forEach((s) =>
-      [...s.querySelectorAll<HTMLElement>('.rv')].forEach((e, i) =>
-        e.style.setProperty('--d', (Math.min(i, 6) * 0.09).toFixed(2) + 's'),
-      ),
-    );
-
-    function onScroll() {
-      const h = window.innerHeight;
-      const max = document.documentElement.scrollHeight - h;
-      const p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
-      const ri = $('rail-i');
-      const rb = $('rail-b');
-      if (ri) ri.style.setProperty('--p', (p * 100).toFixed(2) + '%');
-      if (rb) rb.style.setProperty('--p', (p * 100).toFixed(2) + '%');
-      for (const s of secs) {
-        const t = s.getBoundingClientRect().top;
-        if (reduce || t < h * 0.8) s.classList.add('shown');
+    const host = root.current;
+    if (!host) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const nodes = Array.from(host.querySelectorAll<HTMLElement>('[data-parallax]'));
+    const visible = new Set<HTMLElement>();
+    let frame = 0;
+    const draw = () => {
+      frame = 0;
+      const height = window.innerHeight;
+      const max = document.documentElement.scrollHeight - height;
+      progress.current?.style.setProperty('--progress', String(max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0));
+      for (const el of visible) {
+        const r = el.parentElement?.getBoundingClientRect();
+        if (!r || motion.matches) continue;
+        const t = Math.max(-1, Math.min(1, (height/2 - (r.top+r.height/2)) / (height/2+r.height/2)));
+        el.style.setProperty('--parallax', (t * Number(el.dataset.parallax) * (window.innerWidth < 700 ? 0.35 : 1)).toFixed(2)+'px');
       }
-    }
-
-    function sizeX() {
-      const st = document.querySelector<HTMLElement>('.cs-root .strike');
-      if (!st) return;
-      const w = st.offsetWidth * 1.04;
-      const h = st.offsetHeight * 0.4;
-      st.style.setProperty(
-        '--a',
-        (Math.atan2(h, w) * 57.2958).toFixed(2) + 'deg',
-      );
-      st.style.setProperty('--len', Math.hypot(w, h).toFixed(1) + 'px');
-    }
-    sizeX();
-    window.addEventListener('resize', sizeX);
-    document.fonts?.ready.then(sizeX);
-
-    function fitCanvases() {
-      (
-        [
-          ['cv-notes', 560],
-          ['cv-labels', 900],
-        ] as const
-      ).forEach(([id, w]) => {
-        const c = $(id);
-        if (!c || !c.parentElement) return;
-        const host = c.parentElement;
-        const k = Math.min(1, host.clientWidth / w);
-        host.style.setProperty('--k', k.toFixed(4));
-        c.style.setProperty('--k', k.toFixed(4));
-      });
-    }
-    fitCanvases();
-    window.addEventListener('resize', fitCanvases);
-
-    const stks = [...document.querySelectorAll<HTMLElement>('.cs-root .stk')];
-    if (!reduce) stks.forEach((e) => e.classList.add('pre'));
-    document.querySelectorAll('.cs-root .cluster, .cs-root .labels').forEach((g) =>
-      [...g.querySelectorAll<HTMLElement>('.stk')].forEach((e, i) =>
-        e.style.setProperty('--d', (0.15 + i * 0.14).toFixed(2) + 's'),
-      ),
-    );
-
-    const fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
-    const cleanups: (() => void)[] = [];
-    stks.forEach((e) => {
-      if (!fine || reduce) return;
-      const onMove = (ev: PointerEvent) => {
-        const r = e.getBoundingClientRect();
-        const x = (ev.clientX - r.left) / r.width - 0.5;
-        const y = (ev.clientY - r.top) / r.height - 0.5;
-        e.classList.add('lift');
-        e.style.setProperty('--ry', (x * 14).toFixed(2) + 'deg');
-        e.style.setProperty('--rx', (-y * 14).toFixed(2) + 'deg');
-      };
-      const onLeave = () => {
-        e.classList.remove('lift');
-        e.style.setProperty('--rx', '0deg');
-        e.style.setProperty('--ry', '0deg');
-      };
-      e.addEventListener('pointermove', onMove);
-      e.addEventListener('pointerleave', onLeave);
-      cleanups.push(() => {
-        e.removeEventListener('pointermove', onMove);
-        e.removeEventListener('pointerleave', onLeave);
-      });
-    });
-
-    function popIn() {
-      for (const g of document.querySelectorAll<HTMLElement>(
-        '.cs-root .cluster, .cs-root .labels',
-      )) {
-        if (g.dataset.done) continue;
-        const t = g.getBoundingClientRect().top;
-        if (reduce || t < window.innerHeight * 0.78) {
-          g.dataset.done = '1';
-          g.querySelectorAll<HTMLElement>('.stk').forEach((e) => {
-            e.classList.remove('pre');
-            e.classList.add('pop');
-            window.setTimeout(() => e.classList.remove('pop'), 1900);
-          });
-        }
-      }
-    }
-
-    window.addEventListener('scroll', popIn, { passive: true });
-    popIn();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    onScroll();
-
-    return () => {
-      window.removeEventListener('resize', sizeX);
-      window.removeEventListener('resize', fitCanvases);
-      window.removeEventListener('scroll', popIn);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      cleanups.forEach((fn) => fn());
     };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => e.isIntersecting ? visible.add(e.target as HTMLElement) : visible.delete(e.target as HTMLElement));
+      schedule();
+    }, {rootMargin:'150px'});
+    const updateMotion = () => {
+      if (motion.matches) nodes.forEach(el => el.style.removeProperty('--parallax'));
+      schedule();
+    };
+    nodes.forEach(node => observer.observe(node));
+    const cross = host.querySelector('.smp-cross');
+    const strikeObserver = new IntersectionObserver(entries => {
+      if (entries.some(e=>e.isIntersecting)) {cross?.classList.add('smp-cross-active');strikeObserver.disconnect();}
+    }, {threshold:0.25});
+    if(cross) strikeObserver.observe(cross);
+    window.addEventListener('scroll', schedule, {passive:true});
+    window.addEventListener('resize', schedule);
+    motion.addEventListener('change', updateMotion);
+    schedule();
+    return () => { observer.disconnect();strikeObserver.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);motion.removeEventListener('change',updateMotion);if(frame) cancelAnimationFrame(frame); };
   }, []);
-
-  return (
-    <div className="cs-root">
-      <nav className="nav" aria-label="Main">
-        <Link className="me" href="/#top">
-          Sananda Sengupta
-        </Link>
-        <ul>
-          <li>
-            <Link href="/#work" className="on" aria-current="true">
-              Work
-            </Link>
-          </li>
-          <li>
-            <Link href="/archive">Archive</Link>
-          </li>
-          <li>
-            <a
-              href="#resume"
-              className="pill js-resume"
-              onClick={(e) => {
-                e.preventDefault();
-                showToast('Your resume PDF opens here.');
-              }}
-            >
-              Resume
-            </a>
-          </li>
-        </ul>
-      </nav>
-      <div className="rail" aria-hidden="true">
-        <i id="rail-i" />
-        <b id="rail-b" />
-      </div>
-      <div className={`toast${toastMsg ? ' on' : ''}`} id="toast" role="status">
-        {toastMsg}
-      </div>
-      <main>{children}</main>
-    </div>
-  );
+  return <div ref={root} className="smp-root" id="top">
+    <header className="smp-header"><nav className="smp-wrap" aria-label="Portfolio navigation"><Link href="/#work">← Sananda Sengupta</Link><a href="#outcome">View outcome ↓</a></nav></header>
+    <div className="smp-progress" ref={progress} aria-hidden="true"/>
+    <main>{children}</main>
+  </div>;
 }
