@@ -37,15 +37,14 @@ export default function EchoClient(){
   if(!viewport||!rail||!stage||!sticky)return;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
   const cards=Array.from(rail.querySelectorAll<HTMLElement>('.ec-carousel-slide'));
-  let raf=0, distance=0, top=0, travel=0, pinned=false, offsets:number[]=[];
+  let raf=0, distance=0, top=0, travel=0, offsets:number[]=[];
   const update=()=>{
-   if(!pinned){rail.style.setProperty('--rail-x','0px');return;}
    const ratio=Math.max(0,Math.min(1,(top-stage.getBoundingClientRect().top)/Math.max(1,distance)));
    // Short reading holds at each complete sleeve; eased continuous movement between them.
    const step=ratio*(cards.length-1),index=Math.min(cards.length-2,Math.floor(step));
    const local=Math.max(0,Math.min(1,(step-index-.13)/.74));
    const eased=local*local*(3-2*local);
-   const x=ratio>=1?travel:offsets[index]+(offsets[index+1]-offsets[index])*eased;
+   const x=reduced.matches?offsets[Math.round(step)]:ratio>=1?travel:offsets[index]+(offsets[index+1]-offsets[index])*eased;
    rail.style.setProperty('--rail-x',(-x)+'px');
    if(thumbRef.current)thumbRef.current.style.transform='translateX('+(travel?x/travel*300:0)+'%)';
    let closest=0,nearest=Infinity;
@@ -61,16 +60,15 @@ export default function EchoClient(){
   const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update)};
   const measure=()=>{
    const nav=document.querySelector('.ec-nav');
-   top=nav?.getBoundingClientRect().height??62;
-   stage.style.setProperty('--pin-top',top+'px');
-   stage.dataset.pinned='true';
-   const available=window.innerHeight-top;
+   const navHeight=nav?.getBoundingClientRect().height??62;
+   const available=Math.max(1,window.innerHeight-navHeight);
    stage.style.setProperty('--pin-height',available+'px');
+   // On short viewports pin the bottom of the reading area, never change the row direction.
+   top=navHeight-Math.max(0,sticky.offsetHeight-available);
+   stage.style.setProperty('--pin-top',top+'px');
    offsets=cards.map(c=>c.offsetLeft-(cards[0]?.offsetLeft??0));
    travel=offsets[offsets.length-1]??0;
-   pinned=!reduced.matches&&sticky.offsetHeight<=available+4&&available>=450&&travel>0;
-   distance=pinned?Math.max(600,Math.min(travel*1.05,window.innerHeight*2.7)):0;
-   stage.dataset.pinned=String(pinned);
+   distance=Math.max(600,Math.min(travel*1.05,window.innerHeight*2.7));
    stage.style.setProperty('--pin-distance',distance+'px');
    schedule();
   };
