@@ -29,7 +29,7 @@ type Preview={name:string;title:string;wide?:boolean};
 const PreviewContext=createContext<(preview:Preview)=>void>(()=>{});
 function Phone({name,alt}:{name:string;alt:string}){const open=useContext(PreviewContext);return <figure className="ec-phone"><div><button className="ec-phone-preview" type="button" aria-label={'View full size: '+alt} onClick={()=>open({name,title:alt})}><img src={base+name+'.png'} alt={alt} width="390" height="844" loading="lazy"/></button></div><figcaption>{alt}</figcaption></figure>}
 export default function EchoClient(){
- const [progress,setProgress]=useState(0),[active,setActive]=useState('context'),[themeIndex,setThemeIndex]=useState(0);
+ const [active,setActive]=useState('context'),[themeIndex,setThemeIndex]=useState(0);
  const [linerMinimized,setLinerMinimized]=useState(false),[heroRevealed,setHeroRevealed]=useState(false);
  const [preview,setPreview]=useState<Preview|null>(null),[actualSize,setActualSize]=useState(false);
  const dialogRef=useRef<HTMLDialogElement>(null),previewTrigger=useRef<HTMLElement|null>(null);
@@ -43,72 +43,103 @@ export default function EchoClient(){
   if(!dialog.open)dialog.showModal();
   return()=>{document.body.style.overflow=previousOverflow};
  },[preview]);
- useEffect(()=>{
-  let lastY=window.scrollY,started=false;
-  const revealOnScroll=()=>{
-   const y=window.scrollY;
-   const stage=document.querySelector('.ec-sleeve-stage');
-   if(y>lastY&&y>12&&stage&&stage.getBoundingClientRect().top<window.innerHeight*.92){started=true;setHeroRevealed(true);window.removeEventListener('scroll',revealOnScroll)}
-   lastY=y;
-  };
-  if(!started)window.addEventListener('scroll',revealOnScroll,{passive:true});
-  return()=>window.removeEventListener('scroll',revealOnScroll);
- },[]);
- const trackRef=useRef<HTMLDivElement>(null);
- const pinStage=useRef<HTMLDivElement>(null), pinSticky=useRef<HTMLDivElement>(null);
- const thumbRef=useRef<HTMLSpanElement>(null);
- const railRef=useRef<HTMLDivElement>(null);
- useEffect(()=>{
-  const viewport=trackRef.current,rail=railRef.current,stage=pinStage.current,sticky=pinSticky.current;
-  if(!viewport||!rail||!stage||!sticky)return;
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
-  const cards=Array.from(rail.querySelectorAll<HTMLElement>('.ec-carousel-slide'));
-  let raf=0, distance=0, top=0, travel=0, offsets:number[]=[];
-  const update=()=>{
-   const ratio=Math.max(0,Math.min(1,(top-stage.getBoundingClientRect().top)/Math.max(1,distance)));
-   // Short reading holds at each complete sleeve; eased continuous movement between them.
-   const step=ratio*(cards.length-1),index=Math.min(cards.length-2,Math.floor(step));
-   const local=Math.max(0,Math.min(1,(step-index-.15)/.70));
-   const eased=local*local*(3-2*local);
-   const x=reduced.matches?offsets[Math.round(step)]:ratio>=1?travel:offsets[index]+(offsets[index+1]-offsets[index])*eased;
-   rail.style.setProperty('--rail-x',(-x)+'px');
-   if(thumbRef.current)thumbRef.current.style.transform='translateX('+(travel?x/travel*300:0)+'%)';
-   let closest=0,nearest=Infinity;
-   cards.forEach((card,i)=>{
-    const delta=offsets[i]-x;
-    if(Math.abs(delta)<nearest){nearest=Math.abs(delta);closest=i;}
-    const depth=Math.max(-1,Math.min(1,delta/Math.max(1,viewport.clientWidth)));
-    card.style.setProperty('--record-x',(depth*20)+'px');
-    card.style.setProperty('--record-angle',(-12-depth*22)+'deg');
-   });
-   setThemeIndex(closest);
-  };
-  const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update)};
-  const measure=()=>{
-   const nav=document.querySelector('.ec-nav');
-   const navHeight=nav?.getBoundingClientRect().height??62;
-   const available=Math.max(1,window.innerHeight-navHeight);
-   stage.style.setProperty('--pin-height',available+'px');
-   // On short viewports pin the bottom of the reading area, never change the row direction.
-   top=navHeight-Math.max(0,sticky.offsetHeight-available);
-   stage.style.setProperty('--pin-top',top+'px');
-   offsets=cards.map(c=>c.offsetLeft-(cards[0]?.offsetLeft??0));
-   travel=offsets[offsets.length-1]??0;
-   distance=Math.max(window.innerHeight*4.2,Math.min(travel*1.8,window.innerHeight*6.2));
-   stage.style.setProperty('--pin-distance',distance+'px');
-   schedule();
-  };
-  const observer=new ResizeObserver(measure);
-  observer.observe(sticky);observer.observe(viewport);
-  window.addEventListener('scroll',schedule,{passive:true});
-  window.addEventListener('resize',measure);
-  reduced.addEventListener('change',measure);
-  measure();
-  return()=>{cancelAnimationFrame(raf);observer.disconnect();window.removeEventListener('scroll',schedule);window.removeEventListener('resize',measure);reduced.removeEventListener('change',measure)};
- },[]);
  const root=useRef<HTMLDivElement>(null);
- useEffect(()=>{let raf=0;const update=()=>{const el=root.current;if(!el)return;const rect=el.getBoundingClientRect();const max=Math.max(1,el.scrollHeight-window.innerHeight);const value=Math.min(1,Math.max(0,-rect.top/max));setProgress(Math.round(value*180));let s='context';for(const [id] of nav){const section=document.getElementById(id);if(section&&section.getBoundingClientRect().top<=window.innerHeight*.36)s=id;}setActive(s);el.style.setProperty('--ec-shift',Math.max(0,Math.min(110,-rect.top*.11))+'px');};const onScroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update);};update();window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);return()=>{cancelAnimationFrame(raf);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);};},[]);
- return <PreviewContext.Provider value={openPreview}><div className="ec" ref={root} id="echo-top">
+ const trackRef=useRef<HTMLDivElement>(null),railRef=useRef<HTMLDivElement>(null);
+ const pinStage=useRef<HTMLDivElement>(null),pinSticky=useRef<HTMLDivElement>(null);
+ const thumbRef=useRef<HTMLSpanElement>(null),meterLabelRef=useRef<HTMLSpanElement>(null),meterTrackRef=useRef<HTMLDivElement>(null),meterFillRef=useRef<HTMLElement>(null);
+ const heroRef=useRef<HTMLDivElement>(null),heightRef=useRef<HTMLDivElement>(null);
+ useEffect(()=>{
+  const el=root.current,viewport=trackRef.current,rail=railRef.current,stage=pinStage.current,sticky=pinSticky.current,hero=heroRef.current;
+  if(!el||!viewport||!rail||!stage||!sticky||!hero)return;
+  const bar=el.querySelector<HTMLElement>('.ec-nav'),sleeve=hero.querySelector<HTMLElement>('.ec-sleeve-stage');
+  const cards=Array.from(rail.querySelectorAll<HTMLElement>('.ec-carousel-slide'));
+  if(cards.length<2)return;
+  const sections=nav.map(([id])=>({id,node:document.getElementById(id),top:0}));
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp=(v:number,min=0,max=1)=>Math.max(min,Math.min(max,v));
+  let frame=0,dirty=true,disposed=false,screenHeight=0,rootTop=0,rootHeight=0,stageTop=0,heroTop=0,pinTop=0,distance=1,travel=0,railWidth=1,offsets:number[]=[];
+  let x=0,lastTime=0,lastY=window.scrollY,downward=false,revealed=false,lastMinute=-1,lastSection='context',lastTheme=-1,lastDrawn=NaN,lastMeter=NaN,lastHero=NaN;
+  const setVar=(node:HTMLElement,name:string,value:string)=>{if(node.style.getPropertyValue(name)!==value)node.style.setProperty(name,value)};
+  const measure=()=>{
+   // Use the small viewport, not the changing mobile browser chrome, for a stable pin runway.
+   screenHeight=heightRef.current?.offsetHeight||window.innerHeight;
+   const navHeight=bar?.offsetHeight??62,available=Math.max(1,screenHeight-navHeight);
+   setVar(stage,'--pin-height',available+'px');
+   pinTop=navHeight-Math.max(0,sticky.offsetHeight-available);
+   setVar(stage,'--pin-top',pinTop+'px');
+   offsets=cards.map(c=>c.offsetLeft-cards[0].offsetLeft);
+   railWidth=Math.max(1,viewport.clientWidth);
+   travel=offsets[offsets.length-1]??0;
+   const nextDistance=Math.max(screenHeight*4.2,Math.min(travel*1.8,screenHeight*6.2));
+   distance=Math.max(1,nextDistance);
+   setVar(stage,'--pin-distance',distance+'px');
+   const y=window.scrollY;
+   stageTop=stage.getBoundingClientRect().top+y;
+   rootTop=el.getBoundingClientRect().top+y;
+   rootHeight=el.scrollHeight;
+   heroTop=(sleeve?.getBoundingClientRect().top??0)+y;
+   sections.forEach(section=>{section.top=(section.node?.getBoundingClientRect().top??Infinity)+y});
+   lastDrawn=NaN;
+  };
+  const tick=(now:number)=>{
+   frame=0;if(disposed)return;
+   if(dirty){dirty=false;measure()}
+   const y=window.scrollY,visibleHeight=window.innerHeight;
+   if(!revealed&&downward&&y>12&&heroTop<y+visibleHeight*.92){
+    revealed=true;setHeroRevealed(true);
+   }
+   downward=false;
+   const ratio=clamp((y+pinTop-stageTop)/distance);
+   // Gentle eased travel with reading holds at every sleeve, independent of frame rate.
+   const step=ratio*(cards.length-1),index=Math.min(cards.length-2,Math.floor(step));
+   const local=clamp((step-index-.15)/.70),eased=local*local*(3-2*local);
+   const target=reduced.matches?offsets[Math.round(step)]??0:ratio>=1?travel:(offsets[index]??0)+((offsets[index+1]??0)-(offsets[index]??0))*eased;
+   const dt=lastTime?clamp(now-lastTime,1,50):16.67;
+   lastTime=now;
+   const snap=reduced.matches||ratio<=0||ratio>=1;
+   x=snap?target:x+(target-x)*(1-Math.exp(-dt/68));
+   if(Math.abs(target-x)<.2)x=target;
+   if(!Number.isFinite(lastDrawn)||Math.abs(x-lastDrawn)>.04||x===target&&lastDrawn!==target){
+    setVar(rail,'--rail-x',(-x).toFixed(2)+'px');
+    if(thumbRef.current)thumbRef.current.style.transform='translate3d('+(travel?x/travel*300:0).toFixed(3)+'%,0,0)';
+    let closest=0,nearest=Infinity;
+    cards.forEach((card,i)=>{
+     const delta=offsets[i]-x;
+     if(Math.abs(delta)<nearest){nearest=Math.abs(delta);closest=i}
+     const depth=clamp(delta/railWidth,-1,1);
+     setVar(card,'--record-x',(depth*20).toFixed(2)+'px');
+     setVar(card,'--record-angle',(-12-depth*22).toFixed(2)+'deg');
+    });
+    if(closest!==lastTheme){lastTheme=closest;setThemeIndex(closest)}
+    lastDrawn=x;
+   }
+   const fraction=clamp((y-rootTop)/Math.max(1,rootHeight-visibleHeight)),minute=Math.round(fraction*180);
+   if(minute!==lastMinute){lastMinute=minute;if(meterLabelRef.current)meterLabelRef.current.textContent=minute+' / 180 MINS';meterTrackRef.current?.setAttribute('aria-valuenow',String(minute))}
+   if(fraction!==lastMeter){lastMeter=fraction;if(meterFillRef.current)meterFillRef.current.style.transform='scaleX('+fraction.toFixed(5)+')'}
+   let section='context';for(const item of sections)if(item.top<=y+visibleHeight*.36)section=item.id;
+   if(section!==lastSection){lastSection=section;setActive(section)}
+   const small=railWidth<650,heroShift=reduced.matches?0:Math.min(small?8:27.5,Math.max(0,y-rootTop)*(small?.012:.0275));
+   if(heroShift!==lastHero){lastHero=heroShift;setVar(hero,'--hero-y',heroShift.toFixed(2)+'px')}
+   if(Math.abs(target-x)>.15)frame=requestAnimationFrame(tick);else lastTime=0;
+  };
+  const schedule=()=>{if(!frame&&!disposed)frame=requestAnimationFrame(tick)};
+  const onScroll=()=>{const y=window.scrollY;if(y>lastY)downward=true;lastY=y;schedule()};
+  const onResize=()=>{dirty=true;schedule()};
+  const observer=new ResizeObserver(onResize);
+  [el,viewport,sticky,bar,heightRef.current].forEach(node=>{if(node)observer.observe(node)});
+  const effects=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>entry.target.setAttribute('data-ec-near',String(entry.isIntersecting)));
+  },{rootMargin:'220px 0px'});
+  effects.observe(sticky);effects.observe(hero);
+  el.querySelectorAll('.ec-spin').forEach(node=>effects.observe(node));
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onResize,{passive:true});
+  reduced.addEventListener('change',onResize);
+  document.fonts?.ready.then(()=>{if(!disposed)onResize()});
+  schedule();
+  return()=>{disposed=true;if(frame)cancelAnimationFrame(frame);observer.disconnect();effects.disconnect();window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onResize);reduced.removeEventListener('change',onResize)};
+ },[]);
+ return <PreviewContext.Provider value={openPreview}><div className="ec" ref={root} id="echo-top"><div className="ec-viewport-measure" aria-hidden="true" ref={heightRef}/>
   <header className="ec-portfolio-header"><nav className="ec-wrap" aria-label="Portfolio navigation"><a className="ec-portfolio-home" href="/#work">← Sananda Sengupta</a></nav></header>
   <main>
    <section className="ec-hero">
@@ -116,7 +147,7 @@ export default function EchoClient(){
      <div className="ec-issue"><span>Echo Chambers / Sound Masks</span><span>Product design · 2025</span></div>
      <div className="ec-hero-grid">
       <div className="ec-hero-copy"><h1>echo<br/><em>chambers.</em></h1><p>Earphones stay in during commutes, showers, and late nights, less for the songs and more to keep silence from feeling awkward.</p><a href="#context" className="ec-start">Explore the case study <span>↓</span></a></div>
-      <div className="ec-hero-art ec-sleeve-hero" data-revealed={heroRevealed}>
+      <div className="ec-hero-art ec-sleeve-hero" data-revealed={heroRevealed} ref={heroRef}>
        <div className="ec-sleeve-scroll" aria-hidden="true">
         <div className="ec-sleeve-stage">
          <div className="ec-hero-record"><Disc color="#ffe98f" label="ECHO CHAMBERS"/></div>
@@ -129,7 +160,7 @@ export default function EchoClient(){
      <div className="ec-meta ec-project-banner" aria-label="Project details">{[['Designer','Sananda Sengupta'],['Role','UI Design'],['Tool','Figma'],['Duration','3 Weeks'],['Scope','10 Interviews · 04 Themes · 01 Prototype']].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
     </div>
    </section>
-  <nav className="ec-nav" aria-label="Case study sections"><div className="ec-nav-inner"><div className="ec-links">{nav.map(([id,text])=><a key={id} href={'#'+id} aria-current={active===id?'location':undefined}>{text}</a>)}</div><div className="ec-meter"><span>{progress} / 180 MINS</span><div className="ec-meter-track" role="progressbar" aria-label="Case study reading progress" aria-valuemin={0} aria-valuemax={180} aria-valuenow={progress}><i style={{width:(progress/180*100)+'%'}}/></div></div></div></nav>
+  <nav className="ec-nav" aria-label="Case study sections"><div className="ec-nav-inner"><div className="ec-links">{nav.map(([id,text])=><a key={id} href={'#'+id} aria-current={active===id?'location':undefined}>{text}</a>)}</div><div className="ec-meter"><span ref={meterLabelRef}>0 / 180 MINS</span><div className="ec-meter-track" ref={meterTrackRef} role="progressbar" aria-label="Case study reading progress" aria-valuemin={0} aria-valuemax={180} aria-valuenow={0}><i ref={meterFillRef}/></div></div></div></nav>
    <section id="context" className="ec-section ec-wrap">
     <SectionHeading n="01 / Context & research" title="What got me started." sub="Many people use music to manage anxiety and mood swings."/>
     <div className="ec-editorial-intro"><span className="ec-big-quote">A habit.<br/>A coping tool.<br/><em>A vulnerability.</em></span><div><p>People’s reliance on constant audio in the shower, while travelling or doing daily activities shows how silence has become something to avoid.</p><p>Most music apps focus on entertainment, not emotional well-being. I wanted to explore how mood-based music could help users feel better and stay connected.</p></div></div>

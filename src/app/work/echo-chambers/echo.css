@@ -252,3 +252,28 @@
 @media(max-width:1000px){.ec-nav-inner{grid-template-columns:minmax(0,1fr) 100px;gap:12px}.ec-links{gap:clamp(8px,1.9vw,20px)}}
 @media(max-width:700px){.ec-nav-inner{width:calc(100% - 36px);display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:4px 0 9px;gap:7px}.ec-links{margin-top:0;justify-content:space-between;gap:4px}.ec-links a{padding:9px 0 6px;flex:1;min-width:0;text-align:center;white-space:normal}.ec-meter{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:10px}.ec-meter-track{flex:1;height:3px}}
 @media(max-width:640px){.ec-portfolio-header nav{height:58px}.ec .ec-portfolio-home{font-size:15px}}
+
+/* Smooth cross-device motion: stable small viewport and compositor-only transforms. */
+.ec-viewport-measure{position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none}
+.ec .ec-sleeve-hero{transform:translate3d(0,var(--hero-y,0px),0);will-change:auto}
+.ec .ec-sleeve-hero[data-ec-near=true]{will-change:transform}
+.ec-sleeve-scroll .ec-hero-record{left:19%;transform:translate3d(0,-50%,0) rotate(-18deg)}
+.ec-sleeve-scroll .ec-jacket{left:16%;transform:translate3d(0,-50%,0)}
+.ec-sleeve-scroll .ec-hero-record,.ec-sleeve-scroll .ec-jacket{transition:transform 2.4s cubic-bezier(.22,.68,.24,1);will-change:auto}
+.ec-sleeve-hero[data-ec-near=true] .ec-hero-record,.ec-sleeve-hero[data-ec-near=true] .ec-jacket{will-change:transform}
+.ec-sleeve-hero[data-revealed=true] .ec-hero-record{left:19%;transform:translate3d(29.8387%,-50%,0) rotate(24deg)}
+.ec-sleeve-hero[data-revealed=true] .ec-jacket{left:16%;transform:translate3d(-23.5294%,-50%,0)}
+.ec-carousel-track,.ec-theme-disc{will-change:auto;transition:none}
+.ec-pin-sticky[data-ec-near=true] .ec-carousel-track,.ec-pin-sticky[data-ec-near=true] .ec-theme-disc{will-change:transform}
+.ec-theme-disc{transform:translate3d(var(--record-x,0px),-50%,0) rotate(var(--record-angle,-12deg))}
+.ec-meter-track{overflow:hidden}
+.ec-meter-track i{width:100%;transform:scaleX(0);transform-origin:left center;transition:none;will-change:transform}
+.ec-spin{animation-play-state:paused}
+.ec-spin[data-ec-near=true]{animation-play-state:running}
+@media(max-width:700px){.ec-screens,.ec-wireframe-track,.ec-iteration-track{-webkit-overflow-scrolling:touch}}
+@media(prefers-reduced-motion:reduce){
+ .ec .ec-sleeve-hero{transform:none;will-change:auto}
+ .ec-sleeve-scroll .ec-hero-record,.ec-sleeve-scroll .ec-jacket{transition:none;will-change:auto}
+ .ec-pin-sticky[data-ec-near=true] .ec-theme-disc{transform:translateY(-50%);will-change:auto}
+ .ec-spin,.ec-spin[data-ec-near=true]{animation:none}
+}
