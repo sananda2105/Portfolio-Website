@@ -27,7 +27,7 @@ function Disc({color='#ffe98f',label,spinning=false}:{color?:string;label?:strin
 function SectionHeading({n,title,sub}:{n:string;title:string;sub?:string}){return <header className="ec-section-head"><div className="ec-kicker"><span>{n}</span></div><h2>{title}</h2>{sub&&<p>{sub}</p>}</header>}
 function Phone({name,alt}:{name:string;alt:string}){return <figure className="ec-phone"><div><img src={base+name+'.png'} alt={alt} width="390" height="844" loading="lazy"/></div><figcaption>{alt}</figcaption></figure>}
 export default function EchoClient(){
- const [progress,setProgress]=useState(0),[active,setActive]=useState('context'),[sleeveOpen,setSleeveOpen]=useState(false),[themeIndex,setThemeIndex]=useState(0);
+ const [progress,setProgress]=useState(0),[active,setActive]=useState('context'),[themeIndex,setThemeIndex]=useState(0);
  const trackRef=useRef<HTMLDivElement>(null);
  const pinStage=useRef<HTMLDivElement>(null), pinSticky=useRef<HTMLDivElement>(null);
  const thumbRef=useRef<HTMLSpanElement>(null);
@@ -89,26 +89,24 @@ export default function EchoClient(){
     <div className="ec-wrap">
      <div className="ec-issue"><span>Echo Chambers / Sound Masks</span><span>Product design · 2025</span></div>
      <div className="ec-hero-grid">
-      <div className="ec-hero-copy"><h1>echo<br/><em>chambers.</em></h1><p>Earphones stay in during commutes, showers, and late nights—less for the songs themselves, and more to keep silence from feeling awkward.</p><a href="#context" className="ec-start">Explore the case study <span>↓</span></a></div>
+      <div className="ec-hero-copy"><h1>echo<br/><em>chambers.</em></h1><p>Earphones stay in during commutes, showers, and late nights—less for the songs themselves, and more to keep silence from feeling awkward.</p><div className="ec-hero-meta" aria-label="Project details">Sananda Sengupta · UI Design (Figma) · 3 Weeks</div><a href="#context" className="ec-start">Explore the case study <span>↓</span></a></div>
       <div className="ec-hero-art ec-sleeve-hero">
-       <button type="button" className={'ec-sleeve-trigger '+(sleeveOpen?'ec-sleeve-open':'')} aria-expanded={sleeveOpen} aria-controls="echo-liner" onClick={()=>setSleeveOpen(v=>!v)}>
+       <div className="ec-sleeve-autoplay" aria-hidden="true">
         <div className="ec-sleeve-stage">
          <div className="ec-hero-record"><Disc color="#ffe98f" label="ECHO CHAMBERS"/></div>
          <div className="ec-jacket"><div className="ec-jacket-ink"><div className="ec-jacket-top"><span>EC / 2025</span><span>STEREO</span></div><div className="ec-jacket-grooves" aria-hidden="true"/><div className="ec-jacket-name"><span>echo</span><span>chambers.</span></div><div className="ec-jacket-bottom"><span>Sound Masks</span><span>33⅓ RPM</span></div></div><span className="ec-jacket-spine">ECHO CHAMBERS · SANANDA SENGUPTA</span></div>
         </div>
-        <span className="ec-sleeve-action"><span>{sleeveOpen?'Slide record back in':'Pull record'}</span><span aria-hidden="true">{sleeveOpen?'←':'→'}</span></span>
-       </button>
-       <div id="echo-liner" className={'ec-liner '+(sleeveOpen?'ec-liner-open':'')} aria-hidden={!sleeveOpen}><div className="ec-liner-clip"><div className="ec-liner-paper"><small>LINER NOTES</small><h3>What happens when the music stops?</h3><p>Echo Chambers began with a question about the sound we never turn off. Not every listen is for entertainment. Sometimes music gives structure, comfort or a way to move through the day. This case study explores how a listening experience can support emotional regulation without becoming the only way to cope.</p></div></div></div>
+        </div>
+       <div id="echo-liner" className="ec-liner ec-liner-autoplay"><div className="ec-liner-clip"><div className="ec-liner-paper"><small>LINER NOTES</small><h3>What happens when the music stops?</h3><p>Echo Chambers began with a question about the sound we never turn off. Not every listen is for entertainment. Sometimes music gives structure, comfort or a way to move through the day. This case study explores how a listening experience can support emotional regulation without becoming the only way to cope.</p></div></div></div>
       </div>
      </div>
-     <div className="ec-meta">{[['Designer','Sananda Sengupta'],['Research','10 interviews'],['Synthesis','04 themes'],['Outcome','01 prototype']].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
     </div>
    </section>
    <section id="context" className="ec-section ec-wrap">
     <SectionHeading n="01 / Context & research" title="Killing silence." sub="When music is more than entertainment, listening can become an emotional infrastructure."/>
     <div className="ec-editorial-intro"><span className="ec-big-quote">A habit.<br/>A coping tool.<br/><em>A vulnerability.</em></span><div><p>In the shower. On the commute. Mid-thought. There is almost always something playing. Music can soothe anxiety, regulate mood and create a moment of control. Yet platforms are designed around keeping users listening, not necessarily helping them notice how they feel.</p><p>My research investigated how people use curated sound, when that behavior becomes fragile, and whether a music experience could make room for emotional awareness and connection.</p></div></div>
     <div className="ec-stats"><article><strong>73<span>%</span></strong><h3>Music for emotional regulation</h3><p>Daily use among Gen Z and millennials, as reported in the project’s secondary-research summary.</p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7907216/" target="_blank" rel="noreferrer">Research referenced in deck ↗</a></article><article><strong>+35<span>%</span></strong><h3>Collaborative playlists</h3><p>Engagement increase reported for collaborative mood-based playlists in the secondary research.</p><a href="https://papers.iafor.org/submission73224/" target="_blank" rel="noreferrer">Research referenced in deck ↗</a></article><article><strong>10+<span> hr</span></strong><h3>Earphone use</h3><p>Daily use reported by one primary interview participant, across work, study and gaming.</p><small>Primary interview 04</small></article></div>
-    <div className="ec-chain"><div><small>Behavior</small><b>Solitary listening</b></div><span>→</span><div><small>Function</small><b>Regulates emotion</b></div><span>→</span><div><small>Risk</small><b>Primary coping mechanism</b></div></div><p className="ec-footnote">Secondary figures are from the original project presentation; the primary finding describes one participant, not an average across all ten.</p>
+    <div className="ec-chain"><div><small>Behavior</small><b>Solitary listening</b></div><span aria-hidden="true">→</span><div><small>Function</small><b>Regulates emotion</b></div><span aria-hidden="true">→</span><div><small>Risk</small><b>Primary coping mechanism</b></div></div><p className="ec-footnote">Secondary figures are from the original project presentation; the primary finding describes one participant, not an average across all ten.</p>
    </section>
    <section id="interviews" className="ec-section ec-interviews"><div className="ec-pin-stage" ref={pinStage} data-pinned="true"><div className="ec-pin-sticky" ref={pinSticky}><div className="ec-wrap"><SectionHeading n="02 / 10 primary interviews" title="What We Heard in the Noise" sub="Across ten interviews, playlists were chosen less to change a mood and more to anchor it."/>
     <div className="ec-carousel" aria-label="Interview theme sleeves">
