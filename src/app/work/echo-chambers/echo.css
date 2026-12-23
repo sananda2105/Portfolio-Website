@@ -238,3 +238,17 @@
 @media(max-width:1000px){.ec-meta.ec-project-banner{grid-template-columns:repeat(4,minmax(0,1fr))}.ec-project-banner>div:last-child{grid-column:1/-1;border-top:var(--rule);padding-left:0}.ec-project-banner>div:nth-child(4){border-right:0}}
 @media(max-width:700px){.ec-meta.ec-project-banner{grid-template-columns:repeat(2,minmax(0,1fr))}.ec-project-banner>div:nth-child(2n){border-right:0}.ec-project-banner>div:nth-child(-n+2){border-bottom:1px solid var(--ink)}.ec-project-banner>div:last-child{padding:14px 10px!important}.ec-project-banner strong{font-size:15px}.ec .ec-wireframe-preview{width:1100px;max-width:none}.ec-preview-header{gap:6px;padding:8px}.ec .ec-preview-zoom{padding:3px 7px;font-size:11px}.ec-preview-image{padding:10px}}
 @media(prefers-reduced-motion:reduce){.ec-sleeve-scroll .ec-hero-record,.ec-sleeve-scroll .ec-jacket,.ec-liner.ec-liner-scroll,.ec-sleeve-hero[data-revealed="true"] .ec-liner-scroll{transition:none}}
+
+/* Shared case-study header follows Sotto's simple, unboxed home link. */
+@font-face{font-family:EchoPortfolioInterface;src:url('/assets/work/sotto/fonts/Sans.ttf') format('truetype');font-display:swap}
+.ec-portfolio-header{background:var(--paper)}
+.ec-portfolio-header nav{height:72px;max-width:1250px;width:calc(100% - 2 * clamp(18px,5vw,90px));display:flex;align-items:center;justify-content:flex-start}
+.ec .ec-portfolio-home{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;color:var(--ink);font:400 18px/1.35 EchoPortfolioInterface,'Mulish',sans-serif;text-decoration:none}
+.ec .ec-portfolio-home:hover{text-decoration:underline;text-underline-offset:4px}
+/* Section shortcuts remain sticky once the overview has been read. */
+.ec-nav{border-top:0;border-bottom:var(--rule)}
+.ec-nav-inner{width:min(100% - clamp(36px,9vw,130px),1310px);grid-template-columns:minmax(0,1fr) 140px;gap:24px;min-height:62px}
+.ec-links{justify-content:flex-start;gap:clamp(14px,3vw,42px)}
+@media(max-width:1000px){.ec-nav-inner{grid-template-columns:minmax(0,1fr) 100px;gap:12px}.ec-links{gap:clamp(8px,1.9vw,20px)}}
+@media(max-width:700px){.ec-nav-inner{width:calc(100% - 36px);display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:4px 0 9px;gap:7px}.ec-links{margin-top:0;justify-content:space-between;gap:4px}.ec-links a{padding:9px 0 6px;flex:1;min-width:0;text-align:center;white-space:normal}.ec-meter{display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:10px}.ec-meter-track{flex:1;height:3px}}
+@media(max-width:640px){.ec-portfolio-header nav{height:58px}.ec .ec-portfolio-home{font-size:15px}}
