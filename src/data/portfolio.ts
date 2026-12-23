@@ -32,6 +32,16 @@ export interface PhotoPiece {
 
 export const CASE_STUDIES: CaseStudyCard[] = [
   {
+    slug: 'echo-chambers',
+    title: 'Echo Chambers',
+    kind: 'Product design · primary research · 2025',
+    summary: 'Exploring emotional listening habits through an intentional, human-curated music experience.',
+    image: '/assets/work/echo-chambers/splash.png',
+    alt: 'Echo Chambers rebranded app splash screen',
+    href: '/work/echo-chambers',
+    ready: true,
+  },
+  {
     slug: 'sotto',
     title: 'Sotto',
     kind: 'Conversational interfaces · product design · August 2026',
