@@ -33,7 +33,7 @@ export default function SmpCaseStudyPage() {
           <h1 id="smp-title" className="smp-display smp-title">Sustainable<br/>menstrual<br/>products<br/>awareness<br/>campaign</h1>
           <div className="smp-cover-bottom">
             <div className="smp-cover-overview"><p className="smp-body">Exploring how sustainable menstrual products can be a viable option for women in rural Rajasthan through field research, narrative exploration, observation and on-ground testing.</p><dl className="smp-role"><dt>Role</dt><dd>Field Researcher</dd></dl></div>
-            <p className="smp-display smp-tag" data-parallax="16" data-parallax-x="-28">A<br/>change<br/>that<br/>sticks</p>
+            <p className="smp-display smp-tag">A<br/>change<br/>that<br/>sticks</p>
           </div>
         </div>
       </section>
@@ -47,7 +47,7 @@ export default function SmpCaseStudyPage() {
           <h2 className="smp-subhead">The answer seemed obvious.</h2>
           <div className="smp-cross smp-display" aria-label="Access, crossed out"><span>Access.</span><i aria-hidden="true"/><i aria-hidden="true"/></div>
           <p className="smp-kicker smp-conversation">The first conversation<br/>changed everything</p>
-          <blockquote className="smp-quote" data-parallax="10" data-parallax-x="32">“We already use pads.”</blockquote>
+          <blockquote className="smp-quote" data-parallax-x="32">“We already use pads.”</blockquote>
         </div>
       </section>
 
@@ -80,7 +80,7 @@ export default function SmpCaseStudyPage() {
           <p className="smp-kicker">Reframing.</p>
           <h2 className="smp-display smp-heading">The question changed.</h2>
           <div className="smp-reframe-intro"><p>At first, the goal was to improve access to menstrual products.</p><p>Research revealed a different challenge. Awareness needed to address the realities of using them.</p></div>
-          <p className="smp-hmw" data-parallax="10" data-parallax-x="28">How might we create culturally sensitive, easy to understand, educational resources that builds menstrual awareness among women, reduces social stigma and empowers them to manage their periods with confidence and dignity?</p>
+          <p className="smp-hmw">How might we create culturally sensitive, easy to understand, educational resources that builds menstrual awareness among women, reduces social stigma and empowers them to manage their periods with confidence and dignity?</p>
         </div>
       </section>
       <section className="smp-section smp-approaches">
@@ -105,8 +105,8 @@ export default function SmpCaseStudyPage() {
               <p className="smp-body">Upon putting up the posters, a pattern emerged in people’s reactions. It became a lesson about format and context.</p>
             </div>
             <div className="smp-posters">
-              <figure className="smp-taped" data-parallax="18" data-parallax-x="-10"><img src={assets+'poster-reusable.png'} alt="Campaign poster for reusable menstrual pads" width="1054" height="1492" loading="lazy"/></figure>
-              <figure className="smp-taped" data-parallax="-12" data-parallax-x="10"><img src={assets+'poster-underwear.png'} alt="Campaign poster for period underwear" width="1254" height="1254" loading="lazy"/></figure>
+              <figure className="smp-taped" data-parallax-x="-10"><img src={assets+'poster-reusable.png'} alt="Campaign poster for reusable menstrual pads" width="1054" height="1492" loading="lazy"/></figure>
+              <figure className="smp-taped" data-parallax-x="10"><img src={assets+'poster-underwear.png'} alt="Campaign poster for period underwear" width="1254" height="1254" loading="lazy"/></figure>
             </div>
           </div>
           <div className="smp-reasons">{['Too public.','Too visible','Too uncomfortable.'].map(x=><span key={x}>{x}</span>)}</div>
@@ -117,7 +117,7 @@ export default function SmpCaseStudyPage() {
         <div className="smp-wrap">
           <p className="smp-kicker">Testing.</p>
           <h2 className="smp-display smp-heading">They not only<br className="smp-wide-break"/> needed more<br className="smp-wide-break"/> information.</h2>
-          <p className="smp-display smp-heading" data-parallax="12">They needed a safer, private way to engage with it.</p>
+          <p className="smp-display smp-heading">They needed a safer, private way to engage with it.</p>
         </div>
       </section>
       <section className="smp-section" id="trying-again">
@@ -131,15 +131,15 @@ export default function SmpCaseStudyPage() {
             <dl className="smp-qualities">{qualities.map(([heading,body])=><div key={heading}><dt>{heading}</dt><dd>{body}</dd></div>)}</dl>
           </div>
           <div className="smp-brochures">
-            <figure data-parallax="12" data-parallax-x="-12"><img src={assets+'brochure-front.png'} width="2373" height="1685" alt="Original brochure panels, including period underwear instructions and illustrated cover" loading="lazy"/></figure>
-            <figure data-parallax="-12" data-parallax-x="12"><img src={assets+'brochure-back.png'} width="2372" height="1685" alt="Original brochure panels showing product comparison and reusable pad instructions" loading="lazy"/></figure>
+            <figure data-parallax-x="-12"><img src={assets+'brochure-front.png'} width="2373" height="1685" alt="Original brochure panels, including period underwear instructions and illustrated cover" loading="lazy"/></figure>
+            <figure data-parallax-x="12"><img src={assets+'brochure-back.png'} width="2372" height="1685" alt="Original brochure panels showing product comparison and reusable pad instructions" loading="lazy"/></figure>
           </div>
         </div>
       </section>
       <section className="smp-section smp-outcome" id="outcome">
         <div className="smp-wrap">
           <p className="smp-kicker">The outcome.</p>
-          <h2 className="smp-display smp-shift" data-parallax="10" data-parallax-x="20">Shift.</h2>
+          <h2 className="smp-display smp-shift">Shift.</h2>
           <div className="smp-outcome-bottom"><div className="smp-subhead">From passive<br/>awareness<br/><span>To <b className="smp-red-text">active<br/>curiosity.</b></span></div><p className="smp-body">Women began asking questions, sharing concerns, and exploring alternatives on their own terms.</p></div>
         </div>
       </section>
@@ -147,7 +147,7 @@ export default function SmpCaseStudyPage() {
         <div className="smp-wrap">
           <p className="smp-kicker">Design beyond education.</p>
           <h2 className="smp-display smp-heading">Designing for sensitive topics isn’t just about education.</h2>
-          <p className="smp-display smp-dignity" data-parallax="14" data-parallax-x="24">It’s about<br/>dignity.</p>
+          <p className="smp-display smp-dignity">It’s about<br/>dignity.</p>
         </div>
       </section>
       <footer className="smp-footer"><div className="smp-wrap"><Link href="/#work">← All case studies</Link><a href="#top">Back to top ↑</a></div></footer>

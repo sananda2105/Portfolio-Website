@@ -18,7 +18,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     if (!host) return;
 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const nodes = Array.from(host.querySelectorAll<HTMLElement>('[data-parallax], [data-parallax-x]'));
+    const nodes = Array.from(host.querySelectorAll<HTMLElement>('[data-parallax-x]'));
     const visible = new Set<HTMLElement>();
     const values = new Map(nodes.map(el => [el, {current: null, target: 0} as MotionValue]));
     const groups = Array.from(host.querySelectorAll<HTMLElement>('[data-reveal]')).map(el => ({
@@ -34,18 +34,19 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     let needsMeasure = true;
     let disposed = false;
 
-    // Position the starting deck using the cards' actual grid coordinates.
-    // Offsets are unaffected by transform, including on narrow stacked layouts.
+    // Align the actual bottom-center pivots to one hinge, even when the
+    // responsive grid changes. Layout offsets are unaffected by transforms.
     const measure = () => {
       for (const group of groups) {
         if (group.kind !== 'fan') continue;
-        const middleX = group.el.clientWidth / 2;
-        const middleY = group.el.clientHeight / 2;
-        group.cards.forEach((card: FanCard, i) => {
-          const rank = i - (group.cards.length - 1) / 2;
-          card.x = middleX - (card.el.offsetLeft + card.el.offsetWidth / 2) + rank * 7;
-          card.y = middleY - (card.el.offsetTop + card.el.offsetHeight / 2) + rank * 5;
-          card.angle = rank * 8;
+        const hingeX = group.el.clientWidth / 2;
+        const tallest = Math.max(...group.cards.map(card => card.el.offsetHeight));
+        const hingeY = Math.min(group.el.clientHeight - 12,
+          window.innerWidth <= 600 ? tallest + 12 : (group.el.clientHeight + tallest) / 2);
+        group.cards.forEach((card: FanCard) => {
+          card.x = hingeX - (card.el.offsetLeft + card.el.offsetWidth / 2);
+          card.y = hingeY - (card.el.offsetTop + card.el.offsetHeight);
+          card.angle = parseFloat(getComputedStyle(card.el).getPropertyValue('--rotation')) || 0;
         });
       }
       needsMeasure = false;
@@ -87,7 +88,6 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
         if (Math.abs(value.current - value.target) > 0.001) moving = true;
         else value.current = value.target;
         const p = value.current;
-        el.style.setProperty('--parallax', (p * Number(el.dataset.parallax || 0) * sizeFactor).toFixed(2) + 'px');
         el.style.setProperty('--parallax-x', (p * Number(el.dataset.parallaxX || 0) * sizeFactor).toFixed(2) + 'px');
       }
 
@@ -99,16 +99,18 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
         const remaining = 1 - p;
         for (const card of group.cards) {
           if (group.kind === 'fan') {
-            card.el.style.setProperty('--fan-x', (remaining * card.x).toFixed(2) + 'px');
-            card.el.style.setProperty('--fan-y', (remaining * card.y).toFixed(2) + 'px');
-            card.el.style.setProperty('--fan-angle', (remaining * card.angle).toFixed(2) + 'deg');
-            card.el.style.setProperty('--fan-scale', (0.94 + p * 0.06).toFixed(3));
-            card.el.style.setProperty('--reveal-opacity', (0.7 + p * 0.3).toFixed(3));
+            // Center opens first, then the left and right petals. Every card
+            // starts at zero rotation and completes the same scroll interval.
+            const delay = card.el.dataset.fan === '2' ? 0 : card.el.dataset.fan === '0' ? 0.13 : 0.26;
+            const unfurl = smooth(clamp((group.current - delay) / (1 - delay)));
+            const stacked = 1 - unfurl;
+            card.el.style.setProperty('--fan-x', (stacked * card.x).toFixed(2) + 'px');
+            card.el.style.setProperty('--fan-y', (stacked * card.y).toFixed(2) + 'px');
+            card.el.style.setProperty('--fan-angle', (unfurl * card.angle).toFixed(2) + 'deg');
           } else {
             const side = card.el.dataset.slide === 'left' ? -1 : 1;
             const travel = Math.min(width * 0.46, 420);
             card.el.style.setProperty('--slide-x', (side * travel * remaining).toFixed(2) + 'px');
-            card.el.style.setProperty('--reveal-opacity', (0.15 + p * 0.85).toFixed(3));
           }
         }
       }
@@ -133,22 +135,12 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
 
     const updateMotion = () => {
       nodes.forEach(el => {
-        el.style.removeProperty('--parallax');
         el.style.removeProperty('--parallax-x');
       });
       values.forEach(value => { value.current = null; });
       groups.forEach(group => { group.current = null; });
       schedule();
     };
-
-    const cross = host.querySelector('.smp-cross');
-    const strikeObserver = new IntersectionObserver(entries => {
-      if (entries.some(e => e.isIntersecting)) {
-        cross?.classList.add('smp-cross-active');
-        strikeObserver.disconnect();
-      }
-    }, {threshold: 0.25});
-    if (cross) strikeObserver.observe(cross);
 
     window.addEventListener('scroll', schedule, {passive: true});
     window.addEventListener('resize', updateGeometry);
@@ -159,7 +151,6 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       disposed = true;
       observer.disconnect();
       resizeObserver.disconnect();
-      strikeObserver.disconnect();
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', updateGeometry);
       motion.removeEventListener('change', updateMotion);
