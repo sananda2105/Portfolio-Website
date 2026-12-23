@@ -28,8 +28,36 @@ function SectionHeading({n,title,sub}:{n:string;title:string;sub?:string}){retur
 function Phone({name,alt}:{name:string;alt:string}){return <figure className="ec-phone"><div><img src={base+name+'.png'} alt={alt} width="390" height="844" loading="lazy"/></div><figcaption>{alt}</figcaption></figure>}
 export default function EchoClient(){
  const [progress,setProgress]=useState(0),[active,setActive]=useState('context'),[sleeveOpen,setSleeveOpen]=useState(false),[themeIndex,setThemeIndex]=useState(0);
- const selectTheme=(next:number)=>setThemeIndex((next+themes.length)%themes.length);
- const themeTabs=['Emotional Infra','Identity & Shield','Routine','Dependence'];
+ const trackRef=useRef<HTMLDivElement>(null);
+ const thumbRef=useRef<HTMLSpanElement>(null);
+ const dragRef=useRef<{pointer:number;x:number;left:number}|null>(null);
+ useEffect(()=>{
+  const track=trackRef.current;
+  if(!track)return;
+  let raf=0;
+  const update=()=>{
+   const max=Math.max(1,track.scrollWidth-track.clientWidth);
+   const ratio=Math.max(0,Math.min(1,track.scrollLeft/max));
+   if(thumbRef.current)thumbRef.current.style.transform='translateX('+ratio*300+'%)';
+   const cards=Array.from(track.querySelectorAll<HTMLElement>('.ec-carousel-slide'));
+   const left=track.getBoundingClientRect().left;
+   let closest=0,distance=Infinity;
+   cards.forEach((card,i)=>{
+    const delta=card.getBoundingClientRect().left-left;
+    if(Math.abs(delta)<distance){distance=Math.abs(delta);closest=i;}
+    const depth=Math.max(-1,Math.min(1,delta/Math.max(1,track.clientWidth)));
+    card.style.setProperty('--record-x',(depth*24)+'px');
+    card.style.setProperty('--record-angle',(-12-depth*26)+'deg');
+   });
+   setThemeIndex(ratio>.995?themes.length-1:closest);
+  };
+  const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update)};
+  const observer=new ResizeObserver(schedule);
+  observer.observe(track);
+  track.addEventListener('scroll',schedule,{passive:true});
+  update();
+  return()=>{cancelAnimationFrame(raf);observer.disconnect();track.removeEventListener('scroll',schedule)};
+ },[]);
  const root=useRef<HTMLDivElement>(null);
  useEffect(()=>{let raf=0;const update=()=>{const el=root.current;if(!el)return;const rect=el.getBoundingClientRect();const max=Math.max(1,el.scrollHeight-window.innerHeight);const value=Math.min(1,Math.max(0,-rect.top/max));setProgress(Math.round(value*180));let s='context';for(const [id] of nav){const section=document.getElementById(id);if(section&&section.getBoundingClientRect().top<=window.innerHeight*.36)s=id;}setActive(s);el.style.setProperty('--ec-shift',Math.max(0,Math.min(110,-rect.top*.11))+'px');};const onScroll=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(update);};update();window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('resize',onScroll);return()=>{cancelAnimationFrame(raf);window.removeEventListener('scroll',onScroll);window.removeEventListener('resize',onScroll);};},[]);
  return <div className="ec" ref={root} id="echo-top">
@@ -61,15 +89,21 @@ export default function EchoClient(){
     <div className="ec-chain"><div><small>Behavior</small><b>Solitary listening</b></div><span>→</span><div><small>Function</small><b>Regulates emotion</b></div><span>→</span><div><small>Risk</small><b>Primary coping mechanism</b></div></div><p className="ec-footnote">Secondary figures are from the original project presentation; the primary finding describes one participant, not an average across all ten.</p>
    </section>
    <section id="interviews" className="ec-section ec-interviews"><div className="ec-wrap"><SectionHeading n="02 / 10 primary interviews" title="What We Heard in the Noise" sub="Across ten interviews, playlists were chosen less to change a mood and more to anchor it."/>
-    <div className="ec-theme-tabs" aria-label="Interview themes">{themeTabs.map((label,i)=><button key={label} type="button" aria-pressed={themeIndex===i} className={themeIndex===i?'ec-tab-active':''} onClick={()=>selectTheme(i)}><span className="ec-tab-color" style={{backgroundColor:themes[i].color}}/><span>0{i+1} {label}</span></button>)}</div>
-    <div className="ec-carousel" aria-label="Interview theme sleeves" aria-roledescription="carousel" onKeyDown={e=>{if(e.key==='ArrowLeft'){e.preventDefault();selectTheme(themeIndex-1)}if(e.key==='ArrowRight'){e.preventDefault();selectTheme(themeIndex+1)}}}>
-     <div className="ec-carousel-window"><div className="ec-carousel-track" style={{transform:'translateX(calc(-1 * '+themeIndex+' * (var(--slide-size) + var(--slide-gap))))'}}>
-      {[...themes,themes[0]].map((theme,i)=><article key={i} aria-hidden={i!==themeIndex} className={'ec-carousel-slide '+(i===themeIndex?'ec-current':'')} style={{'--theme-color':theme.color} as CSSProperties}>
-       <div className="ec-theme-disc"><Disc color={theme.color} label={'0'+((i%4)+1)+' / 04'}/></div>
-       <div className="ec-theme-sleeve"><div className="ec-theme-top"><small>THEME 0{(i%4)+1} / 04</small><span aria-hidden="true">+</span></div><h3>{theme.name}</h3><blockquote>“{theme.quote}”</blockquote><p>{theme.text}</p><div className="ec-theme-bottom"><small>Echo Chambers / Primary research</small><span aria-hidden="true">◉</span></div></div>
+    <div className="ec-carousel" aria-label="Interview theme sleeves">
+     <div className="ec-track-signifier"><div className="ec-track-caption" id="ec-track-instructions"><span>Drag / Scroll horizontally <span aria-hidden="true">→</span></span><span className="ec-carousel-count" aria-live="polite" aria-atomic="true">0{themeIndex+1} / 04</span></div><div className="ec-track-line" aria-hidden="true"><span ref={thumbRef}/></div></div>
+     <div className="ec-carousel-window" ref={trackRef} tabIndex={0} role="region" aria-label="Four interview themes, horizontally scrollable" aria-describedby="ec-track-instructions"
+      onPointerDown={e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const el=e.currentTarget;dragRef.current={pointer:e.pointerId,x:e.clientX,left:el.scrollLeft};el.dataset.dragging='true';el.setPointerCapture(e.pointerId);e.preventDefault();el.focus({preventScroll:true});}}
+      onPointerMove={e=>{const drag=dragRef.current;if(drag?.pointer===e.pointerId)e.currentTarget.scrollLeft=drag.left+drag.x-e.clientX;}}
+      onLostPointerCapture={()=>{dragRef.current=null;if(trackRef.current)delete trackRef.current.dataset.dragging;}}
+      onPointerUp={e=>{if(dragRef.current?.pointer===e.pointerId){dragRef.current=null;delete e.currentTarget.dataset.dragging;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}}}
+      onPointerCancel={e=>{dragRef.current=null;delete e.currentTarget.dataset.dragging;}}
+      onKeyDown={e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const el=e.currentTarget;const cards=Array.from(el.querySelectorAll<HTMLElement>('.ec-carousel-slide'));const next=e.key==='Home'?0:e.key==='End'?3:Math.max(0,Math.min(3,themeIndex+(e.key==='ArrowRight'?1:-1)));const card=cards[next];if(card)el.scrollTo({left:el.scrollLeft+card.getBoundingClientRect().left-el.getBoundingClientRect().left,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}>
+      <div className="ec-carousel-track">
+      {themes.map((theme,i)=><article key={theme.name} className="ec-carousel-slide" style={{'--theme-color':theme.color} as CSSProperties}>
+       <div className="ec-theme-disc"><Disc color={theme.color} label={'0'+(i+1)+' / 04'}/></div>
+       <div className="ec-theme-sleeve"><div className="ec-theme-top"><small>THEME 0{i+1} / 04</small><span aria-hidden="true">+</span></div><h3>{theme.name}</h3><blockquote>“{theme.quote}”</blockquote><p>{theme.text}</p><div className="ec-theme-bottom"><small>Echo Chambers / Primary research</small><span aria-hidden="true">◉</span></div></div>
       </article>)}
      </div></div>
-     <div className="ec-carousel-controls"><button type="button" onClick={()=>selectTheme(themeIndex-1)} aria-label="Previous theme">‹ PREV</button><div className="ec-carousel-count" aria-live="polite">0{themeIndex+1} / 04</div><button type="button" onClick={()=>selectTheme(themeIndex+1)} aria-label="Next theme">NEXT ›</button></div>
     </div><details className="ec-interview-notes"><summary>Read the 10 interview summaries <span>+</span></summary><div className="ec-note-table">{interviews.map(([num,statement,theme])=><div key={num}><b>{num}</b><p>{statement}</p><small>{theme}</small></div>)}</div></details></div></section>
    <div className="ec-burst"><div className="ec-burst-rays"/><h2>Meet the Listener <span>· Arjun</span></h2></div>
    <section id="persona" className="ec-section ec-dark"><div className="ec-wrap"><SectionHeading n="03 / User persona" title="The music holds him up."/><div className="ec-persona-grid"><div className="ec-persona-record"><Disc color="#ffb9da" label="ARJUN / 20" spinning/><div className="ec-obi"><h3>Arjun</h3><p>20 · Student & intern<br/>South India</p><strong>10+ hrs/day</strong><small>Heavy-listening persona</small></div></div><div className="ec-persona-facts"><article><small>01 / Goals</small><h3>Energy & balance</h3><p>Start mornings energized, use music as a reward, stay productive and connect with friends through shared tracks.</p></article><article><small>02 / Behaviors</small><h3>Always a rhythm</h3><p>Gets absorbed in beats and regional songs. Alternates continuous sound with silence for study and focus.</p></article><article><small>03 / Frustrations</small><h3>Lost in the loop</h3><p>Over-immersion can lead to lost time or missed classes. Silence is necessary but feels less enjoyable.</p></article><article><small>04 / Core quote</small><h3>“Silence helps me focus, but it’s uncomfortable.”</h3></article></div></div><div className="ec-hmw"><small>Selected How Might We</small><h3>How might we support users in regulating emotions without turning music into a primary coping mechanism?</h3></div></div></section>
