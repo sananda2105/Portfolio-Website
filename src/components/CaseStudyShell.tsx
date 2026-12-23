@@ -11,8 +11,8 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     const host = root.current;
     if (!host) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const nodes = Array.from(host.querySelectorAll<HTMLElement>('[data-parallax]'));
-    const visible = new Set<HTMLElement>();
+    const nodes = Array.from(host.querySelectorAll<HTMLElement | SVGElement>('[data-parallax]'));
+    const visible = new Set<HTMLElement | SVGElement>();
     let frame = 0;
     const draw = () => {
       frame = 0;
@@ -20,7 +20,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       const max = document.documentElement.scrollHeight - height;
       progress.current?.style.setProperty('--progress', String(max > 0 ? Math.max(0, Math.min(1, window.scrollY / max)) : 0));
       for (const el of visible) {
-        const r = el.parentElement?.getBoundingClientRect();
+        const r = (el.closest('.smp-art') || el.parentElement)?.getBoundingClientRect();
         if (!r || motion.matches) continue;
         const t = Math.max(-1, Math.min(1, (height/2 - (r.top+r.height/2)) / (height/2+r.height/2)));
         el.style.setProperty('--parallax', (t * Number(el.dataset.parallax) * (window.innerWidth < 700 ? 0.35 : 1)).toFixed(2)+'px');
@@ -28,7 +28,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(draw); };
     const observer = new IntersectionObserver(entries => {
-      entries.forEach(e => e.isIntersecting ? visible.add(e.target as HTMLElement) : visible.delete(e.target as HTMLElement));
+      entries.forEach(e => e.isIntersecting ? visible.add(e.target as HTMLElement | SVGElement) : visible.delete(e.target as HTMLElement | SVGElement));
       schedule();
     }, {rootMargin:'150px'});
     const updateMotion = () => {
