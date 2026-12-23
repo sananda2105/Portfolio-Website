@@ -187,3 +187,16 @@
  .ec-sleeve-autoplay .ec-hero-record,.ec-sleeve-autoplay .ec-jacket,.ec-liner.ec-liner-autoplay{animation:none}
  .ec-liner.ec-liner-autoplay{opacity:1;transform:none;clip-path:none}
 }
+
+/* Hero project information and accessible liner-note disclosure. */
+.ec-hero-meta.ec-hero-meta-labelled{display:grid;grid-template-columns:1.15fr 1.1fr .65fr;gap:12px}
+.ec-hero-meta-labelled>div{min-width:0;display:grid;gap:5px;align-content:start}
+.ec-hero-meta-labelled small{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--navy)}
+.ec-hero-meta-labelled strong{font-size:clamp(12px,1.2vw,16px);line-height:1.25}
+.ec-meta.ec-research-meta{grid-template-columns:repeat(3,minmax(0,1fr));border-top:0}
+.ec-liner-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--ink)}
+.ec-liner-heading small{border:0;padding:0}
+.ec .ec-liner-toggle{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font:700 12px/1 'Space Grotesk',sans-serif;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.ec-liner-toggle span{font-size:17px;text-decoration:none}
+.ec-liner-content[hidden]{display:none}
+@media(max-width:700px){.ec-hero-meta.ec-hero-meta-labelled{gap:8px}.ec-hero-meta-labelled strong{font-size:12px}.ec-meta.ec-research-meta>div{border-bottom:0;padding:15px 8px!important}.ec-meta.ec-research-meta>div:nth-child(2){border-right:1px solid var(--ink)}.ec-research-meta small{font-size:10px}.ec-research-meta strong{font-size:14px}}
