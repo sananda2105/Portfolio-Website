@@ -157,10 +157,13 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     const rails = Array.from(host.querySelectorAll<HTMLElement>('[data-rail-kind]')).map(stage => {
       const clip = stage.querySelector<HTMLElement>('.smp-mobile-viewport')!;
       const track = clip.firstElementChild as HTMLElement;
-      const reading = stage.dataset.railKind === 'barriers' || stage.dataset.railKind === 'personas';
-      return {stage,clip,track,reading,count:track.children.length,hold:0,move:0,travel:0,runway:0,top:0,current:null as number | null};
+      return {stage,clip,track,travel:0,runway:0,top:0,current:null as number | null};
     });
     let mobileRails = false;
+    let mobileScene = false;
+    const scene = host.querySelector<HTMLElement>('.smp-persona-scene');
+    const sceneCards = Array.from(scene?.querySelectorAll<HTMLElement>('[data-person]') ?? []);
+    let sceneHold = 0, sceneMove = 0, sceneRunway = 0;
 
     const nodes = Array.from(host.querySelectorAll<HTMLElement>('[data-parallax], [data-parallax-x]'));
     const visible = new Set<HTMLElement>();
@@ -183,25 +186,21 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     const measure = () => {
       if (mobileRails) {
         for (const rail of rails) {
-          const clipWidth = rail.clip.clientWidth;
-          if (rail.reading) {
-            // Width-based pacing is stable as Safari's address bar opens and
-            // closes. Each card occupies the visible area with equal gutters.
-            rail.stage.style.setProperty('--rail-card-width', Math.max(1, clipWidth - 12) + 'px');
-          }
-          rail.travel = Math.max(0, rail.reading ? rail.track.scrollWidth - clipWidth : rail.track.getBoundingClientRect().width - rail.clip.getBoundingClientRect().width);
+          rail.travel = Math.max(0, rail.track.getBoundingClientRect().width - rail.clip.getBoundingClientRect().width);
           const compact = rail.stage.dataset.railKind === 'approaches';
-          if (rail.reading) {
-            rail.hold = Math.round(clipWidth * .4);
-            rail.move = Math.round(clipWidth * 1.05);
-            rail.runway = rail.travel > 0 ? rail.count * rail.hold + (rail.count - 1) * rail.move : 0;
-          } else {
-            rail.runway = rail.travel > 0 ? Math.round(Math.min(window.innerHeight * (compact ? .27 : .37), Math.max(75, rail.travel * (compact ? .22 : .34)))) : 0;
-          }
+          rail.runway = rail.travel > 0 ? Math.round(Math.min(window.innerHeight * (compact ? .27 : .37), Math.max(75, rail.travel * (compact ? .22 : .34)))) : 0;
           rail.stage.style.setProperty('--rail-runway', rail.runway + 'px');
           rail.stage.style.setProperty('--rail-height', rail.clip.offsetHeight + 'px');
           rail.top = parseFloat(getComputedStyle(rail.clip).top) || 12;
         }
+      }
+      if (mobileScene && scene) {
+        // A single scene; width-derived pacing avoids mobile browser-bar jumps.
+        const w = scene.clientWidth;
+        sceneHold = Math.round(w * .42);
+        sceneMove = Math.round(w * .7);
+        sceneRunway = sceneCards.length * sceneHold + (sceneCards.length - 1) * sceneMove;
+        scene.style.setProperty('--scene-runway', sceneRunway + 'px');
       }
       for (const group of groups) {
         if (group.kind !== 'fan' || mobileRails) continue;
@@ -239,16 +238,30 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       if (mobileRails) {
         for (const rail of rails) {
           const offset = rail.top - rail.stage.getBoundingClientRect().top;
-          const p = !rail.runway || offset < 1 ? 0 : offset >= rail.runway - 1 ? 1 :
-            rail.reading ? readingProgress(offset, rail.count, rail.hold, rail.move) : clamp(offset / rail.runway);
-          // Reading rails are a single scroll-scrubbed transform. Smoothstep
-          // handles easing, with no lagging second animation or endpoint jump.
+          const p = !rail.runway || offset < 1 ? 0 : offset >= rail.runway - 1 ? 1 : clamp(offset / rail.runway);
           const target = -rail.travel * p;
-          rail.current = rail.reading || rail.current === null || p === 0 || p === 1 ? target : rail.current + (target - rail.current) * (1 - Math.exp(-delta / 65));
+          rail.current = rail.current === null || p === 0 || p === 1 ? target : rail.current + (target - rail.current) * (1 - Math.exp(-delta / 65));
           if (Math.abs(rail.current - target) > .35) moving = true;
           else rail.current = target;
           rail.track.style.setProperty('--rail-x', rail.current.toFixed(2) + 'px');
         }
+      }
+      if (mobileScene && scene && sceneCards.length) {
+        const offset = clamp(-scene.getBoundingClientRect().top, 0, sceneRunway);
+        const position = readingProgress(offset, sceneCards.length, sceneHold, sceneMove) * (sceneCards.length - 1);
+        const base = Math.min(sceneCards.length - 1, Math.floor(position + .000001));
+        const fraction = clamp(position - base);
+        const next = Math.min(sceneCards.length - 1, base + 1);
+        scene.dataset.activePerson = String(fraction >= .5 ? next : base);
+        sceneCards.forEach((card, i) => {
+          const current = i === base;
+          const incoming = i === next && next !== base;
+          const panel = current ? 1 : incoming ? fraction : 0;
+          const copy = current ? 1 - smooth(clamp(fraction / .52)) : incoming ? smooth(clamp((fraction - .42) / .58)) : 0;
+          card.style.setProperty('--scene-panel', panel.toFixed(3));
+          card.style.setProperty('--scene-copy', copy.toFixed(3));
+          card.style.setProperty('--scene-y', (current ? -9 * (1 - copy) : 12 * (1 - copy)).toFixed(2) + 'px');
+        });
       }
       for (const el of visible) {
         const r = el.parentElement?.getBoundingClientRect();
@@ -260,6 +273,14 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
         if (width <= 600 && (group.kind === 'fan' || group.kind === 'personas')) {
           group.target = group.current = 1;
           group.el.style.setProperty('--fan-visibility', '1');
+          if (group.kind === 'fan') {
+            const top = group.el.getBoundingClientRect().top;
+            group.cards.forEach((card, i) => {
+              const p = reduce ? 1 : smooth(clamp((height * .94 - top - card.el.offsetTop) / (height * .24)));
+              card.el.style.setProperty('--note-y', ((1 - p) * 12).toFixed(2) + 'px');
+              card.el.style.setProperty('--note-angle', ((1 - p) * (i === 1 ? 1 : -1)).toFixed(2) + 'deg');
+            });
+          }
           continue;
         }
         const top = group.el.getBoundingClientRect().top;
@@ -363,10 +384,18 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
           if (!active) {
             rail.stage.style.removeProperty('--rail-runway');
             rail.stage.style.removeProperty('--rail-height');
-            rail.stage.style.removeProperty('--rail-card-width');
             rail.track.style.removeProperty('--rail-x');
           }
         });
+      }
+      const sceneActive = window.innerWidth <= 600 && window.innerHeight >= 460 && !motion.matches;
+      if (sceneActive !== mobileScene) {
+        mobileScene = sceneActive;
+        host.dataset.personaScene = sceneActive ? 'active' : 'static';
+        if (!sceneActive) {
+          scene?.style.removeProperty('--scene-runway');
+          sceneCards.forEach(card => ['--scene-panel','--scene-copy','--scene-y'].forEach(prop => card.style.removeProperty(prop)));
+        }
       }
       needsMeasure = true;
       schedule();
@@ -384,9 +413,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       const box = card.getBoundingClientRect(), clip = rail.clip.getBoundingClientRect();
       if (box.left >= clip.left - 1 && box.right <= clip.right + 1) return;
       const amount = clamp((card.offsetLeft - (rail.clip.clientWidth - card.offsetWidth) / 2) / rail.travel);
-      const offset = rail.reading
-        ? Array.from(rail.track.children).indexOf(card) * (rail.hold + rail.move) + rail.hold / 2
-        : rail.runway * amount;
+      const offset = rail.runway * amount;
       window.scrollTo({top: window.scrollY + rail.stage.getBoundingClientRect().top - rail.top + offset,behavior:'instant'});
     };
     host.addEventListener('focusin', onRailFocus);
