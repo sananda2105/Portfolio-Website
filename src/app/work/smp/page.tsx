@@ -71,22 +71,28 @@ export default function SmpCaseStudyPage() {
 
       <section className="smp-section smp-research-section" id="research">
         <EyesReveal/>
-        <div className="smp-wrap smp-research-content">
-          <p className="smp-kicker">What we found</p>
-          <div className="smp-research">
-            <div>
-              <h2 className="smp-display smp-heading">There wasn’t an access gap.</h2>
-              <h2 className="smp-display smp-heading smp-barrier-heading">The barriers are quiet.<br/><span className="smp-red-text">But deep.</span></h2>
+        <div className="smp-research-statement">
+          <div className="smp-wrap smp-research-content">
+            <p className="smp-kicker">What we found</p>
+            <div className="smp-research-copy">
+              <h2 className="smp-display smp-heading">There wasn’t<br/> an access gap.</h2>
+              <h2 className="smp-display smp-heading smp-barrier-heading">The barriers<br/> are quiet.<br/><span className="smp-red-text">But deep.</span></h2>
               <p className="smp-body">Through conversations, and observations, three barriers kept showing up.</p>
             </div>
-            <div className="smp-note-stack" data-reveal="fan">
+          </div>
+        </div>
+        <div className="smp-deck-stage">
+          <div className="smp-deck-sticky">
+            <div className="smp-wrap smp-note-stack" data-reveal="fan">
               {barriers.map(([num,title,body],i)=><article className={'smp-note smp-note-'+i} key={num} data-fan={i}>
                 <span className="smp-note-num">{num}</span><h3>{title}</h3><p>{body}</p>
               </article>)}
             </div>
           </div>
-          <div className="smp-people">
-            {people.map(([name,age,role,quote],i)=><article className={'smp-person smp-person-'+i} key={name}>
+        </div>
+        <div className="smp-persona-stage">
+          <div className="smp-wrap smp-people" data-reveal="personas">
+            {people.map(([name,age,role,quote],i)=><article className={'smp-person smp-person-'+i} key={name} data-person={i}>
               <h3>{name}</h3><p>{age}<br/>{role}</p>
               <blockquote><span aria-hidden="true">“</span>{quote}</blockquote>
             </article>)}
