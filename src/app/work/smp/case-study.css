@@ -327,8 +327,9 @@
  .smp-research-section .smp-eye-gate{height:100svh}
  .smp-research-section[data-eye-state=playing] .smp-eye-gate{position:fixed;inset:0;height:100dvh}
  .smp-research .smp-note-stack{opacity:1;width:100%;max-width:460px;padding:8px 4px 12px;gap:12px}
- .smp-research-section[data-eye-state=playing] .smp-note-stack{opacity:0}
- .smp-research .smp-note[data-fan]{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:start;width:96%;min-height:0;padding:16px 18px;gap:9px 11px;transform:translate3d(0,var(--note-y,0px),0) rotate(calc(var(--rotation,0deg) + var(--note-angle,0deg)));opacity:1;will-change:auto;box-shadow:2px 4px 0 #1a1a1a15}
+ /* Synchronize the complete note stack with the research copy after the eyes. */
+ .smp-research-section[data-eye-state=playing] .smp-note-stack{animation:smp-research-enter 1.65s 5.92s cubic-bezier(.22,1,.36,1) both}
+ .smp-research .smp-note[data-fan]{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:start;width:96%;min-height:0;padding:16px 18px;gap:9px 11px;transform:rotate(var(--rotation,0deg));opacity:1;will-change:auto;box-shadow:2px 4px 0 #1a1a1a15}
  .smp-research .smp-note-0{justify-self:start;--rotation:-1.5deg}
  .smp-research .smp-note-1{justify-self:end;--rotation:1.5deg}
  .smp-research .smp-note-2{justify-self:start;--rotation:-1deg}
