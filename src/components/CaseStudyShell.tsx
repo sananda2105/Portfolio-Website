@@ -6,6 +6,15 @@ import '@/app/work/smp/case-study.css';
 
 const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 const smooth = (n: number) => n * n * (3 - 2 * n);
+// Each reading stop has its own stable scroll interval, followed by a
+// gently eased horizontal transition. No timers or extra touch handlers.
+const readingProgress = (offset: number, count: number, hold: number, move: number) => {
+  if (count < 2 || move <= 0) return 0;
+  const stride = hold + move;
+  const step = Math.min(count - 1, Math.floor(Math.max(0, offset) / stride));
+  if (step === count - 1) return 1;
+  return (step + smooth(clamp((offset - step * stride - hold) / move))) / (count - 1);
+};
 type MotionValue = { current: number | null; target: number };
 type FanCard = { el: HTMLElement; x: number; y: number; angle: number; current: number | null; target: number };
 
@@ -30,8 +39,10 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     let releaseScroll: (() => void) | undefined;
 
     function pinToGate() {
-      if (!gate || lockedY === null) return;
-      lockedY = Math.round(window.scrollY + gate.getBoundingClientRect().top);
+      if (!research || lockedY === null) return;
+      // The mobile gate becomes a fixed overlay during playback. Pin to the
+      // underlying research section, not to the overlay's viewport position.
+      lockedY = Math.round(window.scrollY + research.getBoundingClientRect().top);
       if (Math.abs(window.scrollY - lockedY) > 0.5) {
         window.scrollTo({top: lockedY, behavior: 'instant'});
       }
@@ -146,7 +157,8 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     const rails = Array.from(host.querySelectorAll<HTMLElement>('[data-rail-kind]')).map(stage => {
       const clip = stage.querySelector<HTMLElement>('.smp-mobile-viewport')!;
       const track = clip.firstElementChild as HTMLElement;
-      return {stage,clip,track,travel:0,runway:0,top:0,current:null as number | null};
+      const reading = stage.dataset.railKind === 'barriers' || stage.dataset.railKind === 'personas';
+      return {stage,clip,track,reading,count:track.children.length,hold:0,move:0,travel:0,runway:0,top:0,current:null as number | null};
     });
     let mobileRails = false;
 
@@ -171,9 +183,21 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     const measure = () => {
       if (mobileRails) {
         for (const rail of rails) {
-          rail.travel = Math.max(0, rail.track.getBoundingClientRect().width - rail.clip.getBoundingClientRect().width);
+          const clipWidth = rail.clip.clientWidth;
+          if (rail.reading) {
+            // Width-based pacing is stable as Safari's address bar opens and
+            // closes. Each card occupies the visible area with equal gutters.
+            rail.stage.style.setProperty('--rail-card-width', Math.max(1, clipWidth - 12) + 'px');
+          }
+          rail.travel = Math.max(0, rail.reading ? rail.track.scrollWidth - clipWidth : rail.track.getBoundingClientRect().width - rail.clip.getBoundingClientRect().width);
           const compact = rail.stage.dataset.railKind === 'approaches';
-          rail.runway = rail.travel > 0 ? Math.round(Math.min(window.innerHeight * (compact ? .27 : .37), Math.max(75, rail.travel * (compact ? .22 : .34)))) : 0;
+          if (rail.reading) {
+            rail.hold = Math.round(clipWidth * .4);
+            rail.move = Math.round(clipWidth * 1.05);
+            rail.runway = rail.travel > 0 ? rail.count * rail.hold + (rail.count - 1) * rail.move : 0;
+          } else {
+            rail.runway = rail.travel > 0 ? Math.round(Math.min(window.innerHeight * (compact ? .27 : .37), Math.max(75, rail.travel * (compact ? .22 : .34)))) : 0;
+          }
           rail.stage.style.setProperty('--rail-runway', rail.runway + 'px');
           rail.stage.style.setProperty('--rail-height', rail.clip.offsetHeight + 'px');
           rail.top = parseFloat(getComputedStyle(rail.clip).top) || 12;
@@ -215,11 +239,12 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       if (mobileRails) {
         for (const rail of rails) {
           const offset = rail.top - rail.stage.getBoundingClientRect().top;
-          const p = !rail.runway || offset < 1 ? 0 : offset >= rail.runway - 1 ? 1 : clamp(offset / rail.runway);
-          // Track position is tied to scroll (not wheel/touch deltas). Endpoints
-          // settle exactly, so the last card is fully visible before unpinning.
+          const p = !rail.runway || offset < 1 ? 0 : offset >= rail.runway - 1 ? 1 :
+            rail.reading ? readingProgress(offset, rail.count, rail.hold, rail.move) : clamp(offset / rail.runway);
+          // Reading rails are a single scroll-scrubbed transform. Smoothstep
+          // handles easing, with no lagging second animation or endpoint jump.
           const target = -rail.travel * p;
-          rail.current = rail.current === null || p === 0 || p === 1 ? target : rail.current + (target - rail.current) * (1 - Math.exp(-delta / 65));
+          rail.current = rail.reading || rail.current === null || p === 0 || p === 1 ? target : rail.current + (target - rail.current) * (1 - Math.exp(-delta / 65));
           if (Math.abs(rail.current - target) > .35) moving = true;
           else rail.current = target;
           rail.track.style.setProperty('--rail-x', rail.current.toFixed(2) + 'px');
@@ -232,6 +257,11 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
         value.target = reduce ? 0 : clamp((height / 2 - (r.top + r.height / 2)) / (height / 2 + r.height / 2), -1, 1);
       }
       for (const group of groups) {
+        if (width <= 600 && (group.kind === 'fan' || group.kind === 'personas')) {
+          group.target = group.current = 1;
+          group.el.style.setProperty('--fan-visibility', '1');
+          continue;
+        }
         const top = group.el.getBoundingClientRect().top;
         if (group.kind === 'fan') {
           const bounds = group.el.getBoundingClientRect();
@@ -275,6 +305,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       }
 
       for (const group of groups) {
+        if (width <= 600 && (group.kind === 'fan' || group.kind === 'personas')) continue;
         group.current = group.current === null || reduce ? group.target : group.current + (group.target - group.current) * (group.kind === 'split' ? blend : slowBlend);
         if (Math.abs(group.current - group.target) > 0.001) moving = true;
         else group.current = group.target;
@@ -332,6 +363,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
           if (!active) {
             rail.stage.style.removeProperty('--rail-runway');
             rail.stage.style.removeProperty('--rail-height');
+            rail.stage.style.removeProperty('--rail-card-width');
             rail.track.style.removeProperty('--rail-x');
           }
         });
@@ -352,7 +384,10 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       const box = card.getBoundingClientRect(), clip = rail.clip.getBoundingClientRect();
       if (box.left >= clip.left - 1 && box.right <= clip.right + 1) return;
       const amount = clamp((card.offsetLeft - (rail.clip.clientWidth - card.offsetWidth) / 2) / rail.travel);
-      window.scrollTo({top: window.scrollY + rail.stage.getBoundingClientRect().top - rail.top + rail.runway * amount,behavior:'instant'});
+      const offset = rail.reading
+        ? Array.from(rail.track.children).indexOf(card) * (rail.hold + rail.move) + rail.hold / 2
+        : rail.runway * amount;
+      window.scrollTo({top: window.scrollY + rail.stage.getBoundingClientRect().top - rail.top + offset,behavior:'instant'});
     };
     host.addEventListener('focusin', onRailFocus);
     document.fonts?.ready.then(() => { if (!disposed) updateGeometry(); });
