@@ -20,6 +20,9 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const research = host.querySelector<HTMLElement>('#research');
     const gate = research?.querySelector<HTMLElement>('.smp-eye-gate');
+    const scene = research?.querySelector<HTMLElement>('.smp-research-scene');
+    let fanStartedAt: number | null = null;
+    let sceneCurrent: number | null = null;
     let gatePhase: 'waiting' | 'playing' | 'done' = 'waiting';
     let gateTimer = 0;
     let gateObserver: IntersectionObserver | undefined;
@@ -186,10 +189,38 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       lastTime = now;
       const reduce = motion.matches;
       const blend = 1 - Math.exp(-delta / 190);
-      const stickyDeck = width >= 740 && height >= 650 && !reduce;
+      const stickyDeck = scene?.dataset.stage === 'active' && !reduce;
       const slowBlend = 1 - Math.exp(-delta / 300);
       const sizeFactor = width < 601 ? 0.25 : width < 901 ? 0.65 : 1;
       let moving = false;
+
+      // A single shared pin: text fades into an empty canvas and the deck opens there.
+      let sceneProgress = 0;
+      let fanProgress = 0;
+      if (stickyDeck && scene) {
+        const bounds = scene.getBoundingClientRect();
+        const travel = Math.max(1, bounds.height - height);
+        const raw = gatePhase === 'done' ? clamp(-bounds.top / travel) : 0;
+        sceneCurrent = sceneCurrent === null ? raw : sceneCurrent + (raw - sceneCurrent) * blend;
+        if (Math.abs(sceneCurrent - raw) > .002) moving = true;
+        else sceneCurrent = raw;
+        sceneProgress = sceneCurrent;
+        const textOut = smooth(clamp((sceneProgress - .035) / .24));
+        // Vertical travel does most of the opening. Once the deck is visible it
+        // can finish fanning on its own, even if the reader stops scrolling.
+        if (raw < .29) fanStartedAt = null;
+        else if (raw >= .37 && fanStartedAt === null) fanStartedAt = now;
+        const automatic = fanStartedAt === null ? 0 : clamp((now - fanStartedAt - 180) / 1500);
+        const scrolled = clamp((raw - .30) / .49);
+        fanProgress = Math.max(scrolled, automatic);
+        const deckIn = Math.max(smooth(clamp((sceneProgress - .29) / .20)), smooth(automatic));
+        scene.style.setProperty('--statement-opacity', (1 - textOut).toFixed(3));
+        scene.style.setProperty('--statement-y', (-26 * textOut).toFixed(2) + 'px');
+        scene.style.setProperty('--deck-opacity', deckIn.toFixed(3));
+        scene.style.setProperty('--deck-y', (14 * (1 - deckIn)).toFixed(2) + 'px');
+        scene.dataset.deckVisible = String(deckIn > .7);
+        if (fanStartedAt !== null && automatic < 1 && scrolled < 1 && bounds.bottom > 0) moving = true;
+      }
 
       // Read the layout first, then apply transforms. No horizontal input is read.
       if (needsMeasure) measure();
@@ -202,10 +233,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       for (const group of groups) {
         const top = group.el.getBoundingClientRect().top;
         if (group.kind === 'fan' && stickyDeck) {
-          const stage = group.el.closest<HTMLElement>('.smp-deck-stage');
-          const bounds = stage?.getBoundingClientRect();
-          const travel = Math.max(height * .45, (bounds?.height ?? height) - height);
-          group.target = clamp((height * .25 - (bounds?.top ?? top)) / (travel * .85 + height * .25));
+          group.target = fanProgress;
         } else if (group.kind === 'fan' || group.kind === 'personas') {
           group.target = 1;
           for (const [i, card] of group.cards.entries()) {
@@ -277,7 +305,21 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     }, {rootMargin: '180px'});
     nodes.forEach(node => observer.observe(node));
 
-    const updateGeometry = () => { needsMeasure = true; schedule(); };
+    const updateGeometry = () => {
+      if (scene) {
+        // Very short viewports retain a compact normal-flow arrangement.
+        const active = !motion.matches && window.innerHeight >= 480;
+        const next = active ? 'active' : 'static';
+        if (scene.dataset.stage !== next) {
+          scene.dataset.stage = next;
+          sceneCurrent = null;
+          fanStartedAt = null;
+          groups.forEach(group => { if (group.kind === 'fan') group.current = null; });
+        }
+      }
+      needsMeasure = true;
+      schedule();
+    };
     const resizeObserver = new ResizeObserver(updateGeometry);
     groups.forEach(group => resizeObserver.observe(group.el));
     document.fonts?.ready.then(() => { if (!disposed) updateGeometry(); });
@@ -290,7 +332,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       if (motion.matches) finishGate();
       values.forEach(value => { value.current = null; });
       groups.forEach(group => { group.current = null; group.cards.forEach(card => {card.current = null;}); });
-      schedule();
+      updateGeometry();
     };
 
     const cross = host.querySelector('.smp-cross');
@@ -302,6 +344,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     }, {threshold: 0.25});
     if (cross) strikeObserver.observe(cross);
 
+    updateGeometry();
     setupGate();
     window.addEventListener('scroll', onScroll, {passive: true});
     window.addEventListener('resize', updateGeometry);

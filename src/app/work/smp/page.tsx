@@ -71,6 +71,8 @@ export default function SmpCaseStudyPage() {
 
       <section className="smp-section smp-research-section" id="research">
         <EyesReveal/>
+        <div className="smp-research-scene">
+          <div className="smp-research-viewport">
         <div className="smp-research-statement">
           <div className="smp-wrap smp-research-content">
             <p className="smp-kicker">What we found</p>
@@ -88,6 +90,8 @@ export default function SmpCaseStudyPage() {
                 <span className="smp-note-num">{num}</span><h3>{title}</h3><p>{body}</p>
               </article>)}
             </div>
+          </div>
+        </div>
           </div>
         </div>
         <div className="smp-persona-stage">

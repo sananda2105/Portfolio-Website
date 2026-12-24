@@ -271,9 +271,17 @@
 .smp-persona-stage{padding-block:clamp(56px,10vh,120px) clamp(85px,12vh,145px)}
 .smp-persona-stage .smp-people{margin-top:0;position:relative}
 .smp-person[data-person]{transform:translate3d(0,var(--person-y,0px),0);opacity:var(--person-opacity,1);will-change:transform,opacity}
-@media(min-width:740px) and (min-height:650px) and (prefers-reduced-motion:no-preference){
- .smp-deck-stage{height:180vh;height:180dvh;padding:0}
- .smp-deck-sticky{position:sticky;top:0;min-height:100vh;min-height:100dvh}
+/* One sticky canvas, not two consecutive screens. The text clears before the deck arrives. */
+.smp-research-scene{position:relative}
+@media(prefers-reduced-motion:no-preference){
+ .smp-research-scene[data-stage=active]{height:158vh;height:158dvh}
+ .smp-research-scene[data-stage=active] .smp-research-viewport{position:sticky;top:0;height:100vh;height:100dvh;display:grid;grid-template:1fr / 1fr;align-items:stretch;isolation:isolate}
+ .smp-research-scene[data-stage=active] .smp-research-statement,
+ .smp-research-scene[data-stage=active] .smp-deck-stage{grid-area:1/1;min-height:0}
+ .smp-research-scene[data-stage=active] .smp-research-statement{opacity:var(--statement-opacity,1);transform:translate3d(0,var(--statement-y,0px),0);will-change:transform,opacity;pointer-events:none}
+ .smp-research-scene[data-stage=active] .smp-deck-stage{display:grid;align-items:center;padding:0;background:none;opacity:var(--deck-opacity,0);transform:translate3d(0,var(--deck-y,12px),0);will-change:transform,opacity;pointer-events:none}
+ .smp-research-scene[data-stage=active][data-deck-visible=true] .smp-deck-stage{pointer-events:auto}
+ .smp-research-scene[data-stage=active] .smp-deck-sticky{min-height:0}
 }
 @media(max-width:739px){
  .smp-research-copy .smp-heading{font-size:clamp(28px,min(9.2vw,9vh),62px)}
@@ -285,4 +293,14 @@
 }
 @media(prefers-reduced-motion:reduce){
  .smp-person[data-person]{transform:none;opacity:1;will-change:auto}
+}
+
+/* Compact upright cards make the complete fan legible in one phone viewport. */
+@media(max-width:739px){
+ .smp-deck-stage .smp-note-stack{width:min(100% - 2 * var(--gutter),475px);gap:clamp(10px,2vh,18px);padding:8px}
+ .smp-deck-stage .smp-note{display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);grid-template-rows:auto 1fr;column-gap:12px;row-gap:4px;min-height:0;margin:0;padding:clamp(12px,3.6vw,23px);align-items:start}
+ .smp-deck-stage .smp-note-num{font-size:12px;grid-column:1}
+ .smp-deck-stage .smp-note h3{font-size:clamp(18px,4.6vw,24px);grid-column:1;grid-row:2;overflow-wrap:anywhere}
+ .smp-deck-stage .smp-note p{font-size:clamp(14px,3.7vw,18px);line-height:1.28;grid-column:2;grid-row:1/3;margin:0;align-self:center}
+ .smp-persona-stage{padding-block:clamp(30px,5vh,64px) clamp(52px,8vh,92px)}
 }
