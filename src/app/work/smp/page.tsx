@@ -89,20 +89,20 @@ export default function SmpCaseStudyPage() {
               <h2 className="smp-display smp-heading smp-barrier-heading">The barriers are quiet.<br/><span className="smp-red-text">But deep.</span></h2>
               <p className="smp-body">Through conversations, and observations, three barriers kept showing up.</p>
             </div>
-            <div className="smp-mobile-rail" data-rail-kind="barriers"><div className="smp-mobile-viewport"><div className="smp-note-stack" data-reveal="fan">
+            <div className="smp-note-stack" data-reveal="fan">
               {barriers.map(([num,title,body],i)=><article className={'smp-note smp-note-'+i} key={num} data-fan={i}>
                 <span className="smp-note-num">{num}</span><h3>{title}</h3><p>{body}</p>
               </article>)}
-            </div></div></div>
+            </div>
           </div>
         </div>
         <div className="smp-persona-stage">
-          <div className="smp-mobile-rail" data-rail-kind="personas"><div className="smp-mobile-viewport"><div className="smp-wrap smp-people" data-reveal="personas">
+          <div className="smp-persona-scene"><div className="smp-persona-viewport"><div className="smp-wrap smp-people" data-reveal="personas">
             {people.map(([name,age,role,quote],i)=><article className={'smp-person smp-person-'+i} key={name} data-person={i}>
               <h3>{name}</h3><p>{age}<br/>{role}</p>
               <blockquote><span aria-hidden="true">“</span>{quote}</blockquote>
             </article>)}
-          </div></div></div>
+          </div><div className="smp-persona-progress" aria-hidden="true"><i/><i/><i/></div></div></div>
         </div>
       </section>
 
