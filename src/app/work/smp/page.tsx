@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
 export const metadata: Metadata = {
   title: "Sustainable Menstrual Products Awareness Campaign",
 };
+export const dynamic = "force-static";
 
 export default function SMPPage() {
+  const exhibition = readFileSync(join(process.cwd(), "public", "smp-exhibition.html"), "utf8");
   return (
     <iframe
-      src="/smp-exhibition.html"
+      srcDoc={exhibition}
       title="Sustainable Menstrual Products Awareness Campaign"
       style={{
         position: "fixed",
