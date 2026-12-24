@@ -327,3 +327,38 @@
  .smp-root[data-mobile-rails=active] [data-rail-kind=brochures] figure{width:clamp(240px,80vw,370px)}
  .smp-root[data-mobile-rails=active] [data-rail-kind=brochures] img{max-height:55vh;object-fit:contain}
 }
+
+/* Mobile research: one complete reading card at a time, with stable geometry.
+   The desktop deck and the remaining galleries retain their existing motion. */
+@media(max-width:600px){
+ .smp-research-section{overflow-anchor:none}
+ .smp-research-section .smp-eye-gate{height:100svh}
+ .smp-research-section[data-eye-state=playing] .smp-eye-gate{position:fixed;inset:0;height:100dvh}
+ .smp-research .smp-note-stack{opacity:1}
+ .smp-research-section[data-eye-state=playing] .smp-note-stack{opacity:0}
+ .smp-research .smp-note[data-fan]{transform:rotate(var(--rotation,0deg));opacity:1;will-change:auto}
+ .smp-person[data-person]{transform:none;opacity:1;will-change:auto}
+}
+@media(max-width:600px) and (prefers-reduced-motion:no-preference){
+ .smp-root[data-mobile-rails=active] :is([data-rail-kind=barriers],[data-rail-kind=personas]) .smp-mobile-viewport{
+   top:max(12px,calc((100svh - var(--rail-height,300px))/2));
+   overflow:hidden;
+ }
+ .smp-root[data-mobile-rails=active] [data-rail-kind=barriers] .smp-note-stack,
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-people{
+   gap:12px;padding:6px 6px 14px;opacity:1;
+ }
+ .smp-root[data-mobile-rails=active] .smp-research-section[data-eye-state=playing] .smp-note-stack{opacity:0}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=barriers] .smp-note,
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-person{
+   width:var(--rail-card-width,calc(100vw - 2 * var(--gutter) - 12px));
+   min-height:clamp(250px,72vw,320px);
+   padding:clamp(22px,6vw,32px);
+   margin:0;gap:14px;box-shadow:0 3px 0 #1a1a1a18;
+ }
+ .smp-root[data-mobile-rails=active] [data-rail-kind=barriers] .smp-note h3{font-size:clamp(26px,7vw,35px);line-height:1.04;overflow-wrap:normal}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=barriers] .smp-note p{font-size:clamp(17px,4.6vw,21px);line-height:1.4;margin-top:auto}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-person{min-height:clamp(285px,82vw,360px);gap:4px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-person blockquote{font-size:clamp(18px,5vw,22px);line-height:1.4;padding-top:20px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-person blockquote span{font-size:58px}
+}
