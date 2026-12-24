@@ -238,3 +238,6 @@
  .kintsugi .km-nav{justify-content:flex-start;padding:9px 22px;gap:24px}
 }
 @media(prefers-reduced-motion:reduce){.kintsugi .kd-place.kd-graphic{transform:none;will-change:auto}.kintsugi .kd-scroll span:before{animation:none}}
+
+.kintsugi .kd-title-copy{line-height:1.65}
+.kintsugi #k-walk{scroll-margin-top:18px}
