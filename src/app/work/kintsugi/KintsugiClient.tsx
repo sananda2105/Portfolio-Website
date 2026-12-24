@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import MainDesign from './MainDesign';
 
 type Screen = {id:string; name:string; w:number; h:number; page:1|4};
 // Exact Figma exports from Page 1 and Page 4 only. Native aspect ratios preserved.
@@ -53,35 +54,6 @@ const mainFrames = [
  {id:'187:1045',name:'elements/principles',height:809,anchor:'k-principles'},
  {id:'160:4828',name:'conclusion',height:750,anchor:'k-impact'}
 ];
-const mainPath=(id:string)=>'/assets/work/kintsugi/main/'+id.replace(':','-')+'.png';
-function Art({id,x,y,w,h}:{id:string;x:number;y:number;w:number;h:number}){
- // Only decorative Page 4 artwork is cropped for narrow screens, never application frames.
- const frame=mainFrames.find(f=>f.id===id)!;
- return <div className="km-art" aria-hidden="true" style={{aspectRatio:w+'/'+h}}>
- <img src={mainPath(id)} width={1200} height={frame.height} alt="" loading="lazy" style={{width:(1200/w*100)+'%',left:(-x/w*100)+'%',top:(-y/h*100)+'%'}}/>
- </div>;
-}
-function ListGrid({items}:{items:[string,string][]}){
- return <div className="km-grid">{items.map(([heading,body])=><div key={heading}><h3>{heading}</h3><p>{body}</p></div>)}</div>
-}
-function MobileContent({i}:{i:number}){
- switch(i){
- case 0:return <><div className="km-title"><h1>Kintsugi</h1><div className="km-rule"/><p>A behaviour-design exploration into why environmentally aware young adults struggle to make sustainable choices</p><Art id="170:4842" x={850} y={40} w={300} h={486}/></div><ListGrid items={ [['Timeline','5 weeks'],['Role','Interaction Designer'],['Focus Area','UX Design, AI Integration, Behaviour Study'],['Type','Mobile App Concept Project'],['Team','Individual']] }/></>;
- case 1:return <><h2>People care.<br/>People know.<br/><em>People don't act.</em></h2><div className="km-rule"/><p>Despite growing awareness of climate change, environmentally aware young people still make unsustainable choices.</p><div className="km-stat"><strong>73%</strong><p>of Gen Z say they try to make sustainable choices but struggle with consistency.</p></div><Art id="160:4316" x={615} y={380} w={585} h={472}/></>;
- case 2:return <><h2>Why do environmentally aware people still make <em>unsustainable</em> choices?</h2><Art id="187:649" x={702} y={126} w={445} h={410}/><div className="km-numbers"><div><strong>7</strong><p>Participants</p></div><div><strong>5</strong><p>Countries</p></div><div><strong>19–22</strong><p>Years Old</p></div></div></>;
- case 3:return <><h2><em>Awareness</em><br/>is not enough.</h2><p>Research revealed four critical gaps that prevent awareness from translating into consistent sustainable action.</p><ListGrid items={ [['Emotional Translation Gap',"People understand environmental issues but don't feel them personally."],['Ownership & Agency Gap','Behaviour imposed through obligation never becomes an internal value.'],['Personal Relevance','Sustainability fails when disconnected from identity, aesthetics, health or lifestyle.'],['Sufficiency Ceiling','Doing the “basics” creates a false sense of completion and stops further change.']] }/></>;
- case 4:return <><h2>People protect<br/>what feels<br/><em>emotionally valuable.</em></h2><Art id="187:728" x={600} y={460} w={600} h={307}/></>;
- case 5:return <><h2>Exploring different directions.</h2><div className="km-rule"/><p>Three initial concepts were explored to bridge the awareness–action gap in meaningful ways.</p><Art id="178:20" x={800} y={86} w={400} h={404}/><ListGrid items={ [['ROOTED','Focuses on building sustainable habits through identity and values.'],['RIPPLE','Uses storytelling to create emotional proximity and resonance.'],['SHIFT','Focuses on building sustainable habits through identity and values.']] }/><blockquote>Each concept addressed an <em>important part</em> of the behaviour change puzzle. But none of them addressed <em>all four</em> behavioural gaps together.</blockquote><p>Identity creates relevance. Emotion creates connection. Behaviour creates impact.</p></>;
- case 6:return <><h2>What if sustainability felt like <em>identity</em> instead of obligation?</h2><ListGrid items={ [['Health','Supports wellbeing and a cleaner lifestyle.'],['Self Expression','Reflects values, identity and who you are.'],['Aesthetics','Beautiful, meaningful.'],['Convenience','Seamless, effortless and fits into daily life.']] }/></>;
- case 7:return <><h2>The strongest barrier wasn't denial.<br/>It was <em>irrelevance.</em></h2><div className="km-rule"/><p>Sustainability often feels too distant to enter everyday decisions.</p><h3>SUSTAINABILITY FEELS <em>ABSTRACT.</em></h3><p>Climate Change · Carbon Emissions · Environmental Impact · Global Crisis</p><h3>OBJECTS FEEL <em>PERSONAL.</em></h3><p>Mug · Jacket · Notebook · Guitar</p><blockquote>People don't build relationships with sustainability. They build relationships with the things they own.</blockquote><div className="km-steps"><span>Object</span><span>Repair</span><span>Care</span><span>Stewardship</span></div><ListGrid items={ [['Ownership','I chose to save it.'],['Emotional Attachment','It already mattered.'],['Visible Effort','I invested time.'],['Long-term Stewardship','I want it to last.']] }/><p>Repair transforms sustainability from an abstract responsibility into a personal act of <em>care, creativity and self-expression.</em></p></>;
- case 8:return <><h2>Don’t teach sustainability.<br/>Make it <em>meaningful.</em></h2><p>Sustainable behaviour isn’t driven by information. It’s driven by how a choice fits into a person’s life, values, and self-image.</p><Art id="160:4625" x={606} y={159} w={594} h={538}/><blockquote>So instead of designing for environmental duty, I designed for <em>emotional value.</em></blockquote><p>When sustainability aligns with what people care about, it becomes natural, effortless, and lasting.</p></>;
- case 9:return <><h2><em>Kintsugi.</em><br/><br/>A system that turns repair into identity</h2><div className="km-rule"/><p>AI-powered repair ecosystem that transforms maintenance into identity, creativity, and pride, making sustainable choices feel personal, effortless, and rewarding.</p><Art id="160:4644" x={655} y={135} w={545} h={619}/></>;
- case 10:return <><h2>Behaviour change doesn’t happen <em>all at once</em></h2><p>Kintsugi supports each stage of the journey</p><ListGrid items={ [['01 · AWARENESS',"Awareness exists, but doesn't create action."],['02 · NOTICE','A moment of attention creates relevance.'],['03 · REPAIR','Small actions build confidence and ownership.'],['04 · CELEBRATE','Recognition and meaning reinforce the behaviour.'],['05 · CARE','The behaviour becomes a habit and part of identity.']] }/></>;
- case 11:return <><h2><em>Experience.</em></h2><p>A seamless journey that makes repair meaningful, effortless, and rewarding.</p><Device screen={screens[13]}/><h3>1. Home</h3><p>Your progress. Your impact. Your next repair.</p></>;
- case 12:return <><h2>Designed to make <em>sustainable choices.</em></h2><p>These principles guided the design decisions in Kintsugi, shaping a system that builds habits through meaning, not more information.</p><ListGrid items={ [['Aspirational','Motivates through identity and pride.'],['Creative','Encourages expression in the repair process.'],['Rewarding','Reinforces positive behaviour loops.'],['Personal','Adapts to user, items, and context.'],['Habit Forming','Builds routines, not one-time actions.']] }/></>;
- default:return <><h2>Behaviour changes when people <em>see themselves</em> in it.</h2><Art id="160:4828" x={660} y={465} w={423} h={212}/></>;
- }
-}
 export default function KintsugiClient(){
  const root=useRef<HTMLDivElement>(null);
  const chapters=useRef<(HTMLElement|null)[]>([]);
@@ -94,6 +66,9 @@ export default function KintsugiClient(){
   function tick(){frame=0;if(!el)return;
    const rect=el.getBoundingClientRect(),max=Math.max(1,el.scrollHeight-window.innerHeight);
    el.style.setProperty('--k-progress',String(Math.max(0,Math.min(1,-rect.top/max))));
+   if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    el.querySelectorAll<HTMLElement>('.kd-graphic').forEach(g=>{const r=g.getBoundingClientRect();if(r.bottom>0&&r.top<window.innerHeight){const v=Math.max(-18,Math.min(18,(window.innerHeight/2-(r.top+r.height/2))*.055));g.style.setProperty('--art-y',v+'px')}});
+   }
    if(window.innerWidth>800){
     const target=window.innerHeight*.5;let closest=0,dist=Infinity;
     chapters.current.forEach((node,i)=>{if(node){const r=node.getBoundingClientRect();const d=Math.abs((r.top+r.bottom)/2-target);if(d<dist){closest=i;dist=d}}});
@@ -114,8 +89,7 @@ export default function KintsugiClient(){
  <nav className="k-nav" aria-label="Portfolio navigation"><Link href="/#work">← Sananda Sengupta</Link><a href="#k-product">View the app ↓</a></nav>
  <main className="km-wall">
  {mainFrames.map((f,i)=><div key={f.id}><section className={'km-frame km-frame-'+i} id={f.anchor} data-figma-node={f.id} data-figma-page="4" data-figma-name={f.name}>
-  <img className="km-original" src={mainPath(f.id)} width={1200} height={f.height} alt="" aria-hidden="true" loading={i===0?'eager':'lazy'} decoding="async"/>
-  <div className="km-content"><MobileContent i={i}/></div>
+  <MainDesign index={i} earlierHome={<Device screen={screens[13]}/>}/>
  </section>{i===0&&<nav className="km-nav" aria-label="Case study sections"><a href="#k-research">Research</a><a href="#k-concepts">Concepts</a><a href="#k-barriers">Barriers</a><a href="#k-solution">Solution</a><a href="#k-product">Experience</a></nav>}
  {i===11&&<section id="k-product" className="k-section k-product km-product"><div className="k-inner"><h2>Explore the app.</h2><p className="k-lead">The final Page 1 screens, from awareness to care.</p>
 <div className="k-walk"><div className="k-chapters">{flows.map((flow,i)=><article key={flow.label} ref={node=>{chapters.current[i]=node}} className={'k-chapter '+(active===i?'k-selected':'')}><div className="k-stage-label">0{i+1} / {flow.label}</div><h3>{flow.title}</h3><p>{flow.body}</p><p className="k-note">{flow.note}</p><div className="k-mobile-gallery"><MobileGallery ids={flow.ids}/></div></article>)}</div><aside className="k-sticky" aria-label="Product screen viewer"><div className="k-tabs">{flows.map((f,i)=><button type="button" key={f.label} onClick={()=>select(i)} aria-current={active===i?'step':undefined}>{String(i+1).padStart(2,'0')}<span>{f.label}</span></button>)}</div><div className="k-stage" onKeyDown={e=>{if(e.key==='ArrowRight')change(1);if(e.key==='ArrowLeft')change(-1)}}>{screens.map((s,i)=><div className={'k-stage-slide '+(i===current?'k-show':'')} key={s.id} aria-hidden={i!==current}><Device screen={s}/></div>)}</div><div className="k-controls"><button type="button" onClick={()=>change(-1)} disabled={flows[active].ids.length===1} aria-label="Previous screen">←</button><div aria-live="polite"><strong>{screens[current].name}</strong><small>Page {screens[current].page} · {index+1} / {flows[active].ids.length}</small></div><button type="button" onClick={()=>change(1)} disabled={flows[active].ids.length===1} aria-label="Next screen">→</button></div><a className="k-full" href={path(screens[current])} target="_blank" rel="noreferrer">View full original screen ↗</a></aside></div></div></section>}</div>)}
