@@ -279,3 +279,59 @@
 }
 @media(prefers-reduced-motion:reduce){.kintsugi .kd-screen-layer{animation:none}.kintsugi .kd-exp-arrow{transition:none}}
 .kintsugi .kd-screen-tap{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+
+/* Experience: one pinned panel, one continuous scroll journey. No duplicated gallery.
+   12 compact transitions for the 13 original Page 1 screens. */
+.kintsugi #k-experience{--guide-travel:1560px;--guide-height:min(100svh,900px);height:calc(var(--guide-height) + var(--guide-travel));overflow:visible;background:#efe6d5}
+.kintsugi #k-experience .kd-experience{position:sticky;top:0;height:var(--guide-height);padding:0;display:block;overflow:hidden}
+.kintsugi .kd-experience .kd-graphic{top:auto!important;bottom:0;left:0!important;width:21cqw!important;height:21cqw!important;opacity:.9;transform:none}
+.kintsugi .kd-guided{position:relative;z-index:2;width:100%;height:100%;padding:clamp(22px,4.6cqw,74px);display:grid;grid-template-columns:minmax(0,38fr) minmax(0,62fr);grid-template-rows:auto minmax(0,1fr) auto;column-gap:clamp(18px,4cqw,65px);row-gap:clamp(12px,2.5cqw,34px)}
+.kintsugi .kd-guide-intro{grid-column:1;grid-row:1}
+.kintsugi .kd-guide-intro h2{font-size:clamp(38px,6.67cqw,104px);font-weight:700;letter-spacing:-.045em;color:#c76d3e;line-height:1}
+.kintsugi .kd-guide-intro p{margin-top:clamp(8px,1.5cqw,24px);font-size:clamp(15px,1.8cqw,24px);line-height:1.4;max-width:33ch}
+.kintsugi .kd-guide-story{grid-column:1;grid-row:2;align-self:start;max-width:44ch;min-width:0}
+.kintsugi .kd-story-count{display:flex;justify-content:space-between;gap:8px;color:#6e7150;text-transform:uppercase;font-weight:700;font-size:clamp(11px,1cqw,15px);letter-spacing:.08em}
+.kintsugi .kd-story-line{height:2px;background:#12231b20;margin:8px 0 16px}
+.kintsugi .kd-story-line span{display:block;width:100%;height:100%;background:#c76d3e;transform-origin:left;transition:transform .22s ease}
+.kintsugi .kd-story-copy{animation:kd-screen-in .27s ease both}
+.kintsugi .kd-story-copy h3{font-size:clamp(24px,2.75cqw,40px);font-weight:700;line-height:1.12;letter-spacing:-.03em;margin-bottom:12px}
+.kintsugi .kd-story-copy p{font-size:clamp(14px,1.45cqw,20px);line-height:1.45}
+.kintsugi .kd-story-copy .kd-story-why{border-left:2px solid #c76d3e;margin-top:16px;padding-left:12px;color:#374632;font-size:clamp(13px,1.2cqw,17px)}
+.kintsugi .kd-story-why b{display:block;font-size:.78em;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.kintsugi .kd-guide-device{grid-column:2;grid-row:1/4;min-width:0;min-height:0;width:100%;height:100%;padding:clamp(10px,1.8cqw,30px);gap:clamp(8px,1.2cqw,16px);align-items:stretch;justify-content:stretch;display:flex}
+.kintsugi .kd-guide-device .kd-exp-caption{min-height:38px}
+.kintsugi .kd-guide-device .kd-exp-caption h3{font-size:clamp(16px,1.65cqw,24px);margin:0}
+.kintsugi .kd-guide-device .kd-screen-stage{flex:1;height:auto;min-height:0}
+.kintsugi .kd-guide-device .kd-screen-tap:disabled{cursor:default}
+.kintsugi .kd-exp-arrow:disabled{opacity:.28;cursor:default;transform:none;background:transparent}
+.kintsugi .kd-guide-skip{grid-column:1;grid-row:3;justify-self:start;align-self:end;color:#374632;font-size:13px;text-decoration:underline!important;text-underline-offset:4px;position:relative;z-index:3;background:#efe6d5;padding:5px}
+@media(max-height:780px){.kintsugi .kd-experience .kd-graphic{display:none}.kintsugi .kd-guided{padding-block:22px;row-gap:18px}}
+@media(max-width:800px){
+ .kintsugi #k-experience{--guide-travel:1320px;--guide-height:100svh}
+ .kintsugi .kd-guided{padding:12px 16px 9px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:7px}
+ .kintsugi .kd-guide-intro{grid-column:1;grid-row:1;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+ .kintsugi .kd-guide-intro h2{font-size:clamp(30px,8vw,46px)}
+ .kintsugi .kd-guide-intro p{font-size:11px;margin:0;line-height:1.25;max-width:19ch}
+ .kintsugi .kd-guide-device{grid-column:1;grid-row:2;padding:8px 10px;gap:5px}
+ .kintsugi .kd-guide-device .kd-flow-tabs button{min-height:40px;font-size:11px;padding:4px 1px}
+ .kintsugi .kd-guide-device .kd-exp-controls{gap:4px;grid-template-columns:40px minmax(0,1fr) 40px}
+ .kintsugi .kd-guide-device .kd-exp-arrow{width:40px;height:40px;font-size:20px}
+ .kintsugi .kd-guide-device .kd-exp-caption{min-height:34px}
+ .kintsugi .kd-guide-device .kd-exp-caption h3{font-size:16px}
+ .kintsugi .kd-guide-device .kd-exp-footer{padding-top:4px;font-size:10px}
+ .kintsugi .kd-guide-story{grid-column:1;grid-row:3;max-width:none;min-height:151px}
+ .kintsugi .kd-story-line{margin:5px 0 6px}
+ .kintsugi .kd-story-count{font-size:10px}
+ .kintsugi .kd-story-copy h3{font-size:clamp(18px,5.2vw,24px);margin-bottom:4px}
+ .kintsugi .kd-story-copy p{font-size:13px;line-height:1.3}
+ .kintsugi .kd-story-copy .kd-story-why{font-size:12px;line-height:1.3;margin-top:6px;padding-left:8px}
+ .kintsugi .kd-story-why b{display:inline;margin:0 4px 0 0}
+ .kintsugi .kd-guide-skip{grid-row:4;justify-self:end;padding:0;font-size:11px}
+}
+@media(max-height:540px){
+ .kintsugi #k-experience{height:auto;--guide-travel:0px;--guide-height:auto}
+ .kintsugi #k-experience .kd-experience{position:relative;height:auto}
+ .kintsugi .kd-guided{height:auto;min-height:500px}
+ .kintsugi .kd-guide-device .kd-screen-stage{height:280px;flex:none}
+}
+@media(prefers-reduced-motion:reduce){.kintsugi .kd-story-copy{animation:none}.kintsugi .kd-story-line span{transition:none}}

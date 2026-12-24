@@ -28,20 +28,21 @@ const stages = [
  {label:'Repair',start:7,end:11},
  {label:'Complete',start:12,end:12}
 ];
-const captions = [
- 'The art of embracing imperfection.',
- 'Appreciating the passage of time.',
- 'Recognising durability, repairability and natural aesthetics.',
- 'Character earned through care.',
- 'Your progress. Your impact. Your next repair.',
- 'Identify a damaged object and explore repair options.',
- 'Use the Kintsugi Lens to locate the damaged area.',
- 'Prepare the damaged area and gather materials.',
- 'Prepare the adhesive.',
- 'Apply the adhesive with care.',
- 'Apply gold powder to celebrate the repair.',
- 'Allow the repair to cure.',
- 'Celebrate the completed repair.'
+// Screen-by-screen explanation and design intent, adapted from the original walkthrough.
+const stories = [
+ {title:'Begin with a different way of seeing.',body:'Introduce the art of Kintsugi before asking people to change their behaviour.',why:'Make imperfection feel valuable, not disposable.'},
+ {title:'Find beauty in imperfection.',body:'Wabi-Sabi reframes ageing and wear as natural parts of an object’s life.',why:'Build emotional connection before introducing repair.'},
+ {title:'Recognise what makes an object valuable.',body:'Aesthetic merit considers durability, repairability and natural aesthetics.',why:'Shift attention from newness to the qualities worth preserving.'},
+ {title:'Character is earned through care.',body:'An object’s story grows through use, maintenance and repair.',why:'Make care a form of personal expression.'},
+ {title:'See the value in what you already own.',body:'Home brings repair, maintenance, the Heritage Registry and journeys into one place.',why:'Connect sustainable choices to everyday objects rather than abstract targets.'},
+ {title:'Start with a damaged object.',body:'Repair AI helps identify the object and explore possible ways to repair it.',why:'Reduce the uncertainty of figuring out where to begin.'},
+ {title:'Bring the repair into focus.',body:'The Kintsugi Lens guides attention toward the damaged area.',why:'Make the next action specific and approachable.'},
+ {title:'Prepare for repair.',body:'The first illustrated step introduces the damaged area and materials needed.',why:'Make the effort visible before the task begins.'},
+ {title:'Prepare the adhesive.',body:'The process breaks material preparation into an individual step.',why:'Reduce cognitive load by showing one task at a time.'},
+ {title:'Put the pieces together.',body:'The next instruction guides the application of adhesive.',why:'Turn a daunting repair into a manageable act of care.'},
+ {title:'Make the repair beautiful.',body:'Gold powder highlights the repair rather than concealing it.',why:'Make the evidence of care part of the object’s aesthetic merit.'},
+ {title:'Give the repair time.',body:'The final step allows the repair to cure before completion.',why:'Set expectations for the time and care the process requires.'},
+ {title:'Let the repair become part of its story.',body:'The completed object is celebrated through aesthetic merit, achievements and sharing its repair story.',why:'Reward the act of keeping, not the act of buying.'}
 ];
 function Device({screen,hero=false}:{screen:Screen;hero?:boolean}){
  return <div className="k-device" data-figma-node={screen.id} data-figma-page={screen.page}>
@@ -100,25 +101,73 @@ export default function KintsugiClient(){
 <footer className="k-footer"><Link href="/#work"><span>Continue exploring</span><strong>All case studies <b>↗</b></strong></Link><a href="#k-top">Back to top ↑</a></footer>
 </div>
 }
-// One click-through inside the original Experience frame (Page 4 / 160:4664).
+// Integrated scroll narrative inside Page 4 / MAIN Experience (160:4664).
 function ExperienceViewer(){
- const [index,setIndex]=useState(4); // Start on the final Home, replacing Page 4's earlier homepage.
+ const viewer=useRef<HTMLDivElement>(null);
+ const [index,setIndex]=useState(0);
+ const current=useRef(0);
  const screen=screens[index];
+ const story=stories[index];
  const currentStage=stages.findIndex(s=>index>=s.start&&index<=s.end);
- const go=(delta:number)=>setIndex(i=>(i+delta+screens.length)%screens.length);
- return <div className="kd-clickthrough" aria-label="Interactive Kintsugi app walkthrough"
+ function choose(next:number){
+  current.current=next;
+  setIndex(next);
+ }
+ function geometry(){
+  const section=viewer.current?.closest<HTMLElement>('#k-experience');
+  const pinned=viewer.current?.closest<HTMLElement>('.kd-experience');
+  if(!section||!pinned)return null;
+  const r=section.getBoundingClientRect();
+  return {top:r.top,range:Math.max(0,r.height-pinned.getBoundingClientRect().height)};
+ }
+ useEffect(()=>{
+  let frame=0;
+  const sync=()=>{
+   frame=0;
+   const bounds=geometry();
+   if(!bounds||bounds.range<1)return; // Short viewports retain manual navigation.
+   const next=Math.max(0,Math.min(screens.length-1,Math.round(-bounds.top/bounds.range*(screens.length-1))));
+   if(next!==current.current){current.current=next;setIndex(next)}
+  };
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(sync)};
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule);
+  schedule();
+  return()=>{window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);cancelAnimationFrame(frame)};
+ },[]);
+ useEffect(()=>{
+  [index-1,index+1].filter(i=>i>=0&&i<screens.length).forEach(i=>{const img=new Image();img.src=path(screens[i])});
+ },[index]);
+ function select(next:number){
+  choose(next);
+  const bounds=geometry();
+  if(bounds&&bounds.range>0){
+   window.scrollTo({top:window.scrollY+bounds.top+bounds.range*next/(screens.length-1),behavior:'instant' as ScrollBehavior});
+  }
+ }
+ const go=(delta:number)=>select(Math.max(0,Math.min(screens.length-1,index+delta)));
+ return <div ref={viewer} className="kd-guided" aria-label="Interactive Kintsugi app walkthrough"
  onKeyDown={e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(e.key==='ArrowLeft'?-1:1)}}}>
- <div className="kd-flow-tabs" aria-label="App flow">{stages.map((stage,i)=><button type="button" key={stage.label} aria-current={currentStage===i?'step':undefined} onClick={()=>setIndex(stage.start)}>{stage.label}</button>)}</div>
- <div className="kd-screen-stage">
- <button type="button" className="kd-screen-tap" aria-label={'Next screen from '+screen.name} onClick={()=>go(1)}>
- <div className="kd-screen-layer" key={screen.id}><Device screen={screen} hero/></div>
- </button>
+ <div className="kd-guide-intro"><h2>Experience.</h2><p>A seamless journey that makes repair meaningful, effortless, and rewarding.</p></div>
+ <div className="kd-guide-story" aria-live="polite">
+  <div className="kd-story-count"><span>{stages[currentStage].label}</span><span>{String(index+1).padStart(2,'0')} / {screens.length}</span></div>
+  <div className="kd-story-line" aria-hidden="true"><span style={{transform:'scaleX('+((index+1)/screens.length)+')'}}/></div>
+  <div className="kd-story-copy" key={screen.id}><h3>{story.title}</h3><p>{story.body}</p><p className="kd-story-why"><b>Design intent</b> {story.why}</p></div>
  </div>
- <div className="kd-exp-controls">
- <button type="button" className="kd-exp-arrow" aria-label="Previous screen" onClick={()=>go(-1)}>←</button>
- <div className="kd-exp-caption" aria-live="polite"><small>{String(index+1).padStart(2,'0')} / {screens.length}</small><h3>{screen.name}</h3><p>{captions[index]}</p></div>
- <button type="button" className="kd-exp-arrow" aria-label="Next screen" onClick={()=>go(1)}>→</button>
+ <div className="kd-experience-view kd-guide-device">
+  <div className="kd-flow-tabs" aria-label="App flow">{stages.map((stage,i)=><button type="button" key={stage.label} aria-current={currentStage===i?'step':undefined} onClick={()=>select(stage.start)}>{stage.label}</button>)}</div>
+  <div className="kd-screen-stage">
+   <button type="button" className="kd-screen-tap" aria-label={index===screens.length-1?'Final screen: '+screen.name:'Next screen from '+screen.name} onClick={()=>go(1)} disabled={index===screens.length-1}>
+    <div className="kd-screen-layer" key={screen.id}><Device screen={screen} hero/></div>
+   </button>
+  </div>
+  <div className="kd-exp-controls">
+   <button type="button" className="kd-exp-arrow" aria-label="Previous screen" disabled={index===0} onClick={()=>go(-1)}>←</button>
+   <div className="kd-exp-caption"><h3>{screen.name}</h3></div>
+   <button type="button" className="kd-exp-arrow" aria-label="Next screen" disabled={index===screens.length-1} onClick={()=>go(1)}>→</button>
+  </div>
+  <div className="kd-exp-footer"><span>Scroll or tap to continue</span><a href={path(screen)} target="_blank" rel="noreferrer">Full screen ↗</a></div>
  </div>
- <div className="kd-exp-footer"><span>Tap the screen or use the arrows</span><a href={path(screen)} target="_blank" rel="noreferrer">View full screen ↗</a></div>
+ <a className="kd-guide-skip" href="#k-principles">Skip walkthrough ↓</a>
  </div>
 }
