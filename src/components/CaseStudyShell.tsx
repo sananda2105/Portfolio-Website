@@ -117,7 +117,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
         research.dataset.eyeState = 'playing';
         research.addEventListener('animationend', onResearchEntranceEnd);
         // Safety release if animationend is interrupted or never dispatched.
-        gateTimer = window.setTimeout(finishGate, 6250);
+        gateTimer = window.setTimeout(finishGate, 8050);
         schedule();
       }
     }

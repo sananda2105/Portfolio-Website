@@ -27,7 +27,8 @@ const qualities = [
 // Two geometric eyes, entirely fill-based; pupil motion stays inside the sclera.
 function EyesReveal() {
   const shape = 'M8 48 Q100 -23 192 48 Q100 119 8 48Z';
-  return <div className="smp-eye-gate" aria-hidden="true">
+  return <div className="smp-eye-gate">
+    <div className="smp-eye-composition">
     <div className="smp-eye-pair">
       {['left','right'].map(side => <svg key={side} className="smp-eye" viewBox="0 0 200 96" focusable="false" aria-hidden="true" stroke="none">
         <defs><clipPath id={`smp-eye-clip-${side}`}><path d={shape} stroke="none"/></clipPath></defs>
@@ -38,6 +39,8 @@ function EyesReveal() {
           </g>
         </g>
       </svg>)}
+    </div>
+    <p className="smp-eye-caption">Is someone watching me?</p>
     </div>
   </div>;
 }
