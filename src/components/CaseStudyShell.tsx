@@ -6,16 +6,11 @@ import '@/app/work/smp/case-study.css';
 
 const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 const smooth = (n: number) => n * n * (3 - 2 * n);
-const chapters = [
-  ['assumption','The assumption'],['research','What we found'],['reframing','Reframing'],
-  ['approaches','Exploring approaches'],['testing','Testing'],['trying-again','Trying again'],['outcome','The outcome'],
-];
-const stem = 'M12 4 C4 24 21 40 12 58 S3 92 12 108 S23 142 12 158 S3 191 12 208 S22 236 12 252';
 type FanCard = { el: HTMLElement; x: number; y: number; angle: number };
 
 export default function CaseStudyShell({children}: {children: React.ReactNode}) {
   const root = useRef<HTMLDivElement>(null);
-  const progress = useRef<HTMLElement>(null);
+  const progress = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const host = root.current;
@@ -34,8 +29,6 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       el, stage: el.closest('.smp-section')!, current: null as number | null, target: 0,
       depth: Number(el.getAttribute('data-parallax') || 0), bloom: el.getAttribute('data-bloom'),
     }));
-    const sections = chapters.map(([id]) => document.getElementById(id));
-    const buds = Array.from(progress.current?.querySelectorAll<HTMLAnchorElement>('a') || []);
     let frame = 0;
     let lastTime = 0;
     let needsMeasure = true;
@@ -49,7 +42,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
         const hingeX = group.el.clientWidth / 2;
         const tallest = Math.max(...group.cards.map(card => card.el.offsetHeight));
         const hingeY = Math.min(group.el.clientHeight - 12,
-          window.innerWidth <= 700 ? tallest + 12 : (group.el.clientHeight + tallest) / 2);
+          (group.el.clientHeight + tallest) / 2);
         group.cards.forEach((card: FanCard) => {
           card.x = hingeX - (card.el.offsetLeft + card.el.offsetWidth / 2);
           card.y = hingeY - (card.el.offsetTop + card.el.offsetHeight);
@@ -78,18 +71,10 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       if (needsMeasure) measure();
       for (const group of groups) {
         const top = group.el.getBoundingClientRect().top;
-        group.target = reduce ? 1 : clamp((height * 1.02 - top) / (height * 0.72));
+        group.target = reduce || width <= 700 && group.kind === "fan" ? 1 : clamp((height * 1.02 - top) / (height * 0.72));
       }
 
-      const sectionTops = sections.map(el => el?.getBoundingClientRect().top ?? Infinity);
-      const active = sectionTops.reduce((idx, top, i) => top < height * .56 ? i : idx, -1);
-      const vineProgress = active < 0 ? 0 : active === chapters.length - 1 ? 1 :
-        (active + clamp((height * .56 - sectionTops[active]) / Math.max(1, sectionTops[active+1] - sectionTops[active]))) / (chapters.length - 1);
-      progress.current?.style.setProperty('--progress', String(max > 0 ? clamp(vineProgress) : 0));
-      buds.forEach((bud,i) => {
-        bud.dataset.grown = String(i <= active);
-        if (i === active) bud.setAttribute('aria-current','location'); else bud.removeAttribute('aria-current');
-      });
+      progress.current?.style.setProperty('--progress', String(max > 0 ? clamp(window.scrollY / max) : 0));
       for (const layer of layers) {
         const rect = layer.stage.getBoundingClientRect();
         const distance = clamp((height/2 - rect.top - rect.height/2) / (height/2 + rect.height/2), -1, 1);
@@ -159,11 +144,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
 
   return <div ref={root} className="smp-root" id="top">
     <header className="smp-header"><nav className="smp-wrap" aria-label="Portfolio navigation"><Link href="/#work">← Sananda Sengupta</Link><a href="#outcome">View outcome ↓</a></nav></header>
-    <nav className="smp-progress" ref={progress} aria-label="Botanical reading progress">
-      <svg viewBox="0 0 24 256" preserveAspectRatio="none" aria-hidden="true"><path d={stem} className="smp-vine-base"/><path d={stem} pathLength="1" className="smp-vine-growth"/></svg>
-      <svg viewBox="0 0 256 24" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(256 0) rotate(90)"><path d={stem} className="smp-vine-base"/><path d={stem} pathLength="1" className="smp-vine-growth"/></g></svg>
-      {chapters.map(([id,label],i)=><a key={id} href={'#'+id} aria-label={label} title={label} style={{'--bud':(i/(chapters.length-1)*100)+'%'} as React.CSSProperties}/>)}
-    </nav>
+    <div className="smp-progress" ref={progress} aria-hidden="true"/>
     <main>{children}</main>
   </div>;
 }

@@ -25,74 +25,60 @@ const qualities = [
   ['Revisitable', 'Information that can be revisited.'],
 ];
 
-// Original botanical linework, separate from the untouched campaign artifacts.
-function GardenBloom({className = ''}: {className?: string}) {
-  return <svg className={'smp-garden-art '+className} viewBox="0 0 420 460" aria-hidden="true" focusable="false">
-    <g fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M201 450C207 356 265 289 211 173M201 450C152 377 106 312 116 234M201 450C259 364 332 306 326 223"/>
-      <g data-parallax="9">
-        <path className="smp-botanical-leaf" d="M212 361C129 359 87 310 76 269C145 266 193 299 212 361Z"/>
-        <path d="M212 361Q139 310 76 269"/>
-        <path className="smp-botanical-leaf" d="M236 316C260 250 303 251 365 245C344 301 293 331 236 316Z"/>
-        <path d="M236 316Q304 286 365 245"/>
-        <path className="smp-botanical-leaf" d="M154 342C84 342 49 316 40 281C100 284 133 310 154 342Z"/>
-        <path d="M154 342Q91 309 40 281"/>
-        <path className="smp-botanical-leaf" d="M265 354C304 328 348 329 383 345C340 373 296 376 265 354Z"/>
-      </g>
-      <g data-parallax="24">
-        <path className="smp-botanical-petal" d="M211 177C151 158 112 104 111 50C166 48 203 91 211 177Z"/>
-        <path className="smp-botanical-petal" d="M211 177C176 123 177 59 211 16C245 59 246 123 211 177Z"/>
-        <path className="smp-botanical-petal" d="M211 177C219 91 256 48 311 50C310 104 271 158 211 177Z"/>
-        <path className="smp-botanical-fill" d="M211 177C160 188 99 169 80 112C133 113 184 138 211 177Z"/>
-        <path className="smp-botanical-fill" d="M211 177C238 138 289 113 342 112C323 169 262 188 211 177Z"/>
-        <path d="M211 177Q184 107 134 73M211 177V38M211 177Q238 107 288 73"/>
-        <path className="smp-botanical-bud" d="M211 177C196 158 202 138 211 128C220 138 226 158 211 177Z"/>
-      </g>
-      <g data-parallax="14">
-        <path className="smp-botanical-petal" d="M116 235C83 219 80 176 96 154C118 173 125 205 116 235Z"/>
-        <path className="smp-botanical-fill" d="M116 235C115 204 136 179 157 174C159 207 141 231 116 235Z"/>
-        <path className="smp-botanical-fill" d="M116 235C85 233 63 213 58 190C86 192 107 211 116 235Z"/>
-        <path className="smp-botanical-petal" d="M326 223C300 197 307 168 327 143C347 170 353 201 326 223Z"/>
-        <path className="smp-botanical-fill" d="M326 223C332 193 355 177 378 177C374 206 353 223 326 223Z"/>
-        <path className="smp-botanical-fill" d="M326 223C296 223 273 206 268 176C294 177 319 195 326 223Z"/>
+// Original cut-paper graphics and marker strokes; never part of the campaign exports.
+function Lotus({className = ''}: {className?: string}) {
+  return <svg className={'smp-lotus '+className} viewBox="0 0 480 440" aria-hidden="true" focusable="false">
+    <g fill="currentColor">
+      <path className="smp-lotus-stem" d="M236 432C222 371 220 317 246 249L258 246C241 329 249 377 250 432Z"/>
+      <path className="smp-lotus-leaf" d="M237 379C151 384 79 347 26 270C100 277 193 271 237 379Z"/>
+      <path className="smp-lotus-leaf" d="M246 359C301 270 378 280 456 251C423 329 355 375 246 359Z"/>
+    </g>
+    <g stroke="var(--ink)" strokeWidth="2.8" fill="none">
+      <path d="M36 280Q117 338 230 377M449 258Q362 329 257 355M102 302l25 36M158 327l24 35M375 286l-22 37M316 315l-18 36"/>
+    </g>
+    <g data-parallax="16">
+      <path className="smp-petal-back" d="M239 259C152 245 90 179 81 69C151 86 207 136 239 259Z"/>
+      <path className="smp-petal-back" d="M240 259C325 243 391 179 398 69C328 86 272 136 240 259Z"/>
+      <path className="smp-petal-mid" d="M240 259C170 164 174 79 241 10C309 79 312 165 240 259Z"/>
+      <path className="smp-petal-front" d="M240 259C136 269 42 222 7 130C99 130 185 174 240 259Z"/>
+      <path className="smp-petal-front" d="M240 259C343 269 435 222 472 130C380 130 294 174 240 259Z"/>
+      <path className="smp-petal-heart" d="M240 259C211 211 211 150 240 108C269 150 269 211 240 259Z"/>
+      <g stroke="var(--ink)" strokeWidth="2.5" fill="none" strokeLinecap="round">
+        <path d="M240 247Q230 150 241 39M234 250Q166 155 101 90M247 250Q314 155 378 90M227 252Q142 211 46 151M252 252Q338 211 431 151"/>
       </g>
     </g>
   </svg>;
 }
-
-function GardenSeed({className = ''}: {className?: string}) {
-  return <svg className={'smp-garden-art '+className} viewBox="0 0 300 290" aria-hidden="true" focusable="false">
-    <g stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M150 280C168 208 127 170 150 97"/>
-      <g data-parallax="11">
-        <path className="smp-botanical-leaf" d="M151 201C81 205 43 166 29 122C94 121 137 156 151 201Z"/>
-        <path d="M151 201Q91 152 29 122"/>
-        <path className="smp-botanical-leaf" d="M153 166C185 117 225 105 269 114C253 158 204 183 153 166Z"/>
-        <path d="M153 166Q211 139 269 114"/>
-        <path className="smp-botanical-petal" d="M150 97C113 62 122 26 150 8C178 26 187 62 150 97Z"/>
-        <path className="smp-botanical-fill" d="M150 97C109 98 80 72 72 43C108 45 141 64 150 97Z"/>
-        <path className="smp-botanical-fill" d="M150 97C191 98 220 72 228 43C192 45 159 64 150 97Z"/>
-      </g>
+function Scribble({className = '', variant = 'loop'}: {className?: string; variant?: 'loop' | 'underline' | 'cross'}) {
+  return <svg className={'smp-scribble '+className} viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true" focusable="false" data-parallax="32">
+    <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      {variant === 'loop' ? <>
+        <path strokeWidth="7" d="M534 39C402 -9 75 5 25 76S118 170 308 162 585 110 562 60 352 12 224 31"/>
+        <path strokeWidth="2.6" d="M551 45C392 0 71 21 18 88S166 177 344 160 589 104 554 51"/>
+      </> : variant === 'cross' ? <>
+        <path strokeWidth="14" d="M11 153Q215 113 587 18M16 26Q250 84 584 156"/>
+        <path strokeWidth="3" d="M13 165Q246 93 587 28M10 16Q303 100 590 166"/>
+      </> : <>
+        <path strokeWidth="16" d="M12 119Q143 94 289 111T588 95M24 136Q214 110 408 126L570 119"/>
+        <path strokeWidth="3.5" d="M8 145Q278 124 589 137"/>
+      </>}
     </g>
   </svg>;
 }
-
-function GardenCurve({className = ''}: {className?: string}) {
-  return <svg className={'smp-garden-curve '+className} viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path d="M0 108 C210 108 229 2 464 36 S767 151 936 95 S1100 15 1200 34 V150 H0Z" fill="currentColor"/>
-  </svg>;
+function GridPaper() {
+  return <div className="smp-grid-paper" data-parallax="7" aria-hidden="true"/>;
 }
 
 export default function SmpCaseStudyPage() {
   return (
     <CaseStudyShell>
-      <section className="smp-section smp-cover" aria-labelledby="smp-title">
+      <section className="smp-section smp-cover" aria-labelledby="smp-title"><GridPaper/>
         <div className="smp-wrap smp-hero-grid">
-          <div className="smp-hero-copy"><h1 id="smp-title" className="smp-display smp-title">Sustainable<br/>menstrual<br/>products<br/>awareness<br/>campaign</h1>
+          <div className="smp-hero-copy"><h1 id="smp-title" className="smp-display smp-title">Sustainable<br/>menstrual<br/>products<br/>awareness<br/>campaign<Scribble className="smp-hero-mark" variant="underline"/></h1>
           <div className="smp-cover-bottom">
             <div className="smp-cover-overview"><p className="smp-body">Exploring how sustainable menstrual products can be a viable option for women in rural Rajasthan through field research, narrative exploration, observation and on-ground testing.</p><dl className="smp-role"><dt>Role</dt><dd>Field Researcher</dd></dl></div>
           </div></div>
-          <div className="smp-hero-art"><GardenBloom/><p className="smp-display smp-tag">A change<br/>that sticks</p></div>
+          <div className="smp-hero-art"><div className="smp-collage-paper" data-parallax="10" aria-hidden="true"/><Lotus className="smp-cover-lotus"/><p className="smp-display smp-tag">A change<br/>that sticks<Scribble className="smp-tag-ring"/></p></div>
         </div>
       </section>
       <nav className="smp-index smp-wrap" aria-label="Case study sections">
@@ -103,20 +89,20 @@ export default function SmpCaseStudyPage() {
         <div className="smp-wrap">
           <p className="smp-kicker">The assumption.</p>
           <h2 className="smp-subhead">The answer seemed obvious.</h2>
-          <div className="smp-cross smp-display" aria-label="Access, crossed out"><span>Access.</span><i aria-hidden="true"/><i aria-hidden="true"/></div>
+          <div className="smp-cross smp-display" aria-label="Access, crossed out"><span>Access.</span><Scribble variant="cross"/></div>
           <p className="smp-kicker smp-conversation">The first conversation<br/>changed everything</p>
-          <div className="smp-quote-garden"><blockquote className="smp-quote">“We already use pads.”</blockquote><GardenSeed className="smp-quote-seed"/></div>
+          <div className="smp-quote-garden"><blockquote className="smp-quote">“We already use pads.”</blockquote><Scribble className="smp-quote-ring"/></div>
         </div>
       </section>
 
       <section className="smp-section smp-research-section" id="research">
-        <GardenCurve className="smp-to-dark"/>
+        <GridPaper/>
         <div className="smp-wrap">
           <p className="smp-kicker">What we found</p>
           <div className="smp-research">
             <div>
               <h2 className="smp-display smp-heading">There wasn’t an access gap.</h2>
-              <h2 className="smp-display smp-heading smp-barrier-heading">The barriers are quiet.<br/><span className="smp-red-text">But deep.</span></h2>
+              <h2 className="smp-display smp-heading smp-barrier-heading">The barriers are quiet.<br/><span className="smp-red-text smp-marked">But deep.<Scribble variant="underline"/></span></h2>
               <p className="smp-body">Through conversations, and observations, three barriers kept showing up.</p>
             </div>
             <div className="smp-note-stack" data-reveal="fan">
@@ -126,7 +112,7 @@ export default function SmpCaseStudyPage() {
             </div>
           </div>
           <div className="smp-people">
-            {people.map(([name,age,role,quote],i)=><article className={'smp-person smp-person-'+i} key={name} data-bloom={i}>
+            {people.map(([name,age,role,quote],i)=><article className={'smp-person smp-person-'+i} key={name} data-bloom={i}><span className="smp-voice-seal" aria-hidden="true">✳</span>
               <h3>{name}</h3><p>{age}<br/>{role}</p>
               <blockquote><span aria-hidden="true">“</span>{quote}</blockquote>
             </article>)}
@@ -137,13 +123,13 @@ export default function SmpCaseStudyPage() {
       <section className="smp-section smp-dark" id="reframing">
         <div className="smp-wrap">
           <p className="smp-kicker">Reframing.</p>
-          <h2 className="smp-display smp-heading">The question changed.</h2>
+          <h2 className="smp-display smp-heading">The question <span className="smp-marked">changed.<Scribble variant="underline"/></span></h2>
           <div className="smp-reframe-intro"><p>At first, the goal was to improve access to menstrual products.</p><p>Research revealed a different challenge. Awareness needed to address the realities of using them.</p></div>
-          <div className="smp-question-bed"><p className="smp-hmw">How might we create culturally sensitive, easy to understand, educational resources that builds menstrual awareness among women, reduces social stigma and empowers them to manage their periods with confidence and dignity?</p><GardenSeed className="smp-question-seed"/></div>
+          <div className="smp-question-bed"><p className="smp-hmw">How might we create culturally sensitive, easy to understand, educational resources that builds menstrual awareness among women, reduces social stigma and empowers them to manage their periods with confidence and dignity?</p><Lotus className="smp-question-seed"/></div>
         </div>
       </section>
       <section className="smp-section smp-approaches" id="approaches">
-        <GardenCurve className="smp-to-cream"/>
+        <GridPaper/>
         <div className="smp-wrap">
           <div className="smp-approaches-bottom">
             <h2 className="smp-display smp-heading">Exploring<br/><span className="smp-red-text">different</span><br/>approaches.</h2>
@@ -164,7 +150,7 @@ export default function SmpCaseStudyPage() {
               <p className="smp-subhead smp-red-text">That didn’t work.</p>
               <p className="smp-body">Upon putting up the posters, a pattern emerged in people’s reactions. It became a lesson about format and context.</p>
             </div>
-            <div className="smp-posters">
+            <div className="smp-posters"><GridPaper/>
               <figure className="smp-taped" data-parallax="12"><img src={assets+'poster-reusable.png'} alt="Campaign poster for reusable menstrual pads" width="1054" height="1492" loading="lazy"/></figure>
               <figure className="smp-taped" data-parallax="5"><img src={assets+'poster-underwear.png'} alt="Campaign poster for period underwear" width="1254" height="1254" loading="lazy"/></figure>
             </div>
@@ -174,11 +160,11 @@ export default function SmpCaseStudyPage() {
       </section>
 
       <section className="smp-section smp-red-panel">
-        <GardenCurve className="smp-to-cream"/>
+        <GridPaper/>
         <div className="smp-wrap smp-private-grid"><div>
           <p className="smp-kicker">Testing.</p>
           <h2 className="smp-display smp-heading">They not only<br className="smp-wide-break"/> needed more<br className="smp-wide-break"/> information.</h2>
-          <p className="smp-display smp-heading">They needed a safer, private way to engage with it.</p></div><GardenSeed className="smp-private-seed"/>
+          <p className="smp-display smp-heading">They needed a safer, private way to engage with it.</p></div><Lotus className="smp-private-seed"/>
         </div>
       </section>
       <section className="smp-section smp-trying" id="trying-again">
@@ -191,7 +177,7 @@ export default function SmpCaseStudyPage() {
             </div>
             <dl className="smp-qualities">{qualities.map(([heading,body],i)=><div key={heading} data-bloom={i}><dt>{heading}</dt><dd>{body}</dd></div>)}</dl>
           </div>
-          <div className="smp-brochures">
+          <div className="smp-brochures"><GridPaper/>
             <figure data-parallax="8"><img src={assets+'brochure-front.png'} width="2373" height="1685" alt="Original brochure panels, including period underwear instructions and illustrated cover" loading="lazy"/></figure>
             <figure data-parallax="4"><img src={assets+'brochure-back.png'} width="2372" height="1685" alt="Original brochure panels showing product comparison and reusable pad instructions" loading="lazy"/></figure>
           </div>
@@ -200,15 +186,15 @@ export default function SmpCaseStudyPage() {
       <section className="smp-section smp-outcome" id="outcome">
         <div className="smp-wrap">
           <p className="smp-kicker">The outcome.</p>
-          <div className="smp-outcome-art"><h2 className="smp-display smp-shift">Shift.</h2><GardenBloom className="smp-shift-flower"/></div>
+          <div className="smp-outcome-art"><h2 className="smp-display smp-shift">Shift.</h2><Scribble className="smp-shift-ring"/><Lotus className="smp-shift-flower"/></div>
           <div className="smp-outcome-bottom"><div className="smp-subhead">From passive<br/>awareness<br/><span>To <b className="smp-red-text">active<br/>curiosity.</b></span></div><p className="smp-body">Women began asking questions, sharing concerns, and exploring alternatives on their own terms.</p></div>
         </div>
       </section>
       <section className="smp-section smp-closing">
-        <GardenCurve/><div className="smp-wrap smp-closing-grid"><div>
+        <GridPaper/><div className="smp-wrap smp-closing-grid"><div>
           <p className="smp-kicker">Design beyond education.</p>
           <h2 className="smp-display smp-heading">Designing for sensitive topics isn’t just about education.</h2>
-          <p className="smp-display smp-dignity">It’s about<br/>dignity.</p></div><GardenBloom className="smp-closing-flower"/>
+          <p className="smp-display smp-dignity">It’s about<br/><span className="smp-marked">dignity.<Scribble variant="underline"/></span></p></div><Lotus className="smp-closing-flower"/>
         </div>
       </section>
       <footer className="smp-footer"><div className="smp-wrap"><Link href="/#work">← All case studies</Link><a href="#top">Back to top ↑</a></div></footer>
