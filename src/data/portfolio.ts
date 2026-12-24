@@ -70,8 +70,8 @@ export const CASE_STUDIES: CaseStudyCard[] = [
       'Turning repair into identity, so sustainable choices feel personal instead of dutiful.',
     image: '/assets/work/kintsugi.webp',
     alt: 'Kintsugi case study cover with geometric shapes',
-    href: '#kintsugi',
-    ready: false,
+    href: '/work/kintsugi',
+    ready: true,
   },
   {
     slug: 'culturelink',
