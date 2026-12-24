@@ -20,9 +20,9 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const research = host.querySelector<HTMLElement>('#research');
     const gate = research?.querySelector<HTMLElement>('.smp-eye-gate');
-    const scene = research?.querySelector<HTMLElement>('.smp-research-scene');
     let fanStartedAt: number | null = null;
-    let sceneCurrent: number | null = null;
+    let fanStartScroll = 0;
+    let fanMax = 0;
     let gatePhase: 'waiting' | 'playing' | 'done' = 'waiting';
     let gateTimer = 0;
     let gateObserver: IntersectionObserver | undefined;
@@ -189,38 +189,9 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       lastTime = now;
       const reduce = motion.matches;
       const blend = 1 - Math.exp(-delta / 190);
-      const stickyDeck = scene?.dataset.stage === 'active' && !reduce;
       const slowBlend = 1 - Math.exp(-delta / 300);
       const sizeFactor = width < 601 ? 0.25 : width < 901 ? 0.65 : 1;
       let moving = false;
-
-      // A single shared pin: text fades into an empty canvas and the deck opens there.
-      let sceneProgress = 0;
-      let fanProgress = 0;
-      if (stickyDeck && scene) {
-        const bounds = scene.getBoundingClientRect();
-        const travel = Math.max(1, bounds.height - height);
-        const raw = gatePhase === 'done' ? clamp(-bounds.top / travel) : 0;
-        sceneCurrent = sceneCurrent === null ? raw : sceneCurrent + (raw - sceneCurrent) * blend;
-        if (Math.abs(sceneCurrent - raw) > .002) moving = true;
-        else sceneCurrent = raw;
-        sceneProgress = sceneCurrent;
-        const textOut = smooth(clamp((sceneProgress - .035) / .24));
-        // Vertical travel does most of the opening. Once the deck is visible it
-        // can finish fanning on its own, even if the reader stops scrolling.
-        if (raw < .29) fanStartedAt = null;
-        else if (raw >= .37 && fanStartedAt === null) fanStartedAt = now;
-        const automatic = fanStartedAt === null ? 0 : clamp((now - fanStartedAt - 180) / 1500);
-        const scrolled = clamp((raw - .30) / .49);
-        fanProgress = Math.max(scrolled, automatic);
-        const deckIn = Math.max(smooth(clamp((sceneProgress - .29) / .20)), smooth(automatic));
-        scene.style.setProperty('--statement-opacity', (1 - textOut).toFixed(3));
-        scene.style.setProperty('--statement-y', (-26 * textOut).toFixed(2) + 'px');
-        scene.style.setProperty('--deck-opacity', deckIn.toFixed(3));
-        scene.style.setProperty('--deck-y', (14 * (1 - deckIn)).toFixed(2) + 'px');
-        scene.dataset.deckVisible = String(deckIn > .7);
-        if (fanStartedAt !== null && automatic < 1 && scrolled < 1 && bounds.bottom > 0) moving = true;
-      }
 
       // Read the layout first, then apply transforms. No horizontal input is read.
       if (needsMeasure) measure();
@@ -232,9 +203,26 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       }
       for (const group of groups) {
         const top = group.el.getBoundingClientRect().top;
-        if (group.kind === 'fan' && stickyDeck) {
-          group.target = fanProgress;
-        } else if (group.kind === 'fan' || group.kind === 'personas') {
+        if (group.kind === 'fan') {
+          const bounds = group.el.getBoundingClientRect();
+          if (reduce) {
+            group.target = 1;
+            group.el.style.setProperty('--fan-visibility', '1');
+          } else {
+            // Wait until the text reveal finishes and the actual deck enters view.
+            if (gatePhase === 'done' && fanStartedAt === null && bounds.top < height * .86) {
+              fanStartedAt = now;
+              fanStartScroll = window.scrollY;
+            }
+            const elapsed = fanStartedAt === null ? 0 : Math.max(0, now - fanStartedAt - 320);
+            const automatic = clamp(elapsed / 1450);
+            const scrollDriven = elapsed > 0 ? clamp((window.scrollY - fanStartScroll) / (height * .42), 0, .85) : 0;
+            fanMax = Math.max(fanMax, automatic, scrollDriven);
+            group.target = fanMax;
+            group.el.style.setProperty('--fan-visibility', smooth(clamp(elapsed / 420)).toFixed(3));
+            if (fanStartedAt !== null && automatic < 1) moving = true;
+          }
+        } else if (group.kind === 'personas') {
           group.target = 1;
           for (const [i, card] of group.cards.entries()) {
             const cardTop = card.el.offsetTop + top;
@@ -268,17 +256,16 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
             if (Math.abs(card.current - card.target) > .001) moving = true;
             else card.current = card.target;
             const delay = i * .095;
-            const local = reduce ? 1 : group.kind === 'fan' && stickyDeck
+            const local = reduce ? 1 : group.kind === 'fan'
               ? smooth(clamp((group.current - delay) / (1 - delay)))
               : smooth(card.current);
             const rest = 1 - local;
             if (group.kind === 'fan') {
-              const side = i - 1;
-              card.el.style.setProperty('--fan-x', (rest * (stickyDeck ? card.x : -side * 16)).toFixed(2) + 'px');
-              card.el.style.setProperty('--fan-y', (rest * (stickyDeck ? card.y : 38)).toFixed(2) + 'px');
+              card.el.style.setProperty('--fan-x', (rest * card.x).toFixed(2) + 'px');
+              card.el.style.setProperty('--fan-y', (rest * card.y).toFixed(2) + 'px');
               card.el.style.setProperty('--fan-angle', (rest * card.angle).toFixed(2) + 'deg');
               card.el.style.setProperty('--fan-scale', (0.94 + local * 0.06).toFixed(3));
-              card.el.style.setProperty('--reveal-opacity', ((stickyDeck ? .88 : .30) + local * (stickyDeck ? .12 : .70)).toFixed(3));
+              card.el.style.setProperty('--reveal-opacity', (.88 + local * .12).toFixed(3));
             } else {
               card.el.style.setProperty('--person-y', (rest * (width >= 740 ? 70 + i * 15 : 40)).toFixed(2) + 'px');
               card.el.style.setProperty('--person-opacity', (.25 + local * .75).toFixed(3));
@@ -305,21 +292,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     }, {rootMargin: '180px'});
     nodes.forEach(node => observer.observe(node));
 
-    const updateGeometry = () => {
-      if (scene) {
-        // Very short viewports retain a compact normal-flow arrangement.
-        const active = !motion.matches && window.innerHeight >= 480;
-        const next = active ? 'active' : 'static';
-        if (scene.dataset.stage !== next) {
-          scene.dataset.stage = next;
-          sceneCurrent = null;
-          fanStartedAt = null;
-          groups.forEach(group => { if (group.kind === 'fan') group.current = null; });
-        }
-      }
-      needsMeasure = true;
-      schedule();
-    };
+    const updateGeometry = () => { needsMeasure = true; schedule(); };
     const resizeObserver = new ResizeObserver(updateGeometry);
     groups.forEach(group => resizeObserver.observe(group.el));
     document.fonts?.ready.then(() => { if (!disposed) updateGeometry(); });
