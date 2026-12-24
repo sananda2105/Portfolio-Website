@@ -4,7 +4,6 @@ import CaseStudyShell from '@/components/CaseStudyShell';
 
 export const metadata: Metadata = {
   title: 'A change that sticks · Sananda Sengupta',
-  other: { 'project-role': 'Field Researcher' },
   description: 'Exploring how sustainable menstrual products can be a viable option for women in rural Rajasthan through field research, narrative exploration, observation and on-ground testing.',
 };
 
@@ -50,7 +49,7 @@ export default function SmpCaseStudyPage() {
         <div className="smp-wrap">
           <h1 id="smp-title" className="smp-display smp-title">Sustainable<br/>menstrual<br/>products<br/>awareness<br/>campaign</h1>
           <div className="smp-cover-bottom">
-            <div className="smp-cover-overview"><p className="smp-body">Exploring how sustainable menstrual products can be a viable option for women in rural Rajasthan through field research, narrative exploration, observation and on-ground testing.</p><dl className="smp-role"><dt>Role</dt><dd>Field Researcher</dd></dl></div>
+            <div className="smp-cover-overview"><p className="smp-body">Exploring how sustainable menstrual products can be a viable option for women in rural Rajasthan through field research, narrative exploration, observation and on-ground testing.</p></div>
             <p className="smp-display smp-tag" data-parallax="16" data-parallax-x="-28">A<br/>change<br/>that<br/>sticks</p>
           </div>
         </div>
@@ -79,20 +78,20 @@ export default function SmpCaseStudyPage() {
               <h2 className="smp-display smp-heading smp-barrier-heading">The barriers are quiet.<br/><span className="smp-red-text">But deep.</span></h2>
               <p className="smp-body">Through conversations, and observations, three barriers kept showing up.</p>
             </div>
-            <div className="smp-note-stack" data-reveal="fan">
+            <div className="smp-mobile-rail" data-rail-kind="barriers"><div className="smp-mobile-viewport"><div className="smp-note-stack" data-reveal="fan">
               {barriers.map(([num,title,body],i)=><article className={'smp-note smp-note-'+i} key={num} data-fan={i}>
                 <span className="smp-note-num">{num}</span><h3>{title}</h3><p>{body}</p>
               </article>)}
-            </div>
+            </div></div></div>
           </div>
         </div>
         <div className="smp-persona-stage">
-          <div className="smp-wrap smp-people" data-reveal="personas">
+          <div className="smp-mobile-rail" data-rail-kind="personas"><div className="smp-mobile-viewport"><div className="smp-wrap smp-people" data-reveal="personas">
             {people.map(([name,age,role,quote],i)=><article className={'smp-person smp-person-'+i} key={name} data-person={i}>
               <h3>{name}</h3><p>{age}<br/>{role}</p>
               <blockquote><span aria-hidden="true">“</span>{quote}</blockquote>
             </article>)}
-          </div>
+          </div></div></div>
         </div>
       </section>
 
@@ -106,9 +105,9 @@ export default function SmpCaseStudyPage() {
       </section>
       <section className="smp-section smp-approaches" id="approaches">
         <div className="smp-wrap">
-          <div className="smp-paper-stack" data-reveal="split" aria-label="Approaches explored">
+          <div className="smp-mobile-rail" data-rail-kind="approaches"><div className="smp-mobile-viewport"><div className="smp-paper-stack" data-reveal="split" aria-label="Approaches explored">
             {['Posters','Murals','Facilitated discussions','Brochures','Street plays'].map((x,i)=><div className={'smp-paper smp-paper-'+i} data-slide={i === 2 || i === 3 ? "right" : "left"} key={x}>{x}</div>)}
-          </div>
+          </div></div></div>
           <div className="smp-approaches-bottom">
             <p className="smp-body">Brainstorming multiple ways to address the barriers through communication, access and community engagement</p>
             <h2 className="smp-display smp-heading">Exploring<br/><span className="smp-red-text">different</span><br/>approaches.</h2>
@@ -125,10 +124,10 @@ export default function SmpCaseStudyPage() {
               <p className="smp-subhead smp-red-text">That didn’t work.</p>
               <p className="smp-body">Upon putting up the posters, a pattern emerged in people’s reactions. It became a lesson about format and context.</p>
             </div>
-            <div className="smp-posters">
+            <div className="smp-mobile-rail" data-rail-kind="posters"><div className="smp-mobile-viewport"><div className="smp-posters">
               <figure className="smp-taped" data-parallax="18" data-parallax-x="-10"><a className="smp-artifact-link" href={assets+'poster-reusable.png'} target="_blank" rel="noopener noreferrer" aria-label="View full-size campaign artwork"><img src={assets+'poster-reusable.png'} alt="Campaign poster for reusable menstrual pads" width="1054" height="1492" loading="lazy"/></a></figure>
               <figure className="smp-taped" data-parallax="-12" data-parallax-x="10"><a className="smp-artifact-link" href={assets+'poster-underwear.png'} target="_blank" rel="noopener noreferrer" aria-label="View full-size campaign artwork"><img src={assets+'poster-underwear.png'} alt="Campaign poster for period underwear" width="1254" height="1254" loading="lazy"/></a></figure>
-            </div>
+            </div></div></div>
           </div>
           <div className="smp-reasons">{['Too public.','Too visible','Too uncomfortable.'].map(x=><span key={x}>{x}</span>)}</div>
         </div>
@@ -151,10 +150,10 @@ export default function SmpCaseStudyPage() {
             </div>
             <dl className="smp-qualities">{qualities.map(([heading,body])=><div key={heading}><dt>{heading}</dt><dd>{body}</dd></div>)}</dl>
           </div>
-          <div className="smp-brochures">
+          <div className="smp-mobile-rail" data-rail-kind="brochures"><div className="smp-mobile-viewport"><div className="smp-brochures">
             <figure data-parallax="12" data-parallax-x="-12"><a className="smp-artifact-link" href={assets+'brochure-front.png'} target="_blank" rel="noopener noreferrer" aria-label="View full-size campaign artwork"><img src={assets+'brochure-front.png'} width="2373" height="1685" alt="Original brochure panels, including period underwear instructions and illustrated cover" loading="lazy"/></a></figure>
             <figure data-parallax="-12" data-parallax-x="12"><a className="smp-artifact-link" href={assets+'brochure-back.png'} target="_blank" rel="noopener noreferrer" aria-label="View full-size campaign artwork"><img src={assets+'brochure-back.png'} width="2372" height="1685" alt="Original brochure panels showing product comparison and reusable pad instructions" loading="lazy"/></a></figure>
-          </div>
+          </div></div></div>
         </div>
       </section>
       <section className="smp-section smp-outcome" id="outcome">

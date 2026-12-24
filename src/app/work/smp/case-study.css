@@ -287,3 +287,34 @@
  .smp-research .smp-note-stack{opacity:1}
  .smp-person[data-person]{transform:none;opacity:1;will-change:auto}
 }
+
+/* On phones, normal vertical input drives a clipped card rail. The two wrappers
+   are transparent to desktop layout and reduced-motion/static rendering. */
+.smp-mobile-rail,.smp-mobile-viewport{display:contents}
+@media(max-width:600px) and (prefers-reduced-motion:no-preference){
+ .smp-root[data-mobile-rails=active] .smp-mobile-rail{display:block;position:relative;width:100%;min-width:0;min-height:calc(var(--rail-height,0px) + var(--rail-runway,0px));padding-bottom:0}
+ .smp-root[data-mobile-rails=active] .smp-mobile-viewport{display:block;position:sticky;top:max(12px,calc((100dvh - var(--rail-height,260px))/2));overflow:clip;width:100%;min-width:0;padding:8px 0 13px}
+ .smp-root[data-mobile-rails=active] .smp-mobile-viewport>div{display:flex;flex-wrap:nowrap;align-items:stretch;gap:12px;width:max-content;max-width:none;padding:5px 0;margin:0;transform:translate3d(var(--rail-x,0px),0,0);will-change:transform}
+ .smp-root[data-mobile-rails=active] .smp-mobile-viewport>div>*{flex:0 0 auto;min-width:0;margin:0;transform:none!important;opacity:1!important}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=barriers] .smp-note-stack{width:max-content;max-width:none;gap:12px;padding:5px 0}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=barriers] .smp-note{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:clamp(210px,73vw,340px);min-height:190px;padding:18px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=barriers] .smp-note h3{font-size:clamp(22px,6vw,30px);line-height:1.05}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=barriers] .smp-note p{font-size:clamp(15px,4vw,18px);line-height:1.35;margin-top:auto}
+ .smp-root[data-mobile-rails=active] .smp-persona-stage{padding-block:24px 44px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas]{width:calc(100% - 2 * var(--gutter));margin-inline:auto}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-people{width:max-content;max-width:none;gap:12px;margin:0}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-person{width:clamp(220px,77vw,345px);min-height:260px;padding:22px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-person h3{margin-bottom:12px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-person blockquote{font-size:clamp(17px,4.6vw,21px);padding-top:20px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=personas] .smp-person blockquote span{font-size:64px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=approaches] .smp-paper-stack{width:max-content;max-width:none}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=approaches] .smp-paper{width:clamp(145px,53vw,240px);min-height:108px;padding:12px;font-size:clamp(18px,5vw,26px)}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=posters] .smp-posters,
+ .smp-root[data-mobile-rails=active] [data-rail-kind=brochures] .smp-brochures{width:max-content;max-width:none;align-items:center;padding:10px 4px;background:none;border:0;gap:16px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=posters] .smp-taped{width:clamp(220px,76vw,340px);margin:0}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=posters] .smp-taped::before,.smp-root[data-mobile-rails=active] [data-rail-kind=posters] .smp-taped::after{display:none}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=posters] img{max-height:min(64vh,360px);object-fit:contain}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=brochures]{margin-top:26px}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=brochures] figure{width:clamp(240px,80vw,370px)}
+ .smp-root[data-mobile-rails=active] [data-rail-kind=brochures] img{max-height:55vh;object-fit:contain}
+}

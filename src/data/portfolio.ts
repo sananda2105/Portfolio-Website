@@ -54,7 +54,7 @@ export const CASE_STUDIES: CaseStudyCard[] = [
   {
     slug: 'smp',
     title: 'A change that sticks',
-    kind: 'Awareness campaign · Field Researcher · rural Rajasthan',
+    kind: 'Awareness campaign · rural Rajasthan',
     summary:
       'Posters were too public. Private, take-home brochures got women talking about sustainable menstrual products.',
     image: '/assets/work/smp.webp',

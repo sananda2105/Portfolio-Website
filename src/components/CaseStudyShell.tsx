@@ -143,6 +143,13 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       checkGate();
       schedule();
     }
+    const rails = Array.from(host.querySelectorAll<HTMLElement>('[data-rail-kind]')).map(stage => {
+      const clip = stage.querySelector<HTMLElement>('.smp-mobile-viewport')!;
+      const track = clip.firstElementChild as HTMLElement;
+      return {stage,clip,track,travel:0,runway:0,top:0,current:null as number | null};
+    });
+    let mobileRails = false;
+
     const nodes = Array.from(host.querySelectorAll<HTMLElement>('[data-parallax], [data-parallax-x]'));
     const visible = new Set<HTMLElement>();
     const values = new Map(nodes.map(el => [el, {current: null, target: 0} as MotionValue]));
@@ -162,8 +169,18 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     // Position the starting deck using the cards' actual grid coordinates.
     // Offsets are unaffected by transform, including on narrow stacked layouts.
     const measure = () => {
+      if (mobileRails) {
+        for (const rail of rails) {
+          rail.travel = Math.max(0, rail.track.getBoundingClientRect().width - rail.clip.getBoundingClientRect().width);
+          const compact = rail.stage.dataset.railKind === 'approaches';
+          rail.runway = rail.travel > 0 ? Math.round(Math.min(window.innerHeight * (compact ? .27 : .37), Math.max(75, rail.travel * (compact ? .22 : .34)))) : 0;
+          rail.stage.style.setProperty('--rail-runway', rail.runway + 'px');
+          rail.stage.style.setProperty('--rail-height', rail.clip.offsetHeight + 'px');
+          rail.top = parseFloat(getComputedStyle(rail.clip).top) || 12;
+        }
+      }
       for (const group of groups) {
-        if (group.kind !== 'fan') continue;
+        if (group.kind !== 'fan' || mobileRails) continue;
         const middleX = group.el.clientWidth / 2;
         const hingeY = group.el.clientHeight * 0.76;
         group.cards.forEach((card: FanCard, i) => {
@@ -195,6 +212,19 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
 
       // Read the layout first, then apply transforms. No horizontal input is read.
       if (needsMeasure) measure();
+      if (mobileRails) {
+        for (const rail of rails) {
+          const offset = rail.top - rail.stage.getBoundingClientRect().top;
+          const p = !rail.runway || offset < 1 ? 0 : offset >= rail.runway - 1 ? 1 : clamp(offset / rail.runway);
+          // Track position is tied to scroll (not wheel/touch deltas). Endpoints
+          // settle exactly, so the last card is fully visible before unpinning.
+          const target = -rail.travel * p;
+          rail.current = rail.current === null || p === 0 || p === 1 ? target : rail.current + (target - rail.current) * (1 - Math.exp(-delta / 65));
+          if (Math.abs(rail.current - target) > .35) moving = true;
+          else rail.current = target;
+          rail.track.style.setProperty('--rail-x', rail.current.toFixed(2) + 'px');
+        }
+      }
       for (const el of visible) {
         const r = el.parentElement?.getBoundingClientRect();
         if (!r) continue;
@@ -292,9 +322,39 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
     }, {rootMargin: '180px'});
     nodes.forEach(node => observer.observe(node));
 
-    const updateGeometry = () => { needsMeasure = true; schedule(); };
+    const updateGeometry = () => {
+      const active = window.innerWidth <= 600 && window.innerHeight >= 380 && !motion.matches;
+      if (active !== mobileRails) {
+        mobileRails = active;
+        host.dataset.mobileRails = active ? 'active' : 'static';
+        rails.forEach(rail => {
+          rail.current = null;
+          if (!active) {
+            rail.stage.style.removeProperty('--rail-runway');
+            rail.stage.style.removeProperty('--rail-height');
+            rail.track.style.removeProperty('--rail-x');
+          }
+        });
+      }
+      needsMeasure = true;
+      schedule();
+    };
     const resizeObserver = new ResizeObserver(updateGeometry);
     groups.forEach(group => resizeObserver.observe(group.el));
+    rails.forEach(rail => resizeObserver.observe(rail.track));
+    const onRailFocus = (event: FocusEvent) => {
+      if (!mobileRails || !(event.target instanceof HTMLElement)) return;
+      const target = event.target;
+      const rail = rails.find(item => item.track.contains(target));
+      if (!rail || !rail.travel) return;
+      const card = Array.from(rail.track.children).find(item => item.contains(target)) as HTMLElement | undefined;
+      if (!card) return;
+      const box = card.getBoundingClientRect(), clip = rail.clip.getBoundingClientRect();
+      if (box.left >= clip.left - 1 && box.right <= clip.right + 1) return;
+      const amount = clamp((card.offsetLeft - (rail.clip.clientWidth - card.offsetWidth) / 2) / rail.travel);
+      window.scrollTo({top: window.scrollY + rail.stage.getBoundingClientRect().top - rail.top + rail.runway * amount,behavior:'instant'});
+    };
+    host.addEventListener('focusin', onRailFocus);
     document.fonts?.ready.then(() => { if (!disposed) updateGeometry(); });
 
     const updateMotion = () => {
@@ -332,6 +392,7 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
       research?.removeEventListener('animationend', onResearchEntranceEnd);
       releaseScroll?.();
       resizeObserver.disconnect();
+      host.removeEventListener('focusin', onRailFocus);
       strikeObserver.disconnect();
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', updateGeometry);
