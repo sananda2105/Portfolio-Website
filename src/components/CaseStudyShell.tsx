@@ -273,14 +273,6 @@ export default function CaseStudyShell({children}: {children: React.ReactNode}) 
         if (width <= 600 && (group.kind === 'fan' || group.kind === 'personas')) {
           group.target = group.current = 1;
           group.el.style.setProperty('--fan-visibility', '1');
-          if (group.kind === 'fan') {
-            const top = group.el.getBoundingClientRect().top;
-            group.cards.forEach((card, i) => {
-              const p = reduce ? 1 : smooth(clamp((height * .94 - top - card.el.offsetTop) / (height * .24)));
-              card.el.style.setProperty('--note-y', ((1 - p) * 12).toFixed(2) + 'px');
-              card.el.style.setProperty('--note-angle', ((1 - p) * (i === 1 ? 1 : -1)).toFixed(2) + 'deg');
-            });
-          }
           continue;
         }
         const top = group.el.getBoundingClientRect().top;
