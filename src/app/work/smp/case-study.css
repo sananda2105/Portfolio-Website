@@ -201,7 +201,7 @@
 .smp-approaches .smp-red-text{color:var(--blush)}
 .smp-red-panel h2.smp-heading{color:var(--paper)}
 .smp-poster-grid{grid-template-columns:minmax(0,.52fr) minmax(0,1.6fr);gap:clamp(26px,4vw,62px);align-items:center}
-.smp-posters{align-items:center;gap:clamp(18px,2.8vw,40px);padding:clamp(16px,2vw,30px);background:#e8c8b860;border:1px solid #a4585740}
+.smp-posters{align-items:center;gap:clamp(18px,2.8vw,40px);padding:clamp(16px,2vw,30px);background:none;border:0}
 .smp-taped:nth-child(2){margin-top:14%}
 .smp-taped::before,.smp-taped::after{background:var(--muted-red);height:14px;width:22%;transform:rotate(-3deg);opacity:.75}
 .smp-taped::before{top:-14px;right:5px}
