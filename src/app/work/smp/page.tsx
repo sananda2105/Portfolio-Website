@@ -49,18 +49,18 @@ export default function SmpCaseStudyPage() {
         <div className="smp-wrap">
           <h1 id="smp-title" className="smp-display smp-title">Sustainable<br/>menstrual<br/>products<br/>awareness<br/>campaign</h1>
           <div className="smp-cover-bottom">
-            <div className="smp-cover-overview"><p className="smp-body">Exploring how sustainable menstrual products can be a viable option for women in rural Rajasthan through field research, narrative exploration, observation and on-ground testing.</p></div>
+            <div className="smp-cover-overview">
+              <p className="smp-body">Exploring how sustainable menstrual products can be a viable option for women in rural Rajasthan through field research, narrative exploration, observation and on-ground testing.</p>
+              <dl className="smp-overview-grid" aria-label="Project overview">
+                <div><dt>Location</dt><dd>Lalya ka Baas, Jaipur, Rajasthan</dd></div>
+                <div><dt>Timeline</dt><dd>March-April 2025</dd></div>
+                <div><dt>Role</dt><dd>Student Designer<small>End-to-End Contribution</small></dd></div>
+                <div><dt>Focus Area</dt><dd>Research, Visual Design, Field Testing</dd></div>
+              </dl>
+            </div>
             <p className="smp-display smp-tag" data-parallax="16" data-parallax-x="-28">A<br/>change<br/>that<br/>sticks</p>
           </div>
         </div>
-      </section>
-      <section className="smp-project-overview" aria-label="Project overview">
-        <dl className="smp-wrap smp-overview-grid">
-          <div><dt>Location</dt><dd>Lalya ka Baas,<br/>Jaipur, Rajasthan</dd></div>
-          <div><dt>Timeline</dt><dd>March-April<br/>2025</dd></div>
-          <div><dt>Role</dt><dd>Student Designer<small>End-to-End Contribution</small></dd></div>
-          <div><dt>Focus Area</dt><dd>Research, Visual<br/>Design, Field Testing</dd></div>
-        </dl>
       </section>
       <nav className="smp-index smp-wrap" aria-label="Case study sections">
         <a href="#assumption">The assumption</a><a href="#research">What we found</a><a href="#reframing">Reframing</a><a href="#approaches">Exploring approaches</a><a href="#testing">Testing</a><a href="#trying-again">Trying again</a><a href="#outcome">The outcome</a>
