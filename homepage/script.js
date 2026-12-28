@@ -5,9 +5,6 @@ const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>clamp(x)**2*(3-2*clamp(x)),mix=
 const tau=Math.PI*2,{sin,cos}=Math;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),short=matchMedia('(max-height:630px),(max-width:350px),(max-width:768px) and (max-height:760px)');
 const canvas=$('#water'),ctx=canvas.getContext('2d'),pool=$('#pool'),copy=$('#about'),lotus=$('#lotus'),works=all('article');
-const photo=$('.portrait img');
-photo.onload=()=>photo.hidden=false;
-photo.src=photo.dataset.src;
 $('#copy').onclick=async function(){
  const email=$('.email').textContent;
  try{await navigator.clipboard.writeText(email);this.textContent='Copied!'}

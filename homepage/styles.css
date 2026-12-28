@@ -31,9 +31,8 @@ h2{font-size:clamp(48px,5.2vw,96px);margin:15px 0 20px}
 .float{font-size:14px;display:inline-flex;gap:14px;align-items:center}
 .float span{font-size:24px;color:#f1cc82;animation:bob 2.7s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
-.portrait{position:absolute;width:min(20vw,34svh);right:6%;top:20%;transform:rotate(6deg)}
-.portrait svg{width:100%;display:block}
-.portrait img{position:absolute;inset:3% 4%;width:92%;height:94%;border-radius:56% 42% 53% 45%;object-fit:cover;border:2px solid #eed182}
+.portrait{position:absolute;width:min(20vw,34svh);right:6%;top:20%;aspect-ratio:240/284}
+.portrait img{position:absolute;inset:3% 4%;width:92%;height:94%;border-radius:56% 42% 53% 45%;object-fit:cover;object-position:73% center;border:2px solid #eed182}
 #work{display:flex;flex-direction:column;gap:clamp(76px,14svh,170px);padding:10svh var(--margin) 5svh}
 article{width:min(43%,650px);will-change:transform;isolation:isolate}
 article:nth-of-type(even){align-self:flex-end}
