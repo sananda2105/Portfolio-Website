@@ -3,7 +3,7 @@
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>clamp(x)**2*(3-2*clamp(x)),mix=(a,b,p)=>a+(b-a)*p;
 const tau=Math.PI*2,{sin,cos}=Math;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)'),short=matchMedia('(max-height:690px),(max-width:350px)');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),short=matchMedia('(max-height:630px),(max-width:350px)');
 const canvas=$('#water'),ctx=canvas.getContext('2d'),pool=$('#pool'),copy=$('#about'),lotus=$('#lotus'),works=all('article');
 const photo=$('.portrait img');
 photo.onload=()=>photo.hidden=false;
@@ -78,7 +78,7 @@ function blossom(p){
  core.setAttribute('transform','scale('+ease((open-.74)/.26)+')');
  if(fixed){lotus.style.transform='';copy.style.transform='';copy.style.opacity=1;return}
  const mobile=W<=768;
- const dy=(1-ease(p/.25))*.83*H-(mobile?side*(.5*H-40):0);
+ const dy=(1-ease(p/.25))*(mobile ? .12:.32)*H-(mobile?side*(.5*H-79):0);
  const dx=mobile?0:-.49*W*side;
  const scale=mix(.84,1,open)*(1+side*(mobile?-.32:.14));
  lotus.style.transform='translate(-50%,-50%) translate3d('+dx+'px,'+dy+'px,0) scale('+scale+')';
@@ -98,7 +98,7 @@ function line(g,x,y,cx,cy,ex,ey,col,w=1){
 function river(y){
  const u=y/H;
  const center=.5+.16*cos(u*3.36-1.1)+.05*sin(6*u);
- const half=.16+.22*ease(u/3)+.12*ease((u-2.5)/1.2)+.55*ease((u-4.25)/.94);
+ const half=(W<=768 ? .235:.16)+.22*ease(u/3)+.12*ease((u-2.5)/1.2)+.55*ease((u-4.25)/.94);
  return [(center-half+.021*sin(19*u))*W,(center+half+.016*cos(21*u))*W]
 }
 function leaf(g,x,y,len,ang,color){
@@ -241,7 +241,7 @@ function paint(t){
   const y=((.68+j*.37+t*.009-scroll*.12/H+1)%1)*H;
   const [a,b]=river(scroll+y),[c,d]=river(scroll+y+30),v=.36+.19*sin(t*.21+j*3);
   const x=mix(a,b,v);
-  g.globalAlpha=1-sea;boat(x,y,-Math.atan2(mix(c,d,v)-x,30)*.72,Math.min(W/760,1.2)*(1-j*.14));g.globalAlpha=1
+  g.globalAlpha=(1-sea)*(1-.80*ease((phase-1.48)/.45));boat(x,y,-Math.atan2(mix(c,d,v)-x,30)*.72,Math.min(W/760,1.2)*(1-j*.14));g.globalAlpha=1
  }
  g.globalAlpha=(1-.46*ease((phase-1.4)/.6))*(1-sea);
  banks(scroll,0);banks(scroll*1.019,1);reeds(scroll*1.03,t);g.globalAlpha=1;
@@ -267,7 +267,7 @@ function paint(t){
  if(sea){
   g.globalAlpha=sea;
   for(let n=0;n<9;n++){
-   const y=(n*H/8+t*12)%H;
+   const y=(n*H/9+t*12)%H;
    for(let j=0;j<7;j++){
     g.beginPath();
     for(let x=-8;x<W+12;x+=8){
