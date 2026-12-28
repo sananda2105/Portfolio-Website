@@ -56,45 +56,63 @@ export default function HomeClient() {
       const pinned = el.dataset.pinned === 'true';
       const p = pinned && range ? clamp(-rect.top / range) : 0;
       const h = hero.getBoundingClientRect();
-      const portrait = window.matchMedia('(max-aspect-ratio: 9/8), (max-width: 680px)').matches;
+      const width = hero.clientWidth, vh = innerHeight;
+      const small = width <= 800;
+      const about = page.querySelector<HTMLElement>('#about')!;
+      const contact = page.querySelector<HTMLElement>('#contact')!.getBoundingClientRect();
+      const delta = page.querySelector<HTMLElement>('.dh-lower')!.getBoundingClientRect();
+      const art = page.querySelector<SVGSVGElement>('.dh-panorama svg')!;
+      const bloom = page.querySelector<SVGGElement>('.dh-bloom')!;
       const boat = page.querySelector<HTMLElement>('.dh-boat')!;
-      const width = hero.clientWidth;
-      const vh = window.innerHeight;
-      const trip = clamp(-h.top/h.height);
-      const t = motion ? clamp(trip/.63) : 0;
-      const path = portrait
-        ? [[85,71],[83,74],[76,77],[62,81],[42,84],[22,86],[10,90]]
-        : [[77,49],[76,55],[69,62],[56,70],[39,74],[23,78],[9,85]];
-      const distance = t * (path.length - 1);
-      const n = Math.min(path.length - 2, Math.floor(distance));
-      const [x,y] = path[n], dx = path[n+1][0]-x, dy = path[n+1][1]-y;
-      const enter = clamp((trip-.63)/.37);
-      const end = page.querySelector<HTMLElement>('.dh-lower')!.getBoundingClientRect();
-      const progress = clamp((vh-end.top)/Math.max(1,end.height));
-      const exit = clamp((vh-end.top)/(vh*.44));
+      const mix = (a:number,b:number,k:number)=>a+(b-a)*k;
+      const ease = (v:number)=>v*v*(3-2*v);
+      const pondTop = about.getBoundingClientRect().top;
+      const arrival = clamp(-h.top/h.height);
+      const reveal = motion ? ease(clamp(1-pondTop/(vh*.54))) : 1;
       const across = pinned ? p : clamp(-rect.top/Math.max(1,rect.height-vh));
-      let bx = width*(x+dx*(distance-n))/100;
-      let by = h.top+h.height*(y+dy*(distance-n))/100;
-      let angle = Math.atan2(dy*h.height,dx*width)*180/Math.PI-90;
-      if(enter>0 && motion){
-        const edge = width <= 800 ? 2.55 : 47+1.3*Math.sin(progress*12);
-        const landing=clamp(1-rect.top/(vh*.25));
-        const lane = (width<=800?2.6:3)+(width<=800?6.4:6)*landing+across*(width<=800?60:76);
-        bx = width*((1-exit)*lane+exit*edge)/100;
-        by = (1-enter)*h.height*((portrait ? .90 : .85)-.63)+enter*vh*(.58+.353*landing-.018*Math.sin(across*Math.PI*2)-exit*.34);
-        angle = enter<1?75-165*enter:-90-90*exit;
-        if(width>800 && progress>.83){
-          const berth=clamp((progress-.83)/.17);
-          bx+=width*.28*berth;
-          const sea = page.querySelector<HTMLElement>('#contact')!.getBoundingClientRect();
-          by+=(sea.top+sea.height*.83-by)*berth;
-          angle+=90*berth;
-        }
+      const downstream = delta.top < vh;
+      const progress = clamp((vh-delta.top)/Math.max(1,delta.height));
+      const sea = ease(clamp(1-contact.top/vh));
+      const drift = clamp((vh-rect.top)/vh);
+      // Coordinates follow the bends of the original 887 by 1774 print.
+      const startH = small ? Math.max(width*2, vh*1.92) : Math.max(width*2.12,vh*3.65);
+      const pondH = small ? Math.max(width*2,vh*1.45) : Math.max(width*1.8,vh*2.68);
+      const startY = small ? Math.max(310,h.height*.44) : 0;
+      let artH = mix(startH,pondH,arrival);
+      let artW = width;
+      let top = mix(startY,(small ? 0.245:.50)*vh-685*pondH/1774,arrival)-drift*.28*vh;
+      let left = 0;
+      if(downstream){
+        artW = width*(small?1:.665);
+        artH = Math.max(artW*2, vh*(small?1.95:2.65));
+        left = width-artW;
+        top = mix(vh*.53-(1010+300*progress)*artH/1774,vh-artH,sea);
       }
-      boat.style.left=bx+'px';
-      boat.style.top=by+'px';
-      boat.style.rotate=angle+'deg';
-      boat.style.scale=String(1-enter*(width <= 800 ? .54 : .49));
+      art.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+artW/887+','+artH/1774+')';
+      // Keep the outer petals beyond the right edge as the blossom recedes.
+      const scaleX = mix(1.59,small ? 0.74:.78,reveal);
+      const scaleY = mix(1.13,small ? 0.76:.98,reveal);
+      bloom.style.transform='translate(887px,695px) scale('+scaleX+','+scaleY+') translate(-887px,-695px)';
+      about.style.setProperty('--open',String(reveal));
+      about.style.setProperty('--rise',(-Math.min(Math.max(pondTop,0),vh*.54)*.72*(motion?1:0))+'px');
+      const trackPoints = downstream
+        ? [[515,1000],[554,1046],[490,1093],[315,1147],[225,1186],[207,1220],[245,1260],[371,1302],[395,1342],[319,1383],[169,1442],[116,1490],[162,1522],[332,1561],[663,1610]]
+        : [[669,280],[643,323],[548,364],[398,403],[245,423],[109,459],[54,515],[72,575],[150,634],[263,679]];
+      const travel = downstream ? mix(progress*.63,1,sea) : arrival;
+      const distance = travel*(trackPoints.length-1);
+      const i = Math.min(trackPoints.length-2,Math.floor(distance));
+      const [x,y]=trackPoints[i], dx=trackPoints[i+1][0]-x, dy=trackPoints[i+1][1]-y;
+      const bx=left+artW*(x+dx*(distance-i))/887;
+      const by=top+artH*(y+dy*(distance-i))/1774;
+      const dock = downstream ? clamp(delta.top/vh) : drift;
+      const lane = width*(.09+across*(small ? 0.60:.76));
+      const angle=Math.atan2(dy*artH/1774,dx*artW/887)*180/Math.PI-90;
+      boat.style.left=mix(bx,lane,dock)+'px';
+      boat.style.top=mix(by,vh*.94,dock)+'px';
+      boat.style.rotate=mix(angle,-90,dock)+'deg';
+      boat.style.scale=String(1-.52*(downstream?1:arrival));
+      const hidden = downstream ? (small ? !sea && delta.top<vh*.65 : bx<width*.46) : arrival>.62;
+      boat.style.opacity=String(!motion ? 0 : hidden ? ease(clamp((dock-.85)/.15)) : 1);
       page.classList.toggle('downstream', window.scrollY>48);
       page.style.setProperty('--tide',(-10*across)+'%');
       row.style.transform = pinned ? 'translate3d(' + (-p * range) + 'px,0,0)' : 'none';
@@ -358,6 +376,40 @@ export default function HomeClient() {
           .dh-stage{padding-left:32px}
           .dh-work[data-pinned="false"] .dh-work-sticky{padding-top:42px}
         }
+
+        .dh-panorama{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:#043c3e var(--grain)}
+        .dh-panorama svg{display:block;transform-origin:0 0;transform:scale(calc(100vw / 887px));will-change:transform}
+        .dh-bloom{transform-origin:0 0;will-change:transform}
+        .delta-home .dh-hero,.delta-home .dh-estuary{background:none}
+        .delta-home .dh-boat{transition:opacity .24s,rotate .25s;z-index:3;width:1.95vw}
+        .dh-hero-content{top:max(76px,5.9vw)}
+        .dh-hero-content h1{font-size:7.75vw}
+        .dh-hero-content p{font-size:clamp(15px,1.36vw,26px)}
+        .dh-hero-content .dh-action{margin-top:.76vw}
+        .dh-pond{padding-top:35svh;overflow:visible}
+        .dh-pond .dh-about{min-height:100svh;width:48%;padding-block:92px 70px}
+        .dh-pond .dh-about>div{position:relative;transform:translateY(var(--rise,0));opacity:var(--open,1);clip-path:inset(0 calc((1 - var(--open,1))*100%) 0 0)}
+        .dh-pond .dh-about:before,.dh-lower:before{content:'';position:absolute;inset:0 -3vw 0 0;height:auto;background:#033c3e var(--grain);clip-path:polygon(0 0,83% 0,94% 6%,99% 19%,96% 33%,100% 60%,95% 77%,98% 100%,0 100%);z-index:-1;opacity:var(--open,1)}
+        .dh-lower:before{width:49%;grid-area:auto;clip-path:polygon(0 0,100% 0,93% 20%,100% 41%,94% 55%,98% 75%,94% 91%,100% 100%,0 100%)}
+        .dh-lower:after,.dh-print{display:none}
+        .dh-lower .dh-scene{padding-block:100px 70px}
+        .dh-lower .dh-sea{min-height:90svh}
+        .dh-work{background-color:#033c3e}
+        .dh-footer{background-color:#033c3e}
+        @media(max-width:800px){
+          .delta-home .dh-hero{height:max(100svh,735px)}
+          .dh-hero-content{top:10%;width:90%}
+          .dh-hero-content h1{font-size:min(14.7vw,10svh)}
+          .delta-home .dh-boat{width:3.7vw}
+          .dh-panorama{background:#032315 var(--grain)}
+          .dh-pond .dh-about{padding:38svh 0 0;min-height:100svh;display:block;width:100%}
+          .dh-pond .dh-about:before,.dh-lower .dh-scene:before,.dh-lower:before{display:none}
+          .dh-pond .dh-about>div,.dh-lower .dh-scene>div{background:#033c3e var(--grain);padding:42px 7vw 60px;clip-path:polygon(0 2%,25% 0,75% 1.6%,100% 0,100% 100%,0 100%)}
+          .dh-lower .dh-scene{padding:42svh 0 0}
+          .dh-lower .dh-sea{min-height:0;padding:46svh 0 0}
+        }
+        @media(prefers-reduced-motion:reduce){.dh-pond{padding-top:0}}
+
         @media(prefers-reduced-motion:reduce){.delta-home *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
       `}</style>
 
@@ -373,6 +425,20 @@ export default function HomeClient() {
 
       <a className="dh-toplink" href="#top">Back to top ↑</a>
 
+<div className="dh-panorama" aria-hidden="true">
+        <svg viewBox="0 0 887 1774" preserveAspectRatio="none" width="887" height="1774">
+          <defs>
+            <image id="river-source" href="/assets/river/continuous.webp" width="887" height="1774"/>
+            <path id="petals" d="M887 450 Q849 456 818 546 Q745 486 693 480 Q662 507 658 576 Q564 532 458 540 Q490 576 507 612 Q400 594 328 643 Q392 680 445 747 Q536 862 718 840 Q781 900 887 887Z M887 872 Q778 812 617 838 Q393 766 238 884 Q355 916 490 885 Q651 961 887 948Z"/>
+            <clipPath id="lotus-edge"><use href="#petals"/></clipPath>
+            <clipPath id="water-patch"><ellipse cx="669" cy="280" rx="13" ry="43" transform="rotate(23 669 280)"/></clipPath>
+          </defs>
+          <use href="#river-source"/>
+          <g clipPath="url(#water-patch)"><use href="#river-source" x="24" y="4"/></g>
+          <use href="#petals" fill="#033c3e" stroke="#033c3e" strokeWidth="5"/>
+          <g className="dh-bloom" clipPath="url(#lotus-edge)"><use href="#river-source"/></g>
+        </svg>
+      </div>
       <div className="dh-boat" aria-hidden="true"><i/><b/></div>
       <button type="button" className="dh-sound" aria-pressed={sndOn} onClick={toggleSound}>{sndOn?'Sound on':'Sound off'}</button>
       {notice && <div className="dh-notice" role="status">{notice}</div>}
