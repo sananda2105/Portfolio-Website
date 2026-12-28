@@ -2,21 +2,17 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CASE_STUDIES } from '@/data/portfolio';
-
-const projects = CASE_STUDIES.filter(p => p.ready);
-
-const questions = [
-  'How does music shape the way we feel?',
-  'When should a travel guide stay quiet?',
-  'What happens when a poster is too public?',
-  'What makes something worth repairing?'
-];
+import { CASE_STUDIES as projects, PROCESS_STEPS } from '@/data/portfolio';
+import { HERO_COPY } from '@/config/ecosystem';
+import { useAmbientRiverAudio } from '@/hooks/useAmbientRiverAudio';
 
 export default function HomeClient() {
   const journey = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
+  const [notice,setNotice] = useState('');
+  const [menu,setMenu] = useState(false);
+  const {sndOn,toggleSound} = useAmbientRiverAudio(setNotice);
   const [current, setCurrent] = useState(0);
   const [copied, setCopied] = useState(false);
   const [motion, setMotion] = useState(true);
@@ -48,7 +44,7 @@ export default function HomeClient() {
     function measure() {
       if (!el || !row) return;
       range = Math.max(0, row.scrollWidth - el.clientWidth);
-      const compact = innerHeight < 565 || (innerHeight < 660 && innerWidth <= 800);
+      const compact = innerHeight < 625 || (innerHeight < 760 && innerWidth <= 800);
       el.style.setProperty('--travel', motion && !compact ? range + 'px' : '0px');
       el.dataset.pinned = motion && !compact ? 'true' : 'false';
       draw();
@@ -73,7 +69,7 @@ export default function HomeClient() {
       const n = Math.min(path.length - 2, Math.floor(distance));
       const [x,y] = path[n], dx = path[n+1][0]-x, dy = path[n+1][1]-y;
       const enter = clamp((trip-.63)/.37);
-      const end = page.querySelector<HTMLElement>('.dh-estuary')!.getBoundingClientRect();
+      const end = page.querySelector<HTMLElement>('.dh-lower')!.getBoundingClientRect();
       const progress = clamp((vh-end.top)/Math.max(1,end.height));
       const exit = clamp((vh-end.top)/(vh*.44));
       const across = pinned ? p : clamp(-rect.top/Math.max(1,rect.height-vh));
@@ -81,15 +77,17 @@ export default function HomeClient() {
       let by = h.top+h.height*(y+dy*(distance-n))/100;
       let angle = Math.atan2(dy*h.height,dx*width)*180/Math.PI-90;
       if(enter>0 && motion){
-        const edge = width <= 800 ? 2.55 : 48.5+1.6*Math.sin(progress*12);
-        const lane = 9+across*(width<=800?60:76);
+        const edge = width <= 800 ? 2.55 : 47+1.3*Math.sin(progress*12);
+        const landing=clamp(1-rect.top/(vh*.25));
+        const lane = (width<=800?2.6:3)+(width<=800?6.4:6)*landing+across*(width<=800?60:76);
         bx = width*((1-exit)*lane+exit*edge)/100;
-        by = (1-enter)*h.height*((portrait ? .90 : .85)-.63)+enter*vh*(.933-.018*Math.sin(across*Math.PI*2)-exit*.34);
+        by = (1-enter)*h.height*((portrait ? .90 : .85)-.63)+enter*vh*(.58+.353*landing-.018*Math.sin(across*Math.PI*2)-exit*.34);
         angle = enter<1?75-165*enter:-90-90*exit;
         if(width>800 && progress>.83){
           const berth=clamp((progress-.83)/.17);
           bx+=width*.28*berth;
-          by+=(end.top+end.height*.927-by)*berth;
+          const sea = page.querySelector<HTMLElement>('#contact')!.getBoundingClientRect();
+          by+=(sea.top+sea.height*.83-by)*berth;
           angle+=90*berth;
         }
       }
@@ -108,7 +106,8 @@ export default function HomeClient() {
     ro.observe(el); ro.observe(row);
     measure();
     const anchor=window.location.hash.slice(1);
-    if(['about','process','contact'].includes(anchor)){
+    if(anchor==='archive') window.location.replace('/archive');
+    if(['work','about','process','contact'].includes(anchor)){
       document.getElementById(anchor)?.scrollIntoView({behavior:'instant',block:'start'});
     }
     window.addEventListener('scroll', schedule, {passive:true});
@@ -157,7 +156,7 @@ export default function HomeClient() {
         .dh-boat:before,.dh-boat i,.dh-boat b{content:'';position:absolute;inset:4% 8%;background:#ff3813;clip-path:inherit}
         .dh-boat i{inset:10% 16%;background:#341a10}
         .dh-boat b{inset:30% 15%;background:#ed3513;clip-path:polygon(0 0,100% 0,100% 18%,0 18%,0 77%,100% 77%,100% 100%,0 100%)}
-        .dh-work{height:calc(100svh + var(--travel,300vw));background:var(--river);color:var(--paper)}
+        .dh-work{height:calc(100svh + var(--travel,400vw));background:var(--river);color:var(--paper)}
         .dh-work-sticky{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-top:62px}
         .dh-work-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:0 var(--gutter) 18px}
         .dh-work-head h2{font-size:clamp(31px,4.2vw,70px);font-weight:700;letter-spacing:-.065em;line-height:1}
@@ -290,86 +289,216 @@ export default function HomeClient() {
           .dh-threads{height:6%;bottom:2%}
         }
         .dh-estuary .dh-sea .dh-action{color:#ffeac6!important}
+        .dh-hero-content{width:47vw;top:12%}
+        .dh-hero-content h1{font-size:8.55vw;line-height:.9;letter-spacing:-.065em;margin:.6vw 0 1vw}
+        .dh-hero-content p{margin:0;font-size:clamp(15px,1.5vw,28px);line-height:1.32;max-width:38ch}
+        .dh-hero-content .dh-action{font-size:clamp(16px,1.5vw,27px);margin-top:1.15vw}
+        .delta-home .dh-nav{font-size:clamp(14px,1.25vw,20px)}
+        .dh-nav [aria-disabled]{opacity:.72;cursor:default}
+        .dh-menu{display:none}
+        .delta-home .dh-sound,.dh-notice{position:fixed;bottom:12px;left:12px;z-index:40;background:var(--forest);color:var(--paper);font-size:12px;padding:7px 11px;border:1px solid #b9c485}
+        .dh-notice{bottom:54px}
+        .dh-chapter{display:block;font-size:12px;letter-spacing:.06em;margin-bottom:4px}
+        .dh-estuary .dh-scene h2{font-size:clamp(44px,4.8vw,95px)}
+        .dh-pond .dh-print{background-size:auto 342%;background-position:64% top}
+        .dh-skills,.dh-direct{list-style:none;display:flex;gap:6px 18px;flex-wrap:wrap;padding:0;margin:0;font-size:14px}
+        .dh-skills li{border-bottom:1px solid #efb8ae;padding:4px 0}
+        .dh-direct{padding:0 var(--gutter) 14px;position:relative;z-index:3}
+        .dh-direct button,.dh-nav .dh-menu{border:none;background:none;padding:4px 0}
+        .dh-direct button[aria-current=true],.dh-direct button:hover{text-decoration:underline;text-underline-offset:5px}
+        .dh-work-head .dh-kicker{font-size:12px;line-height:1.2;margin-bottom:8px}
+        .dh-work-head h2{font-size:clamp(32px,4vw,68px)}
+        .dh-work-head{padding-bottom:12px}
+        .dh-work-sticky{padding:60px 0 7svh}
+        .dh-project{min-height:0}
+        .dh-project-media{height:45svh}
+        .dh-vinyl{width:min(100%,64svh)}
+        .dh-project-info h3{font-size:clamp(32px,4.1vw,74px)}
+        .dh-project-info p{font-size:clamp(16px,1.4vw,24px)}
+        .dh-project-info .dh-kind,.dh-project-info .dh-pending{font-size:13px}
+        .dh-project-info .dh-pending{margin-top:14px}
+        .dh-lower{display:grid;grid-template-columns:49% 51%;align-items:start}
+        .dh-lower .dh-print{display:none}
+        .dh-lower .dh-scene{width:100%;padding-right:4vw}
+        .dh-lower .dh-delta{grid-area:1/1}
+        .dh-lower .dh-sea{grid-area:2/1}
+        .dh-lower:before,.dh-lower:after{content:'';display:block;background:url(/assets/river/estuary.webp) center 45%/auto 285% no-repeat;clip-path:polygon(15% 0,100% 0,100% 100%,6% 100%,2% 86%,11% 65%,5% 50%,1% 35%,7% 17%)}
+        .dh-lower:before{position:sticky;top:8svh;grid-area:1/2;height:min(84svh,65vw)}
+        .dh-lower:after{grid-area:2/2;align-self:stretch;background-position:73% bottom;background-size:auto 310%}
+        .dh-steps{list-style:none;padding:0;margin:28px 0 0}
+        .dh-stage{border-top:1px solid #788f7b;padding:20px 0 20px 42px;position:relative}
+        .dh-stage .num{position:absolute;left:0;color:#d5d87a}
+        .dh-stage h3{font-size:clamp(23px,2vw,42px);letter-spacing:-.035em;line-height:1.1;margin-bottom:10px}
+        .dh-estuary .dh-stage p:not(.dh-kicker){font-size:clamp(16px,1.2vw,22px);margin-bottom:7px}
+        .dh-stage .eg{color:#d6dcc4}
+        .dh-stage .eg span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:14px 0 4px}
+        .dh-footer{padding-bottom:76px}
+        @media(max-aspect-ratio:9/8),(max-width:680px){
+          .dh-hero-content{width:90vw;top:12%}
+          .dh-hero-content h1{font-size:14.7vw;margin:10px 0 14px}
+          .dh-hero-content p{font-size:clamp(15px,3.55vw,24px);max-width:35ch}
+          .dh-hero-content .dh-action{margin-top:14px;font-size:clamp(16px,3.9vw,24px)}
+          .dh-hero{height:max(100svh,161vw,735px)}
+        }
+        @media(max-width:800px){
+          .dh-menu{display:block}.dh-nav nav{display:none}
+          .dh-nav nav[data-open=true]{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:start;gap:8px;background:var(--forest);padding:18px 7vw 32px;font-size:18px}
+          .dh-nav:has([data-open=true]){background:var(--forest)}
+          .dh-lower{display:block}.dh-lower:before,.dh-lower:after{display:none}
+          .dh-lower .dh-scene{padding-right:0}
+          .dh-estuary .dh-scene h2{font-size:clamp(38px,9.1vw,64px)}
+          .dh-work-head{align-items:start;position:relative}.dh-work-counter{position:absolute;right:5vw;top:0}
+          .dh-work-head .dh-kicker,.dh-work-head .dh-chapter{font-size:10px}
+          .dh-work-head p{max-width:90vw}
+          .dh-direct{gap:4px 13px;font-size:12px}
+          .dh-project-media{height:27svh}.dh-vinyl{width:min(100%,38svh)}
+          .dh-project-info h3{font-size:clamp(27px,7vw,43px)}
+          .dh-project-info p{font-size:15px}.dh-project-info .dh-kind{font-size:11px}
+          .dh-project-info .dh-action{margin-top:10px}
+          .dh-stage{padding-left:32px}
+          .dh-work[data-pinned="false"] .dh-work-sticky{padding-top:42px}
+        }
         @media(prefers-reduced-motion:reduce){.delta-home *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
       `}</style>
 
       <a className="skip" href="#work">Skip to case studies</a>
       <header className="dh-nav">
         <Link className="dh-logo" href="#top">Sananda Sengupta</Link>
-        <nav aria-label="Main navigation">
-          <a href="#work">Work</a><a href="#about">About</a><Link href="/archive">Archive</Link><a href="#contact">Contact</a>
+        <button className="dh-menu" aria-expanded={menu} aria-controls="dh-links" onClick={()=>setMenu(!menu)}>{menu?'Close':'Menu'}</button>
+        <nav id="dh-links" aria-label="Main navigation" data-open={menu} onClick={()=>setMenu(false)}>
+          <a href="#work">Work</a><a href="#about">About</a><a href="#process">Process</a><Link href="/archive">Archive</Link>
+          <span aria-disabled="true" title="Resume PDF unavailable">Resume ↗</span><a href="#contact">Contact</a>
         </nav>
       </header>
 
       <a className="dh-toplink" href="#top">Back to top ↑</a>
 
       <div className="dh-boat" aria-hidden="true"><i/><b/></div>
+      <button type="button" className="dh-sound" aria-pressed={sndOn} onClick={toggleSound}>{sndOn?'Sound on':'Sound off'}</button>
+      {notice && <div className="dh-notice" role="status">{notice}</div>}
       <main className="dh-main" id="main">
         <section id="top" className="dh-scene dh-hero">
           <div className="dh-hero-content">
-            <h1>Follow the<br/>question<span>.</span></h1>
-            <p>I’m Sananda, an interaction design student.</p>
-            <a className="dh-action" href="#work">Selected work ↓</a>
+            <p>{HERO_COPY.hello}</p>
+            <h1>{HERO_COPY.name}</h1>
+            <p>{HERO_COPY.philosophy}</p>
+            <a className="dh-action" href="#about">{HERO_COPY.invite} ↓</a>
           </div>
 
         </section>
 
+        <div className="dh-estuary dh-pond">
+          <div className="dh-print" aria-hidden="true"/>
+          <section id="about" className="dh-scene dh-about" aria-labelledby="about-h"><div><p className="dh-kicker">
+          <span className="dh-chapter">II · The still pond</span>About my approach
+        </p>
+        <h2 className="dh-title" id="about-h">
+          Ask first, build second.
+        </h2>
+        <p>
+          I&apos;m a third-year interaction design student who starts with
+          people, not pixels. Interviews, observation, diary studies and usage
+          data tell me who a design is for and where the current experience gets
+          in their way.
+        </p>
+        <p>
+          Team projects with <b>real constraints</b> (accessibility needs, tight
+          timelines, stakeholders who disagree) taught me to document decisions,
+          test rough prototypes early, and let evidence settle arguments.
+        </p>
+        <ul className="dh-skills" aria-label="Skills">
+          <li>Interaction design</li>
+          <li>User research</li>
+          <li>Design thinking</li>
+          <li>Prototyping</li>
+          <li>Accessibility</li>
+        </ul></div></section>
+        </div>
         <section id="work" className="dh-scene dh-work" ref={journey} aria-labelledby="dh-work-title">
           <div className="dh-work-sticky">
             <div className="dh-threads" aria-hidden="true">{Array.from({length:13},(_,i)=><i key={i} style={{top:(i*6)+'%',left:(i%4-2)*4+'%',width:(95+i%5*6)+'%'}}/>)}</div>
             <div className="dh-work-head">
-              <h2 id="dh-work-title">Selected work</h2>
+              <div><p className="dh-kicker"><span className="dh-chapter">III · The flowing river</span>Selected work</p>
+              <h2 id="dh-work-title">Case studies</h2>
+              <p>Three projects, from fieldwork in rural Rajasthan to app concepts built solo.</p></div>
               <div className="dh-work-counter">0{current+1} / 0{projects.length}
                 <div className="dh-pagination">{projects.map((p,i)=><button type="button" key={p.slug} aria-label={'Show '+p.title} aria-current={current===i?'true':undefined} onClick={()=>jumpProject(i)}/>)}</div>
               </div>
             </div>
+            <div className="dh-direct" aria-label="Direct project access">{projects.map((p,i)=><button key={p.slug} onClick={()=>jumpProject(i)} aria-current={current===i?'true':undefined}>{p.title}</button>)}</div>
             <div className="dh-track" ref={track}>
-              {projects.map((p,i)=><article className="dh-project" key={p.slug}>
-                <Link className="dh-project-media" href={p.href} aria-label={'Open '+p.title} onFocus={()=>{if(journey.current?.dataset.pinned==='true' && current!==i)jumpProject(i)}}>
+              {projects.map((p,i)=><article className="dh-project" id={p.slug} key={p.slug}>
+                {p.ready ? <Link className="dh-project-media" href={p.href} aria-label={'Open '+p.title} onFocus={()=>{if(journey.current?.dataset.pinned==='true' && current!==i)jumpProject(i)}}>
                   {p.slug === 'echo-chambers' ? <div className="dh-vinyl"><div aria-hidden="true">{Array.from({length:24},(_,k)=><i key={k} style={{inset:(k*1.35+1)+'%'}}/>)}</div><img src="/assets/river/record.webp" alt="Red and black sound wave record sleeve"/></div> : <img src={p.image} alt={p.alt} loading="eager"/>}
-                </Link>
+                </Link> : <div className="dh-project-media"><img src={p.image} alt={p.alt}/></div>}
                 <div className="dh-project-info">
-                  <p className="dh-kind">{p.kind.split(' · ')[0]}</p>
-                  <h3>{p.title}</h3><p>{questions[i]}</p>
-                  <Link className="dh-action" href={p.href} onFocus={()=>{if(journey.current?.dataset.pinned==='true' && current!==i)jumpProject(i)}}>View case study <span aria-hidden="true">↗</span></Link>
+                  <p className="dh-kind">{p.kind}</p>
+                  <h3>{p.title}</h3><p>{p.summary}</p>
+                  {p.ready ? <Link className="dh-action" href={p.href} onFocus={()=>{if(journey.current?.dataset.pinned==='true' && current!==i)jumpProject(i)}}>Read case study <span aria-hidden="true">→</span></Link> : <p className="dh-pending">Case study unavailable</p>}
                 </div>
               </article>)}
             </div>
           </div>
         </section>
 
-        <div className="dh-estuary">
+        <div className="dh-estuary dh-lower">
         <div className="dh-print" aria-hidden="true"/>
-        <section id="about" className="dh-scene dh-about">
-          <div>
-            <p className="dh-kicker">Beneath the surface</p>
-            <h2>Look a little longer.</h2>
-            <p>I study interaction design at JK Lakshmipat University, Jaipur. For me, design begins with observation: how people behave, what they feel, and what they need but don't always say.</p>
-            <p>My interest in illustration, travel and art history shapes the way I notice details and tell stories.</p>
-            <Link href="/archive" className="dh-action">More about my creative practice ↗</Link>
-          </div>
-
-        </section>
-
         <section id="process" className="dh-scene dh-delta">
-          <div className="dh-delta-head">
-            <div><p className="dh-kicker">The delta / Beyond design</p><h2>Two ways of looking.</h2></div>
-            <p>Drawing and photography are ways of slowing down and paying attention. They inform how I see the world, and how I design within it.</p>
+          <div><p className="dh-kicker"><span className="dh-chapter">IV · The mangrove delta</span>Design process</p>
+            <h2>Patience, then precision.</h2>
+            <p>Six steps I return to on every project. The order flexes; the evidence doesn&apos;t.</p>
+            <ol className="dh-steps">
+            {PROCESS_STEPS.map((step) => (
+              <li
+                key={step.num}
+                className="dh-stage"
+              >
+                <span className="num dh-type">{step.num}</span>
+                <h3 className="dh-type">{step.title}</h3>
+                <p className="proc-desc">{step.description}</p>
+                {step.exampleProject && (
+                  <p className="eg">
+                    <span>In practice</span>
+                    {step.num === '01' ? (
+                      <>
+                        {step.exampleText}
+                        <i>{step.exampleProject}</i>.
+                      </>
+                    ) : (
+                      <>
+                        <i>{step.exampleProject}</i>
+                        {step.exampleText}
+                      </>
+                    )}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ol>
           </div>
-          <div className="dh-archive-links"><Link href="/archive">Explore the archive ↗</Link><a href="https://www.instagram.com/euphoricsandy/" target="_blank" rel="noreferrer">Digital art ↗</a><a href="https://www.instagram.com/segmentedframes/" target="_blank" rel="noreferrer">Photography ↗</a></div>
         </section>
-
         <section id="contact" className="dh-scene dh-sea">
-
-          <div className="dh-sea-content"><p className="dh-kicker">The open sea</p>
-            <h2>Where do we go from here?</h2>
-            <p>I’m looking for design internship opportunities in 2027. I'd love to hear about the problems you're exploring.</p>
-            <a className="dh-action" href="mailto:sananda2105@gmail.com">Let's get in touch ↗</a>
-            <div className="dh-email"><a href="mailto:sananda2105@gmail.com">sananda2105@gmail.com</a><button onClick={async()=>{try{await navigator.clipboard.writeText('sananda2105@gmail.com');setCopied(true);window.setTimeout(()=>setCopied(false),1800)}catch{setCopied(false)}}}>{copied?'Copied':'Copy email'}</button></div>
+          <div className="dh-sea-content"><p className="dh-kicker"><span className="dh-chapter">V · The open sea</span>Where the river meets the sea</p>
+            <h2 className="dh-title" id="contact-h">
+              Let&apos;s create something meaningful together.
+            </h2>
+            <p className="body">
+              You followed the river all the way down, and that&apos;s the kind
+              of curiosity I design for. I&apos;m looking for design
+              internships. If your team has room for a student who cares about
+              research as much as pixels, I&apos;d love to talk.
+            </p>
+            
+            <a className="dh-action" href="mailto:sananda2105@gmail.com">Get in touch →</a>
+            <div className="dh-email"><a href="mailto:sananda2105@gmail.com">sananda2105@gmail.com</a><button onClick={async()=>{try{await navigator.clipboard.writeText('sananda2105@gmail.com');setCopied(true);window.setTimeout(()=>setCopied(false),1800)}catch{setCopied(false)}}}>{copied?'Copied':'Copy'}</button></div>
           </div>
         </section>
         </div>
-        <footer className="dh-footer"><span>© 2026 Sananda Sengupta</span><nav aria-label="Footer"><a href="https://www.linkedin.com/in/sananda-sengupta/" target="_blank" rel="noreferrer">LinkedIn</a><Link href="/archive">Archive</Link><a href="#work">Projects</a></nav></footer>
+        <footer className="dh-footer">
+          <div><strong>Sananda Sengupta</strong><br/>Designing with research first, pixels after.</div>
+          <nav aria-label="Footer"><a href="https://www.linkedin.com/in/sananda-sengupta/">LinkedIn</a><a href="https://www.instagram.com/euphoricsandy/">Art</a><a href="https://www.instagram.com/segmentedframes/">Photography</a><a href="mailto:sananda2105@gmail.com">Email</a><a href="#top">↑ Back upstream</a></nav>
+          <div>© 2026 Sananda Sengupta<br/>Interaction design student · open to internships</div>
+        </footer>
       </main>
     </div>
   );
