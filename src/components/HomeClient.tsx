@@ -139,7 +139,7 @@ export default function HomeClient() {
       let left = 0;
       // Arrive at a closed bud, unfold each row, then move the open
       // lotus to the margin. Reversing scroll retraces the same phases.
-      const opening = motion ? clamp((1.06-pondTop/vh)/.55) : 1;
+      const opening = motion ? clamp((1.06-pondTop/vh)/.51) : 1;
       const enter = ease(clamp((arrival-.35)/.65));
       const homeY = small ? .24 : .51;
       const flowerY = mix(1.38,.51,enter)+reveal*(homeY-.51)-drift*.68;
@@ -154,7 +154,7 @@ export default function HomeClient() {
           const [closed,open] = petals[i];
           const stage = ease(clamp((opening-(i>=9 ? 0 : i>=5 ? .12 : .23))/.77));
           const cup = i===13 ? 1-.46*stage : 1;
-          layer.style.transform='rotate('+mix(closed,open,stage)+'deg) scale('+mix(.72,1,stage)+','+cup+')';
+          layer.style.transform='rotate('+mix(closed*.32,open,stage)+'deg) scale('+mix(.86,1,stage)+','+cup+')';
         });
         seeds.style.transform='scale('+ease(clamp((opening-.38)/.62))+')';
       }
@@ -452,6 +452,7 @@ export default function HomeClient() {
         }
 
         .dh-panorama{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:#043c3e var(--grain)}
+        .dh-panorama:after{content:"";position:absolute;inset:0;background:var(--grain);opacity:.75}
         .dh-panorama svg{display:block;transform-origin:0 0;transform:scale(calc(100vw / 887px));will-change:transform}
         .delta-home .dh-hero,.delta-home .dh-estuary{background:none}
         .delta-home .dh-boat{transition:opacity .24s,rotate .25s;z-index:3;width:1.95vw}
@@ -465,6 +466,10 @@ export default function HomeClient() {
         .dh-pond{padding-top:108svh;overflow:visible}
         .dh-pond .dh-about{min-height:100svh;width:48%;padding-block:92px 70px}
         .dh-pond .dh-about p:not(.dh-kicker){max-width:45ch;font-size:clamp(16px,1.26vw,22px);line-height:1.44}
+        .dh-approach{margin:0 0 18px}
+        .dh-approach summary{cursor:pointer;font-weight:600;color:#ffacae;padding:6px 0}
+        .dh-approach[open] summary{margin-bottom:12px}
+        .dh-pond .dh-about .dh-action{margin-top:24px;font-size:16px}
         .dh-pond .dh-about em{color:#ffacae}
         .dh-pond .dh-about>div{position:relative;transform:translateY(var(--rise,0));opacity:var(--open,1);clip-path:inset(0 calc((1 - var(--open,1))*100%) 0 0)}
         .dh-pond .dh-about:before,.dh-lower:before{content:'';position:absolute;inset:-12svh -3vw 0 0;height:auto;background:#033c3e var(--grain);clip-path:polygon(0 0,83% 0,94% 6%,99% 19%,96% 33%,100% 60%,95% 77%,98% 100%,0 100%);z-index:-1;opacity:var(--open,1)}
@@ -509,13 +514,10 @@ export default function HomeClient() {
           <defs>
             <image id="river-source" href="/assets/river/continuous.webp" width="887" height="1774"/>
             <clipPath id="water-patch"><ellipse cx="669" cy="280" rx="17" ry="46" transform="rotate(23 669 280)"/></clipPath>
-            <pattern id="pond-ink" patternUnits="userSpaceOnUse" width="74" height="54">
-              <rect width="74" height="54" fill="#033c3e"/>
-              <use href="#river-source" x="-191" y="-517"/>
-            </pattern>
+
           </defs>
           <use href="#river-source"/>
-          <path fill="url(#pond-ink)" d="M0 505 Q231 519 400 482 T887 443 V962 Q653 951 501 966 Q234 942 0 930Z"/>
+          <path fill="#033c3e" d="M0 505 Q231 519 400 482 T887 443 V962 Q653 951 501 966 Q234 942 0 930Z"/>
           <g fill="none" stroke="#f3d899" strokeWidth="1.3">
             <path d="M0 570 Q64 623 205 597 M798 493 Q745 510 726 556 M797 572 Q805 533 887 512 M887 841 Q779 892 549 910 M616 913 Q728 911 887 857 M0 894 Q138 950 413 946"/>
           </g>
@@ -540,14 +542,17 @@ export default function HomeClient() {
         <div className="dh-estuary dh-pond">
           <div className="dh-print" aria-hidden="true"/>
           <section id="about" className="dh-scene dh-about" aria-labelledby="about-h"><div><p className="dh-kicker">
-          <span className="dh-chapter">II · The still pond</span>About my approach
+          <span className="dh-chapter">II · The still pond</span>Where “why” started
         </p>
         <h2 className="dh-title" id="about-h">
-          Ask first, build second.
+          The source
         </h2>
         <p><b>Every river starts small. Mine started with a drawing.</b></p>
         <p>In 2020, a non-profit in Abu Dhabi asked me to illustrate stories for specially-abled children. Every picture needed descriptive text beside it, so each child could follow the story in the way that worked for them.</p>
         <p>It was my first design brief, before I knew the word for it. The question it left me with still opens every project. <em>Who is this for, and how will they first meet it?</em></p>
+        <p>Since then the question has travelled with me from school in Hyderabad and Dubai to a Bachelor of Design with a major in Interaction Design at JK Lakshmipat University (JKLU), Jaipur.</p>
+        <details className="dh-approach">
+          <summary>Ask first, build second.</summary>
         <p>
           I&apos;m a third-year interaction design student who starts with
           people, not pixels. Interviews, observation, diary studies and usage
@@ -559,13 +564,16 @@ export default function HomeClient() {
           timelines, stakeholders who disagree) taught me to document decisions,
           test rough prototypes early, and let evidence settle arguments.
         </p>
+        </details>
         <ul className="dh-skills" aria-label="Skills">
           <li>Interaction design</li>
           <li>User research</li>
           <li>Design thinking</li>
           <li>Prototyping</li>
           <li>Accessibility</li>
-        </ul></div></section>
+        </ul>
+        <a className="dh-action" href="#work">Downstream to the work ↓</a>
+        </div></section>
         </div>
         <section id="work" className="dh-scene dh-work" ref={journey} aria-labelledby="dh-work-title">
           <div className="dh-work-sticky">
