@@ -107,6 +107,10 @@ export default function HomeClient() {
     const ro = new ResizeObserver(measure);
     ro.observe(el); ro.observe(row);
     measure();
+    const anchor=window.location.hash.slice(1);
+    if(['about','process','contact'].includes(anchor)){
+      document.getElementById(anchor)?.scrollIntoView({behavior:'instant',block:'start'});
+    }
     window.addEventListener('scroll', schedule, {passive:true});
     window.addEventListener('resize', measure);
     return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', measure); };
@@ -153,7 +157,7 @@ export default function HomeClient() {
         .dh-boat:before,.dh-boat i,.dh-boat b{content:'';position:absolute;inset:4% 8%;background:#ff3813;clip-path:inherit}
         .dh-boat i{inset:10% 16%;background:#341a10}
         .dh-boat b{inset:30% 15%;background:#ed3513;clip-path:polygon(0 0,100% 0,100% 18%,0 18%,0 77%,100% 77%,100% 100%,0 100%)}
-        .dh-work{height:calc(100svh + var(--travel,0px));background:var(--river);color:var(--paper)}
+        .dh-work{height:calc(100svh + var(--travel,300vw));background:var(--river);color:var(--paper)}
         .dh-work-sticky{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-top:62px}
         .dh-work-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:0 var(--gutter) 18px}
         .dh-work-head h2{font-size:clamp(31px,4.2vw,70px);font-weight:700;letter-spacing:-.065em;line-height:1}
@@ -260,7 +264,7 @@ export default function HomeClient() {
         .dh-work[data-pinned="false"] .dh-threads{height:60px}
         .dh-estuary,.dh-footer{background:var(--river);background-image:var(--grain);color:var(--paper)}
         .dh-estuary{position:relative;isolation:isolate;overflow:clip}
-        .dh-print{position:absolute;inset:0 0 0 49%;background:url(/assets/river/estuary.webp) center/100% 100% no-repeat;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,1% 94%,8% 86%,10% 78%,5% 72%,2% 63%,7% 57%,10% 51%,5% 44%,3% 39%,6% 33%,12% 27%,9% 22%,3% 17%,2% 10%,9% 5%,24% 1%,35% 0)}
+        .dh-print{position:absolute;inset:0 0 0 49%;background:url(/assets/river/estuary.webp) 72% center/cover no-repeat;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,1% 94%,8% 86%,10% 78%,5% 72%,2% 63%,7% 57%,10% 51%,5% 44%,3% 39%,6% 33%,12% 27%,9% 22%,3% 17%,2% 10%,9% 5%,24% 1%,35% 0)}
         .dh-estuary .dh-scene{padding:5vw 0 5vw var(--gutter);width:45%;min-height:38vw;background:none;color:inherit;display:flex;flex-direction:column;align-items:start;justify-content:center;overflow:visible;gap:0}
         .dh-estuary .dh-scene h2{font-size:clamp(46px,5.6vw,104px);letter-spacing:-.055em;margin:1.4vw 0 2vw}
         .dh-estuary .dh-scene p:not(.dh-kicker){font-size:clamp(16px,1.42vw,24px);line-height:1.48;max-width:36ch;margin:0 0 1em}
@@ -365,7 +369,7 @@ export default function HomeClient() {
           </div>
         </section>
         </div>
-        <footer className="dh-footer"><span>© 2026 Sananda Sengupta</span><nav aria-label="Footer"><a href="https://www.linkedin.com/in/sananda-sengupta/" target="_blank" rel="noreferrer">LinkedIn</a><Link href="/archive">Archive</Link><a href="#work">Projects</a><a href="#top">Back to top ↑</a></nav></footer>
+        <footer className="dh-footer"><span>© 2026 Sananda Sengupta</span><nav aria-label="Footer"><a href="https://www.linkedin.com/in/sananda-sengupta/" target="_blank" rel="noreferrer">LinkedIn</a><Link href="/archive">Archive</Link><a href="#work">Projects</a></nav></footer>
       </main>
     </div>
   );
