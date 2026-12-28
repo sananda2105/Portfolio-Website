@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && cp homepage/index.html homepage/styles.css homepage/script.js out/",
     "start": "next start",
     "lint": "next lint"
   },
