@@ -3,7 +3,7 @@
 const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>clamp(x)**2*(3-2*clamp(x)),mix=(a,b,p)=>a+(b-a)*p;
 const tau=Math.PI*2,{sin,cos}=Math;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)'),short=matchMedia('(max-height:630px),(max-width:350px)');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)'),short=matchMedia('(max-height:630px),(max-width:350px),(max-width:768px) and (max-height:760px)');
 const canvas=$('#water'),ctx=canvas.getContext('2d'),pool=$('#pool'),copy=$('#about'),lotus=$('#lotus'),works=all('article');
 const photo=$('.portrait img');
 photo.onload=()=>photo.hidden=false;
@@ -319,7 +319,7 @@ $('a[href="#about"]').addEventListener('click',e=>{
 });
 function goHash(instant){
  if(location.hash==='#about')goAbout(instant);
- if(location.hash==='#process')$('#work').scrollIntoView();
+ if(location.hash==='#process')$('#process').open=true;
 }
 addEventListener('hashchange',()=>goHash(false));
 addEventListener('scroll',schedule,{passive:true});
