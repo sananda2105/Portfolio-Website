@@ -123,7 +123,7 @@ export default function HomeClient() {
       const ease = (v:number)=>v*v*(3-2*v);
       const pondTop = about.getBoundingClientRect().top;
       const arrival = clamp(-h.top/h.height);
-      const reveal = motion ? ease(clamp(1-(pondTop-10)/(vh*.49))) : 1;
+      const reveal = motion ? ease(clamp(1-(pondTop-88)/Math.max(1,vh*.54-88))) : 1;
       const across = pinned ? p : clamp(-rect.top/Math.max(1,rect.height-vh));
       const downstream = delta.top < vh;
       const progress = clamp((vh-delta.top)/Math.max(1,delta.height));
@@ -168,7 +168,7 @@ export default function HomeClient() {
       }
       art.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+artW/887+','+artH/1774+')';
       about.style.setProperty('--open',String(reveal));
-      about.style.setProperty('--rise',(-Math.min(Math.max(pondTop,0),vh*.54)*.72*(motion?1:0))+'px');
+      about.style.setProperty('--rise',(-Math.min(Math.max(pondTop-88,0),vh*.54)*.72*(motion?1:0))+'px');
       const trackPoints = downstream
         ? [[515,1000],[554,1046],[490,1093],[315,1147],[225,1186],[207,1220],[245,1260],[371,1302],[395,1342],[319,1383],[169,1442],[116,1490],[162,1522],[332,1561],[663,1610]]
         : [[669,280],[643,323],[548,364],[398,403],[245,423],[109,459],[54,515],[72,575],[150,634],[263,679]];
@@ -471,7 +471,7 @@ export default function HomeClient() {
         .dh-approach[open] summary{margin-bottom:12px}
         .dh-pond .dh-about .dh-action{margin-top:24px;font-size:16px}
         .dh-pond .dh-about em{color:#ffacae}
-        .dh-pond .dh-about>div{position:relative;transform:translateY(var(--rise,0));opacity:var(--open,1);clip-path:inset(0 calc((1 - var(--open,1))*100%) 0 0)}
+        .dh-pond .dh-about>div{position:relative;transform:translateY(var(--rise,0));opacity:var(--open,1);clip-path:inset(0 calc((1 - var(--open,1))*100% - 5px) 0 0)}
         .dh-pond .dh-about:before,.dh-lower:before{content:'';position:absolute;inset:-12svh -3vw 0 0;height:auto;background:#033c3e var(--grain);clip-path:polygon(0 0,83% 0,94% 6%,99% 19%,96% 33%,100% 60%,95% 77%,98% 100%,0 100%);z-index:-1;opacity:var(--open,1)}
         .dh-pond .dh-about:before{right:0;bottom:0}
         .dh-lower:before{width:49%;grid-area:auto;clip-path:polygon(0 0,100% 0,93% 20%,100% 41%,94% 55%,98% 75%,94% 91%,100% 100%,0 100%)}
