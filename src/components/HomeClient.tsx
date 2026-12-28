@@ -92,10 +92,12 @@ export default function HomeClient() {
       top -= (verticalZoom-1)*centre*artH;
       artH *= verticalZoom;
       if(downstream){
-        artW = width*(small?1:.665);
-        artH = Math.max(artW*2, vh*(small?1.95:2.65));
+        artW = width*(small?1:.60);
+        artH = small ? Math.max(artW*2, vh*1.95) : artW*2;
         left = width-artW;
-        top = mix(vh*.53-(1010+300*progress)*artH/1774,(small ? .64 : 1)*vh-artH,sea);
+        const landingHeight = small ? Math.max(artW*2,vh*1.17) : artW*2;
+        artH = mix(artH,landingHeight,sea);
+        top = mix(vh*.53-(1010+300*progress)*artH/1774,(small ? .57 : 1)*vh-artH,sea);
       }
       art.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+artW/887+','+artH/1774+')';
       about.style.setProperty('--open',String(reveal));
