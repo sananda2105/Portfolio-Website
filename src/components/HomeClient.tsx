@@ -64,6 +64,7 @@ export default function HomeClient() {
   const track = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const [notice,setNotice] = useState('');
+  const [stepOpen,setStepOpen] = useState<string | null>(null);
   const [menu,setMenu] = useState(false);
   const {sndOn,toggleSound} = useAmbientRiverAudio(setNotice);
   const [current, setCurrent] = useState(0);
@@ -97,10 +98,21 @@ export default function HomeClient() {
     let frame = 0;
     let range = 0;
     const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    const ease = (v:number)=>v*v*(3-2*v);
+    const mix = (a:number,b:number,k:number)=>a+(b-a)*k;
+    function animatePetals(opening:number) {
+        layers.forEach((layer,i)=>{
+          const [closed,open] = petals[i];
+          const stage = ease(clamp((opening-(i>=9 ? 0 : i>=5 ? .12 : .23))/.77));
+          const cup = i===13 ? 1-.46*stage : 1;
+          layer.style.transform='rotate('+mix(closed*.32,open,stage)+'deg) scale('+mix(.86,1,stage)+','+cup+')';
+        });
+        seeds.style.transform='scale('+ease(clamp((opening-.38)/.62))+')';
+    }
     function measure() {
       if (!el || !row) return;
       range = Math.max(0, row.scrollWidth - el.clientWidth);
-      const compact = innerHeight < 625 || (innerHeight < 760 && innerWidth <= 800);
+      const compact = innerHeight < 625 || innerWidth <= 800;
       el.style.setProperty('--travel', motion && !compact ? range + 'px' : '0px');
       el.dataset.pinned = motion && !compact ? 'true' : 'false';
       draw();
@@ -119,9 +131,26 @@ export default function HomeClient() {
       const delta = page.querySelector<HTMLElement>('.dh-lower')!.getBoundingClientRect();
       const art = page.querySelector<SVGSVGElement>('.dh-panorama svg')!;
       const boat = page.querySelector<HTMLElement>('.dh-boat')!;
-      const mix = (a:number,b:number,k:number)=>a+(b-a)*k;
-      const ease = (v:number)=>v*v*(3-2*v);
       const pondTop = about.getBoundingClientRect().top;
+      if(small){
+        // The document drives vertical movement. No pinned sections on phones.
+        const fraction = (vh-pondTop)/vh;
+        const open = motion ? clamp((fraction-.05)/.29) : 1;
+        const side = motion ? ease(clamp((fraction-.34)/.32)) : 1;
+        const size = Math.min(width*.87,375);
+        const resting = Math.min(width*.45,210);
+        const x = width*mix(.5,.747,side);
+        const y = pondTop+mix(size*.38,86,side);
+        flower.style.width=size+'px';
+        flower.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+mix(1,resting/size,side)+')';
+        flower.style.opacity=String(pondTop<vh && y>-size ? 1 : 0);
+        about.style.setProperty('--open',String(side));
+        if(pondTop<vh && y>-size) animatePetals(open);
+        boat.style.opacity='0';
+        row.style.transform='none';
+        page.classList.toggle('downstream',window.scrollY>48);
+        return;
+      }
       const arrival = clamp(-h.top/h.height);
       const reveal = motion ? ease(clamp(1-(pondTop-88)/Math.max(1,vh*.54-88))) : 1;
       const across = pinned ? p : clamp(-rect.top/Math.max(1,rect.height-vh));
@@ -150,13 +179,7 @@ export default function HomeClient() {
       flower.style.transform='translate3d('+width*flowerX+'px,'+vh*flowerY+'px,0) translate(-50%,-50%) scale('+mix(1,settled/size,reveal)+')';
       flower.style.opacity=String(downstream ? 0 : enter*(1-drift));
       if(enter>0 && drift<1 && !downstream){
-        layers.forEach((layer,i)=>{
-          const [closed,open] = petals[i];
-          const stage = ease(clamp((opening-(i>=9 ? 0 : i>=5 ? .12 : .23))/.77));
-          const cup = i===13 ? 1-.46*stage : 1;
-          layer.style.transform='rotate('+mix(closed*.32,open,stage)+'deg) scale('+mix(.86,1,stage)+','+cup+')';
-        });
-        seeds.style.transform='scale('+ease(clamp((opening-.38)/.62))+')';
+        animatePetals(opening);
       }
       if(downstream){
         artW = width*(small?1:.60);
@@ -194,8 +217,12 @@ export default function HomeClient() {
 
     }
     function schedule() { if (!frame) frame = requestAnimationFrame(() => { frame = 0; draw(); }); }
+    const syncProject = () => {
+      if(innerWidth<=800 && row.clientWidth) setCurrent(Math.max(0,Math.min(projects.length-1, Math.round(row.scrollLeft/row.clientWidth))));
+    };
+    row.addEventListener('scroll',syncProject,{passive:true});
     const ro = new ResizeObserver(measure);
-    ro.observe(el); ro.observe(row);
+    ro.observe(el); ro.observe(row); ro.observe(page);
     measure();
     const anchor=window.location.hash.slice(1);
     if(anchor==='archive') window.location.replace('/archive');
@@ -204,7 +231,7 @@ export default function HomeClient() {
     }
     window.addEventListener('scroll', schedule, {passive:true});
     window.addEventListener('resize', measure);
-    return () => { ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', measure); };
+    return () => { row.removeEventListener("scroll",syncProject); ro.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', measure); };
   }, [motion]);
 
   function jumpProject(index: number) {
@@ -212,7 +239,9 @@ export default function HomeClient() {
     if (!el || !row) return;
     const panel = row.children[index] as HTMLElement | undefined;
     if (!panel) return;
-    if (el.dataset.pinned === 'true') {
+    if (innerWidth<=800) {
+      row.scrollTo({left:panel.offsetLeft,behavior:motion?'smooth':'auto'});
+    } else if (el.dataset.pinned === 'true') {
       window.scrollTo({top: window.scrollY + el.getBoundingClientRect().top + panel.offsetLeft, behavior: motion ? 'smooth' : 'auto'});
     } else panel.scrollIntoView({block:'start',behavior:'auto'});
   }
@@ -492,6 +521,61 @@ export default function HomeClient() {
           .dh-lower .dh-scene{padding:42svh 0 0}
           .dh-lower .dh-sea{min-height:0;padding:46svh 0 0}
         }
+
+        .dh-swipe,.dh-stage h3 button{display:none}
+        @media(max-width:800px){
+          .delta-home{--gutter:6vw;background:#033c3e var(--grain)}
+          .delta-home .dh-nav,.delta-home.downstream .dh-nav{height:52px;padding:0 var(--gutter);background:var(--forest)}
+          .delta-home .dh-nav .dh-logo{max-width:none;font-size:16px}
+          .dh-nav .dh-menu{min-height:44px;font-size:15px}
+          .delta-home .dh-scene{scroll-margin-top:52px}
+          .delta-home .dh-panorama,.delta-home .dh-boat{display:none}
+          .delta-home .dh-hero{height:auto;min-height:0;padding:82px var(--gutter) 0;background:#032314 var(--grain)}
+          .dh-hero .dh-hero-content{position:relative;inset:auto;width:100%;padding-bottom:18px}
+          .dh-hero .dh-hero-content h1{font-size:min(16vw,86px);line-height:.91;margin:9px 0 16px}
+          .dh-hero .dh-hero-content p{font-size:16px;line-height:1.36;max-width:34ch}
+          .dh-hero .dh-hero-content .dh-action{font-size:16px;margin-top:14px}
+          .delta-home .dh-hero:after{content:'';display:block;margin-inline:calc(-1 * var(--gutter));height:min(49.5vw,340px);background:url(/assets/river/continuous.webp) center top/100% auto no-repeat}
+          .delta-home .dh-pond{padding:0;overflow:visible}
+          .dh-pond .dh-about{padding:0;min-height:0}
+          .dh-pond .dh-about>div,.dh-lower .dh-scene>div{padding:30px var(--gutter);clip-path:none;transform:none;opacity:1;background:none}
+          .dh-pond .dh-about>div{padding-top:0}
+          .dh-pond .dh-about .dh-kicker{padding-top:44px;width:47%;font-size:10px;line-height:1.4}
+          .dh-pond .dh-about h2{margin:8px 0 0;width:49%;font-size:clamp(29px,8vw,46px);min-height:100px}
+          .dh-pond .dh-about .dh-kicker,.dh-pond .dh-about h2{opacity:var(--open,1)}
+          .dh-pond .dh-about p:not(.dh-kicker),.dh-estuary .dh-scene p:not(.dh-kicker){font-size:16px;line-height:1.43;max-width:60ch;margin:0 0 14px}
+          .dh-pond .dh-about .dh-action{margin-top:16px}
+          .dh-skills{gap:2px 14px;font-size:13px}
+          .dh-approach{margin-bottom:8px}.dh-approach summary{padding:11px 0}
+          .dh-work,.dh-work[data-pinned]{height:auto;overflow:clip}
+          .dh-work .dh-work-sticky,.dh-work[data-pinned] .dh-work-sticky{display:block;position:relative;top:auto;height:auto;padding:24px 0 30px;overflow:hidden;border-top:1px solid #557773}
+          .dh-work .dh-work-head{display:block;padding-bottom:2px}
+          .dh-work .dh-work-counter,.dh-work .dh-threads,.dh-work .dh-direct{display:none}
+          .dh-work .dh-swipe{display:flex;align-items:center;gap:13px;padding:6px var(--gutter) 10px;font-size:14px}
+          .dh-swipe button{background:none;border:1px solid #95aca0;border-radius:50%;width:44px;height:44px;font-size:22px}
+          .dh-swipe button:disabled{opacity:.38}
+          .dh-work .dh-track,.dh-work[data-pinned] .dh-track{display:flex;flex-direction:row;gap:0;width:100%;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;align-items:start;will-change:auto;transform:none!important}
+          .dh-track::-webkit-scrollbar{display:none}
+          .dh-work .dh-project{flex:0 0 100%;width:100%;min-width:0;scroll-snap-align:start;grid-template-columns:minmax(0,1fr);gap:14px;padding-block:4px}
+          .dh-project .dh-project-media{height:min(50vw,245px)}
+          .dh-project .dh-vinyl{width:min(72vw,350px)}
+          .dh-project-info .dh-action{font-size:16px;min-height:36px}
+          .dh-lower .dh-scene,.dh-lower .dh-sea{padding:0;min-height:0}
+          .dh-lower .dh-scene:before{display:block;content:'';height:min(33vw,220px);background:url(/assets/river/continuous.webp) center 68%/100% auto no-repeat;clip-path:none;margin:0}
+          .dh-lower .dh-sea:before{height:min(53vw,350px);background-position:center bottom}
+          .dh-lower .dh-scene h2{margin:12px 0 18px;font-size:clamp(34px,9vw,56px)}
+          .dh-steps{margin:20px 0 0}
+          .dh-stage{padding:0 0 0 30px}
+          .dh-stage .num{top:16px;font-size:13px}
+          .dh-stage h3{margin:0;font-size:18px;letter-spacing:-.025em}
+          .dh-stage h3>span,.dh-stage [data-open=false]{display:none}
+          .dh-stage h3 button{display:flex;align-items:center;justify-content:space-between;text-align:left;background:none;border:none;width:100%;min-height:52px;padding:12px 0;gap:8px}
+          .dh-stage h3 button:after{content:'+';font-size:22px;color:#d5d87a}
+          .dh-stage h3 button[aria-expanded=true]:after{content:'−'}
+          .dh-footer{padding:16px var(--gutter) 76px;font-size:13px}
+          .dh-footer nav{gap:10px 16px}
+          .delta-home .dh-sound,.delta-home .dh-toplink{font-size:11px;bottom:8px;padding:6px 9px}
+        }
         @media(prefers-reduced-motion:reduce){.dh-pond{padding-top:0}}
 
         @media(prefers-reduced-motion:reduce){.delta-home *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
@@ -587,7 +671,8 @@ export default function HomeClient() {
               </div>
             </div>
             <div className="dh-direct" aria-label="Direct project access">{projects.map((p,i)=><button key={p.slug} onClick={()=>jumpProject(i)} aria-current={current===i?'true':undefined}>{p.title}</button>)}</div>
-            <div className="dh-track" ref={track}>
+            <div className="dh-swipe"><button type="button" aria-label="Previous project" disabled={current===0} onClick={()=>jumpProject(current-1)}>←</button><span aria-live="polite">{current+1} / {projects.length}</span><button type="button" aria-label="Next project" disabled={current===projects.length-1} onClick={()=>jumpProject(current+1)}>→</button></div>
+            <div className="dh-track" role="region" aria-label="Case studies" ref={track}>
               {projects.map((p,i)=><article className="dh-project" id={p.slug} key={p.slug}>
                 {p.ready ? <Link className="dh-project-media" href={p.href} aria-label={'Open '+p.title} onFocus={()=>{if(journey.current?.dataset.pinned==='true' && current!==i)jumpProject(i)}}>
                   {p.slug === 'echo-chambers' ? <div className="dh-vinyl"><div aria-hidden="true">{Array.from({length:24},(_,k)=><i key={k} style={{inset:(k*1.35+1)+'%'}}/>)}</div><img src="/assets/river/record.webp" alt="Red and black sound wave record sleeve"/></div> : <img src={p.image} alt={p.alt} loading="eager"/>}
@@ -615,7 +700,8 @@ export default function HomeClient() {
                 className="dh-stage"
               >
                 <span className="num dh-type">{step.num}</span>
-                <h3 className="dh-type">{step.title}</h3>
+                <h3 className="dh-type"><span>{step.title}</span><button type="button" aria-expanded={stepOpen===step.num} aria-controls={'process-'+step.num} onClick={()=>setStepOpen(stepOpen===step.num?null:step.num)}>{step.title}</button></h3>
+                <div id={'process-'+step.num} data-open={stepOpen===step.num}>
                 <p className="proc-desc">{step.description}</p>
                 {step.exampleProject && (
                   <p className="eg">
@@ -633,6 +719,7 @@ export default function HomeClient() {
                     )}
                   </p>
                 )}
+                </div>
               </li>
             ))}
           </ol>
