@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { CASE_STUDIES, ART_PIECES, JAIPUR_PHOTOS } from '@/data/portfolio';
+import { CASE_STUDIES, JAIPUR_PHOTOS } from '@/data/portfolio';
 
 const projects = CASE_STUDIES.filter(p => p.ready);
 const chapters = [
@@ -123,7 +123,6 @@ export default function HomeClient() {
         .dh-rings{position:absolute;inset:15% -5% 12% 0;display:grid;place-items:center;transform:translateY(var(--drift,0px))}
         .dh-rings i{position:absolute;border:1px solid #D6DEBC;border-radius:50%;width:var(--ring);height:calc(var(--ring) * .65);opacity:.7;animation:dh-ripple 6s ease-in-out infinite alternate}
         @keyframes dh-ripple{to{transform:scale(1.07);opacity:.27}}
-        .dh-lotus{position:absolute;width:clamp(140px,25vw,410px);left:9%;top:32%;object-fit:contain;transform:translateY(var(--drift,0px)) rotate(-9deg)}
         .dh-fireflies{position:absolute;inset:0;pointer-events:none}
         .dh-fireflies i{display:block;position:absolute;width:4px;height:4px;background:#E9D38A;border-radius:50%;animation:dh-fire 4s ease-in-out infinite alternate}
         @keyframes dh-fire{from{transform:translate(0,0);opacity:.35}to{transform:translate(18px,-20px);opacity:1}}
@@ -158,8 +157,6 @@ export default function HomeClient() {
         .dh-about .dh-action{background:var(--forest);color:var(--paper)!important}
         .dh-about-visual{position:relative;min-height:380px;display:grid;place-items:center}
         .dh-about-visual:before{content:'';position:absolute;inset:0 -16% -6% -4%;background:#A2B36F;border-radius:52% 47% 36% 58%;transform:translateY(var(--drift,0px))}
-        .dh-fish{position:absolute;width:64%;left:8%;top:16%;transform:translateY(var(--drift,0px)) rotate(-8deg)}
-        .dh-tiger{position:absolute;width:48%;right:-3%;bottom:6%;transform:translateY(var(--drift,0px)) rotate(-90deg)}
         .dh-delta{background:#F1ECD9;color:var(--ink);padding:110px var(--gutter);overflow:hidden}
         .dh-delta-head{display:grid;grid-template-columns:1.2fr .7fr;gap:40px;align-items:end;margin-bottom:45px}
         .dh-delta-head h2{margin-bottom:0}
@@ -213,7 +210,6 @@ export default function HomeClient() {
           </div>
           <div className="dh-hero-visual" aria-hidden="true">
             <div className="dh-rings" data-drift=".08">{[85,72,59,46].map(n=><i key={n} style={{'--ring':n+'%'} as React.CSSProperties}/>)}</div>
-            <img className="dh-lotus" src="/assets/river/lotus.webp" alt="" data-drift=".17"/>
             <div className="dh-fireflies">{Array.from({length:12},(_,i)=><i key={i} style={{left:(10+(i*37)%83)+'%',top:(8+(i*23)%77)+'%',animationDelay:(i*.29)+'s'}}/>)}</div>
           </div>
           <a className="dh-scrolllabel" href="#work">Follow the current ↓</a>
@@ -250,8 +246,6 @@ export default function HomeClient() {
             <Link href="/archive" className="dh-action">More about my creative practice ↗</Link>
           </div>
           <div className="dh-about-visual" aria-hidden="true">
-            <img className="dh-fish" src="/assets/archive/art/fish.webp" alt="" data-drift=".12" loading="lazy"/>
-            <img className="dh-tiger" src="/assets/river/tiger-swim.webp" alt="" data-drift=".22" loading="lazy"/>
           </div>
         </section>
 
@@ -261,9 +255,9 @@ export default function HomeClient() {
             <p>Drawing and photography are ways of slowing down and paying attention. They inform how I see the world, and how I design within it.</p>
           </div>
           <div className="dh-gallery">
-            <figure><img src={ART_PIECES[0].src} alt={ART_PIECES[0].alt} loading="lazy"/><figcaption>{ART_PIECES[0].title} · Digital illustration</figcaption></figure>
+            <figure><img src={JAIPUR_PHOTOS[6].src} alt={JAIPUR_PHOTOS[6].title} loading="lazy"/><figcaption>{JAIPUR_PHOTOS[6].title} · Photography</figcaption></figure>
             <figure><img src={JAIPUR_PHOTOS[0].src} alt={JAIPUR_PHOTOS[0].title} loading="lazy"/><figcaption>{JAIPUR_PHOTOS[0].title} · Photography</figcaption></figure>
-            <figure><img src={ART_PIECES[2].src} alt={ART_PIECES[2].alt} loading="lazy"/><figcaption>{ART_PIECES[2].title} · Acrylic on paper</figcaption></figure>
+            <figure><img src={JAIPUR_PHOTOS[2].src} alt={JAIPUR_PHOTOS[2].title} loading="lazy"/><figcaption>{JAIPUR_PHOTOS[2].title} · Photography</figcaption></figure>
           </div>
           <div className="dh-archive-links"><Link href="/archive">Explore the archive ↗</Link><a href="https://www.instagram.com/euphoricsandy/" target="_blank" rel="noreferrer">Digital art ↗</a><a href="https://www.instagram.com/segmentedframes/" target="_blank" rel="noreferrer">Photography ↗</a></div>
         </section>
