@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#143b33">
+<title>Sananda Sengupta · Interaction Design</title>
+<meta name="description" content="Interaction design, user research and digital products by Sananda Sengupta. Selected work, about and contact.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,450;9..144,550&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script defer src="script.js"></script>
+</head>
+<body>
+<button id="intro" aria-label="Skip water ripple" hidden><canvas></canvas></button>
+<a href="#work" class="skip">Skip to work</a>
+<canvas id="water" aria-hidden="true"></canvas>
+<div class="paper" aria-hidden="true"></div>
+<header>
+<a class="word" href="#top">Sananda Sengupta</a>
+<nav aria-label="Main"><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a><a href="https://sananda-follow-the-question.vercel.app/Sananda-Sengupta-Resume.pdf">Resume ↗</a></nav>
+</header>
+<main>
+<section id="top">
+<div class="portrait" aria-hidden="true">
+<svg viewBox="0 0 240 284">
+<defs>
+<clipPath id="window"><path d="M116 9C188 -9 229 48 229 127S189 270 111 272C32 274 2 210 12 135S57 24 116 9Z"/></clipPath>
+<pattern id="thread" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0l5 5" stroke="#ffdc7c" opacity=".32"/></pattern>
+</defs>
+<g clip-path="url(#window)">
+<rect width="240" height="284" fill="#ab3925"/><rect width="240" height="284" fill="url(#thread)"/>
+<circle cx="121" cy="113" r="74" fill="#eab059"/>
+<path fill="#762629" d="M-8 153Q82 117 172 166T250 131V290H0Z"/>
+<path fill="#164733" d="M0 140Q85 244 248 153V297H0Z"/>
+<g fill="none" stroke="#f2c476" stroke-width="1.3"><path d="M16 199Q63 226 172 202T207 226Q167 237 75 237T110 250M22 191Q65 213 126 201M202 197Q108 219 166 218"/></g>
+<text x="119" y="144" font-size="91" font-family="Fraunces,serif" text-anchor="middle" fill="#75252b">S</text>
+</g>
+<path fill="none" stroke="#eed182" stroke-width="2" d="M116 9C188 -9 229 48 229 127S189 270 111 272C32 274 2 210 12 135S57 24 116 9Z"/>
+</svg>
+<img data-src="assets/portrait.jpg" alt="" hidden>
+</div>
+<div class="identity">
+<p class="label">Interaction design &nbsp; / &nbsp; Portfolio</p>
+<h1>Sananda<br>Sengupta</h1>
+<p class="tag">Interaction designer shaping intuitive digital products through research and flow.</p>
+<p class="degree">Third-year B.Des student at JK Lakshmipat University.</p>
+<a class="float" href="#work"><span>↓</span> Float downstream</a>
+</div>
+</section>
+<section id="work" aria-label="Selected work">
+<article><p class="label">01 &nbsp; / &nbsp; Product Design · Voice UI</p><h2>Sotto</h2><p>A Gemini-powered travel app delivering concise, contextual answers for travelers on the go.</p><a href="/work/sotto">View case study →</a></article>
+<article><p class="label">02 &nbsp; / &nbsp; UI/UX · Sustainable Tech</p><h2>Kintsugi</h2><p>An AI-assisted repair and ownership platform featuring Kintsugi Lens damage detection, a Heritage Registry, and Wabi-Sabi Daily Micro-Journeys.</p><a href="/work/kintsugi">View case study →</a></article>
+<article><p class="label">03 &nbsp; / &nbsp; UI Design · 3-Week Sprint</p><h2>Echo Chambers</h2><p>An anonymous, mood-based collaborative music playlist exchange app.</p><a href="/work/echo-chambers">View case study →</a></article>
+<article><p class="label">04 &nbsp; / &nbsp; UX Redesign · Zomato</p><h2>The Responsibility Gap</h2><p>Reimagining order tracking with an expandable drop-down flow to improve kitchen-to-rider visibility.</p><a href="https://sananda-follow-the-question.vercel.app/work/delivery-transparency">View case study →</a></article>
+<article><p class="label">05 &nbsp; / &nbsp; UX Research · Campaign Design</p><h2>Sustainable Menstrual Products Awareness Campaign</h2><p>Research-driven interactive campaign addressing adoption barriers around sustainable menstrual care.</p><a href="/work/smp">View case study →</a></article>
+</section>
+<section id="pool" aria-label="About">
+<div class="stage">
+<svg id="lotus" aria-hidden="true" viewBox="-360 -360 720 720">
+<defs><path id="petal" d="M0 0C-69 -37 -122 -156 -40 -249Q-8 -287 0 -319C20 -276 109 -214 82 -112Q65 -40 0 0Z"/>
+<clipPath id="edge"><use href="#petal"/></clipPath>
+<g id="veins" clip-path="url(#edge)"></g></defs>
+<g id="bloom"></g></svg>
+<div id="about">
+<p class="label">About me</p>
+<h2>Hi, I’m Sananda.</h2>
+<p>I’m a third-year Interaction Design student in the B.Des program at JK Lakshmipat University, Jaipur. I specialize in UI/UX and user research.</p>
+<p>My Bengali roots keep drawing me back to water. I love watching how a boat’s wake moves through a whole patch of lilies. I bring that curiosity to the small interactions that make a product feel calm and easy to use.</p>
+<p>I’m looking for digital product design internships in Hyderabad or remote.</p>
+</div>
+</div>
+</section>
+</main>
+<footer id="contact"><p class="label">Get in touch</p><h2>Let’s make something clear and memorable together.</h2>
+<a class="email" href="mailto:sananda2105@gmail.com">sananda2105@gmail.com</a>
+<div><button id="copy" aria-live="polite">Copy Email</button><a href="https://www.linkedin.com/in/sananda-sengupta/">LinkedIn ↗</a><a href="https://sananda-follow-the-question.vercel.app/Sananda-Sengupta-Resume.pdf">Resume ↗</a></div>
+</footer>
+</body>
+</html>
