@@ -62,37 +62,42 @@ export default function HomeClient() {
       const contact = page.querySelector<HTMLElement>('#contact')!.getBoundingClientRect();
       const delta = page.querySelector<HTMLElement>('.dh-lower')!.getBoundingClientRect();
       const art = page.querySelector<SVGSVGElement>('.dh-panorama svg')!;
-      const bloom = page.querySelector<SVGGElement>('.dh-bloom')!;
       const boat = page.querySelector<HTMLElement>('.dh-boat')!;
       const mix = (a:number,b:number,k:number)=>a+(b-a)*k;
       const ease = (v:number)=>v*v*(3-2*v);
       const pondTop = about.getBoundingClientRect().top;
       const arrival = clamp(-h.top/h.height);
-      const reveal = motion ? ease(clamp(1-pondTop/(vh*.54))) : 1;
+      const reveal = motion ? ease(clamp(1-(pondTop-10)/(vh*.49))) : 1;
       const across = pinned ? p : clamp(-rect.top/Math.max(1,rect.height-vh));
       const downstream = delta.top < vh;
       const progress = clamp((vh-delta.top)/Math.max(1,delta.height));
       const sea = ease(clamp(1-contact.top/vh));
       const drift = clamp((vh-rect.top)/vh);
       // Coordinates follow the bends of the original 887 by 1774 print.
-      const startH = small ? Math.max(width*2, vh*1.92) : Math.max(width*2.12,vh*3.65);
+      const startH = small ? Math.max(width*2, vh*2.24) : Math.max(width*2.12,vh*3.65);
       const pondH = small ? Math.max(width*2,vh*1.45) : Math.max(width*1.8,vh*2.68);
-      const startY = small ? Math.max(310,h.height*.44) : 0;
+      const startY = small ? Math.max(328,h.height*.46) : 0;
       let artH = mix(startH,pondH,arrival);
       let artW = width;
       let top = mix(startY,(small ? 0.245:.50)*vh-685*pondH/1774,arrival)-drift*.28*vh;
       let left = 0;
+      // Pan the whole pond from the left into its resting position.
+      // All petals share their original printed edge with the water.
+      const focus = ease(clamp((arrival-.44)/.56));
+      const zoom = mix(1, mix(1.49,small ? 1 : .775,reveal),focus);
+      artW *= zoom;
+      left = width-artW;
+      const centre = 685/1774;
+      const verticalZoom = mix(1,mix(1.26,1,reveal),focus);
+      top -= (verticalZoom-1)*centre*artH;
+      artH *= verticalZoom;
       if(downstream){
         artW = width*(small?1:.665);
         artH = Math.max(artW*2, vh*(small?1.95:2.65));
         left = width-artW;
-        top = mix(vh*.53-(1010+300*progress)*artH/1774,vh-artH,sea);
+        top = mix(vh*.53-(1010+300*progress)*artH/1774,(small ? .64 : 1)*vh-artH,sea);
       }
       art.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+artW/887+','+artH/1774+')';
-      // Keep the outer petals beyond the right edge as the blossom recedes.
-      const scaleX = mix(1.59,small ? 0.74:.78,reveal);
-      const scaleY = mix(1.13,small ? 0.76:.98,reveal);
-      bloom.style.transform='translate(887px,695px) scale('+scaleX+','+scaleY+') translate(-887px,-695px)';
       about.style.setProperty('--open',String(reveal));
       about.style.setProperty('--rise',(-Math.min(Math.max(pondTop,0),vh*.54)*.72*(motion?1:0))+'px');
       const trackPoints = downstream
@@ -111,7 +116,7 @@ export default function HomeClient() {
       boat.style.top=mix(by,vh*.94,dock)+'px';
       boat.style.rotate=mix(angle,-90,dock)+'deg';
       boat.style.scale=String(1-.52*(downstream?1:arrival));
-      const hidden = downstream ? (small ? !sea && delta.top<vh*.65 : bx<width*.46) : arrival>.62;
+      const hidden = downstream ? (small ? by>vh*.42 : bx<width*.46) : arrival>.62;
       boat.style.opacity=String(!motion ? 0 : hidden ? ease(clamp((dock-.85)/.15)) : 1);
       page.classList.toggle('downstream', window.scrollY>48);
       page.style.setProperty('--tide',(-10*across)+'%');
@@ -379,7 +384,6 @@ export default function HomeClient() {
 
         .dh-panorama{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;background:#043c3e var(--grain)}
         .dh-panorama svg{display:block;transform-origin:0 0;transform:scale(calc(100vw / 887px));will-change:transform}
-        .dh-bloom{transform-origin:0 0;will-change:transform}
         .delta-home .dh-hero,.delta-home .dh-estuary{background:none}
         .delta-home .dh-boat{transition:opacity .24s,rotate .25s;z-index:3;width:1.95vw}
         .dh-hero-content{top:max(76px,5.9vw)}
@@ -388,8 +392,10 @@ export default function HomeClient() {
         .dh-hero-content .dh-action{margin-top:.76vw}
         .dh-pond{padding-top:35svh;overflow:visible}
         .dh-pond .dh-about{min-height:100svh;width:48%;padding-block:92px 70px}
+        .dh-pond .dh-about p:not(.dh-kicker){max-width:45ch;font-size:clamp(16px,1.26vw,22px);line-height:1.44}
+        .dh-pond .dh-about em{color:#ffacae}
         .dh-pond .dh-about>div{position:relative;transform:translateY(var(--rise,0));opacity:var(--open,1);clip-path:inset(0 calc((1 - var(--open,1))*100%) 0 0)}
-        .dh-pond .dh-about:before,.dh-lower:before{content:'';position:absolute;inset:0 -3vw 0 0;height:auto;background:#033c3e var(--grain);clip-path:polygon(0 0,83% 0,94% 6%,99% 19%,96% 33%,100% 60%,95% 77%,98% 100%,0 100%);z-index:-1;opacity:var(--open,1)}
+        .dh-pond .dh-about:before,.dh-lower:before{content:'';position:absolute;inset:-12svh -3vw 0 0;height:auto;background:#033c3e var(--grain);clip-path:polygon(0 0,83% 0,94% 6%,99% 19%,96% 33%,100% 60%,95% 77%,98% 100%,0 100%);z-index:-1;opacity:var(--open,1)}
         .dh-lower:before{width:49%;grid-area:auto;clip-path:polygon(0 0,100% 0,93% 20%,100% 41%,94% 55%,98% 75%,94% 91%,100% 100%,0 100%)}
         .dh-lower:after,.dh-print{display:none}
         .dh-lower .dh-scene{padding-block:100px 70px}
@@ -429,14 +435,10 @@ export default function HomeClient() {
         <svg viewBox="0 0 887 1774" preserveAspectRatio="none" width="887" height="1774">
           <defs>
             <image id="river-source" href="/assets/river/continuous.webp" width="887" height="1774"/>
-            <path id="petals" d="M887 450 Q849 456 818 546 Q745 486 693 480 Q662 507 658 576 Q564 532 458 540 Q490 576 507 612 Q400 594 328 643 Q392 680 445 747 Q536 862 718 840 Q781 900 887 887Z M887 872 Q778 812 617 838 Q393 766 238 884 Q355 916 490 885 Q651 961 887 948Z"/>
-            <clipPath id="lotus-edge"><use href="#petals"/></clipPath>
-            <clipPath id="water-patch"><ellipse cx="669" cy="280" rx="13" ry="43" transform="rotate(23 669 280)"/></clipPath>
+            <clipPath id="water-patch"><ellipse cx="669" cy="280" rx="17" ry="46" transform="rotate(23 669 280)"/></clipPath>
           </defs>
           <use href="#river-source"/>
-          <g clipPath="url(#water-patch)"><use href="#river-source" x="24" y="4"/></g>
-          <use href="#petals" fill="#033c3e" stroke="#033c3e" strokeWidth="5"/>
-          <g className="dh-bloom" clipPath="url(#lotus-edge)"><use href="#river-source"/></g>
+          <g clipPath="url(#water-patch)"><use href="#river-source" x="466" y="-302"/></g>
         </svg>
       </div>
       <div className="dh-boat" aria-hidden="true"><i/><b/></div>
@@ -461,6 +463,9 @@ export default function HomeClient() {
         <h2 className="dh-title" id="about-h">
           Ask first, build second.
         </h2>
+        <p><b>Every river starts small. Mine started with a drawing.</b></p>
+        <p>In 2020, a non-profit in Abu Dhabi asked me to illustrate stories for specially-abled children. Every picture needed descriptive text beside it, so each child could follow the story in the way that worked for them.</p>
+        <p>It was my first design brief, before I knew the word for it. The question it left me with still opens every project. <em>Who is this for, and how will they first meet it?</em></p>
         <p>
           I&apos;m a third-year interaction design student who starts with
           people, not pixels. Interviews, observation, diary studies and usage
