@@ -137,10 +137,10 @@ export default function HomeClient() {
         const fraction = (vh-pondTop)/vh;
         const open = motion ? clamp((fraction-.05)/.29) : 1;
         const side = motion ? ease(clamp((fraction-.34)/.32)) : 1;
-        const size = Math.min(width*.87,375);
+        const size = Math.min(width*.78,254);
         const resting = Math.min(width*.45,210);
         const x = width*mix(.5,.747,side);
-        const y = pondTop+mix(size*.38,86,side);
+        const y = pondTop+mix(size*.345,86,side);
         flower.style.width=size+'px';
         flower.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%) scale('+mix(1,resting/size,side)+')';
         flower.style.opacity=String(pondTop<vh && y>-size ? 1 : 0);
@@ -574,7 +574,14 @@ export default function HomeClient() {
           .dh-stage h3 button[aria-expanded=true]:after{content:'−'}
           .dh-footer{padding:16px var(--gutter) 76px;font-size:13px}
           .dh-footer nav{gap:10px 16px}
-          .delta-home .dh-sound,.delta-home .dh-toplink{font-size:11px;bottom:8px;padding:6px 9px}
+          .delta-home .dh-toplink{display:none}
+          .delta-home.downstream .dh-nav .dh-logo:after{content:' ↑';color:#ffacae}
+          .delta-home .dh-sound{z-index:51;top:4px;bottom:auto;left:auto;right:calc(var(--gutter) + 54px);height:44px;padding:0 4px;font-size:12px;border:0;background:transparent}
+          .delta-home .dh-footer{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+          .dh-pond .dh-about h2{min-height:90px}
+          .delta-home .dh-scene{scroll-margin-top:0}
+          @media(max-width:355px){.delta-home .dh-nav .dh-logo{font-size:14px}.delta-home .dh-sound{right:calc(var(--gutter) + 46px)}}
+          @media(max-width:295px){.delta-home .dh-nav .dh-logo{max-width:88px}}
         }
         @media(prefers-reduced-motion:reduce){.dh-pond{padding-top:0}}
 
@@ -583,7 +590,7 @@ export default function HomeClient() {
 
       <a className="skip" href="#work">Skip to case studies</a>
       <header className="dh-nav">
-        <Link className="dh-logo" href="#top">Sananda Sengupta</Link>
+        <Link className="dh-logo" aria-label="Sananda Sengupta, back to top" href="#top">Sananda Sengupta</Link>
         <button className="dh-menu" aria-expanded={menu} aria-controls="dh-links" onClick={()=>setMenu(!menu)}>{menu?'Close':'Menu'}</button>
         <nav id="dh-links" aria-label="Main navigation" data-open={menu} onClick={()=>setMenu(false)}>
           <a href="#work">Work</a><a href="#about">About</a><a href="#process">Process</a><Link href="/archive">Archive</Link>
