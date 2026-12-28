@@ -6,6 +6,59 @@ import { CASE_STUDIES as projects, PROCESS_STEPS } from '@/data/portfolio';
 import { HERO_COPY } from '@/config/ecosystem';
 import { useAmbientRiverAudio } from '@/hooks/useAmbientRiverAudio';
 
+
+// Separate carved petals pivot at the calyx. Drawing order keeps the cup
+// in front of the stamens and the tall petals behind them.
+const petals = [
+  [-15,-42,285,76,0], [14,40,282,77,1], [1,-4,303,80,0],
+  [-18,-80,319,70,1], [17,78,315,71,0],
+  [-8,-57,251,79,0], [8,55,248,76,1],
+  [-6,-25,210,70,1], [6,26,214,70,0],
+  [-21,-98,259,61,2], [22,96,265,64,1],
+  [-11,-63,191,65,1], [10,62,188,65,0], [0,3,146,72,2]
+];
+function PondLotus(){
+  return <div className="dh-flower" aria-hidden="true">
+    <svg viewBox="0 0 760 580" width="760" height="580">
+      <defs>
+        <path id="carved-petal" d="M0 0 C-87 -46 -114 -198 0 -300 C39 -237 104 -190 87 -104 Q71 -24 0 0Z"/>
+        <clipPath id="inside-petal"><use href="#carved-petal"/></clipPath>
+        <g id="veins" fill="#76152c">
+          <path d="M0 0 Q-141 -147 0 -300 Q-111 -155 0 0 M-10 -7 Q48 -72 56 -161 Q68 -77 20 -9Z"/>
+          {Array.from({length:23},(_,i)=>{
+            const x=(i-11)*9, y=-283+(i*37%93);
+            return <path key={i} d={`M${x*.36} ${y} Q${x*1.48} ${-136-i%4*5} ${x*.15} ${-4-i*17%62} Q${x*1.48+1+i%5} -140 ${x*.36} ${y}`}/>
+          })}
+          <path fill="#ffb399" d="M-64 -93 Q-84 -201 -10 -278 Q-70 -203 -64 -93 M18 -52 Q53 -163 12 -255 Q63 -152 18 -52"/>
+        </g>
+        <g id="leaf-print">
+          <path fill="#a2ab1e" d="M0 0Q-190 -100 -320 4 Q-183 36 0 0"/>
+          {Array.from({length:18},(_,i)=><path key={i} fill="#143b22" d={`M${-24-i*15} 0 q-14 ${-38+i*.85} -45 ${-24+i*.8} q23 0 45 ${24-i*.8}`}/>)}
+        </g>
+      </defs>
+      <g fill="none" stroke="#efce87" strokeWidth="1.8">
+        <path d="M52 440 Q-30 505 415 501 M473 499 Q798 475 686 439 M91 473 Q160 488 255 483 M173 515 Q511 548 655 498 M135 421 Q45 434 96 453"/>
+      </g>
+      <use href="#leaf-print" transform="translate(391 436) rotate(5)"/>
+      <use href="#leaf-print" transform="translate(363 450) scale(-.91 1) rotate(4)"/>
+      <g transform="translate(380 400)">
+        {petals.map(([,open,length,breadth,tone],i)=><g key={i}>
+          {i===9 && <g className="dh-seeds">{Array.from({length:19},(_,j)=><g key={j} transform={'rotate('+((j-9)*4.6)+')'}>
+            <path d={'M0 0 Q-16 -78 0 '+(-159+j*19%31)} stroke="#efac34" strokeWidth="4" fill="none"/>
+            <ellipse cy={-159+j*19%31} rx="5" ry="11" fill="#ffdb75"/>
+          </g>)}</g>}
+          <g className="dh-petal" style={{transform:'rotate('+open+'deg)'}}>
+            <g transform={'scale('+(breadth/90*(i%2?1:-1))+' '+length/300+')'}>
+              <use href="#carved-petal" fill={['#ed7079','#ff8988','#e45868'][tone]} stroke="#58192b" strokeWidth="3"/>
+              <g clipPath="url(#inside-petal)"><use href="#veins"/></g>
+            </g>
+          </g>
+        </g>)}
+      </g>
+    </svg>
+  </div>;
+}
+
 export default function HomeClient() {
   const journey = useRef<HTMLElement>(null);
   const track = useRef<HTMLDivElement>(null);
@@ -38,6 +91,9 @@ export default function HomeClient() {
   useEffect(() => {
     const el = journey.current, row = track.current, page = root.current;
     if (!el || !row || !page) return;
+    const flower = page.querySelector<HTMLElement>('.dh-flower')!;
+    const layers = flower.querySelectorAll<SVGGElement>('.dh-petal');
+    const seeds = flower.querySelector<SVGGElement>('.dh-seeds')!;
     let frame = 0;
     let range = 0;
     const clamp = (v: number) => Math.max(0, Math.min(1, v));
@@ -81,16 +137,27 @@ export default function HomeClient() {
       let artW = width;
       let top = mix(startY,(small ? 0.245:.50)*vh-685*pondH/1774,arrival)-drift*.28*vh;
       let left = 0;
-      // Pan the whole pond from the left into its resting position.
-      // All petals share their original printed edge with the water.
-      const focus = ease(clamp((arrival-.44)/.56));
-      const zoom = mix(1, mix(1.49,small ? 1 : .775,reveal),focus);
-      artW *= zoom;
-      left = width-artW;
-      const centre = 685/1774;
-      const verticalZoom = mix(1,mix(1.26,1,reveal),focus);
-      top -= (verticalZoom-1)*centre*artH;
-      artH *= verticalZoom;
+      // Arrive at a closed bud, unfold each row, then move the open
+      // lotus to the margin. Reversing scroll retraces the same phases.
+      const opening = motion ? clamp((1.06-pondTop/vh)/.55) : 1;
+      const enter = ease(clamp((arrival-.35)/.65));
+      const homeY = small ? .24 : .51;
+      const flowerY = mix(1.38,.51,enter)+reveal*(homeY-.51)-drift*.68;
+      const flowerX = mix(.5,small ? .68 : .747,reveal);
+      const size = Math.min(width*(small ? .98 : .69),vh*1.03);
+      const settled = Math.min(width*(small ? .61 : .496),vh*(small ? .38 : .87));
+      flower.style.width=size+'px';
+      flower.style.transform='translate3d('+width*flowerX+'px,'+vh*flowerY+'px,0) translate(-50%,-50%) scale('+mix(1,settled/size,reveal)+')';
+      flower.style.opacity=String(downstream ? 0 : enter*(1-drift));
+      if(enter>0 && drift<1 && !downstream){
+        layers.forEach((layer,i)=>{
+          const [closed,open] = petals[i];
+          const stage = ease(clamp((opening-(i>=9 ? 0 : i>=5 ? .12 : .23))/.77));
+          const cup = i===13 ? 1-.46*stage : 1;
+          layer.style.transform='rotate('+mix(closed,open,stage)+'deg) scale('+mix(.72,1,stage)+','+cup+')';
+        });
+        seeds.style.transform='scale('+ease(clamp((opening-.38)/.62))+')';
+      }
       if(downstream){
         artW = width*(small?1:.60);
         artH = small ? Math.max(artW*2, vh*1.95) : artW*2;
@@ -392,12 +459,16 @@ export default function HomeClient() {
         .dh-hero-content h1{font-size:7.75vw}
         .dh-hero-content p{font-size:clamp(15px,1.36vw,26px)}
         .dh-hero-content .dh-action{margin-top:.76vw}
-        .dh-pond{padding-top:35svh;overflow:visible}
+        .dh-flower{position:fixed;left:0;top:0;z-index:0;pointer-events:none;opacity:0;will-change:transform}
+        .dh-flower svg{display:block;width:100%;height:auto;overflow:visible}
+        .dh-flower:after{content:'';position:absolute;inset:0;background:var(--grain);opacity:.62;clip-path:ellipse(45% 38% at 50% 53%)}
+        .dh-pond{padding-top:108svh;overflow:visible}
         .dh-pond .dh-about{min-height:100svh;width:48%;padding-block:92px 70px}
         .dh-pond .dh-about p:not(.dh-kicker){max-width:45ch;font-size:clamp(16px,1.26vw,22px);line-height:1.44}
         .dh-pond .dh-about em{color:#ffacae}
         .dh-pond .dh-about>div{position:relative;transform:translateY(var(--rise,0));opacity:var(--open,1);clip-path:inset(0 calc((1 - var(--open,1))*100%) 0 0)}
         .dh-pond .dh-about:before,.dh-lower:before{content:'';position:absolute;inset:-12svh -3vw 0 0;height:auto;background:#033c3e var(--grain);clip-path:polygon(0 0,83% 0,94% 6%,99% 19%,96% 33%,100% 60%,95% 77%,98% 100%,0 100%);z-index:-1;opacity:var(--open,1)}
+        .dh-pond .dh-about:before{right:0;bottom:0}
         .dh-lower:before{width:49%;grid-area:auto;clip-path:polygon(0 0,100% 0,93% 20%,100% 41%,94% 55%,98% 75%,94% 91%,100% 100%,0 100%)}
         .dh-lower:after,.dh-print{display:none}
         .dh-lower .dh-scene{padding-block:100px 70px}
@@ -438,11 +509,20 @@ export default function HomeClient() {
           <defs>
             <image id="river-source" href="/assets/river/continuous.webp" width="887" height="1774"/>
             <clipPath id="water-patch"><ellipse cx="669" cy="280" rx="17" ry="46" transform="rotate(23 669 280)"/></clipPath>
+            <pattern id="pond-ink" patternUnits="userSpaceOnUse" width="74" height="54">
+              <rect width="74" height="54" fill="#033c3e"/>
+              <use href="#river-source" x="-191" y="-517"/>
+            </pattern>
           </defs>
           <use href="#river-source"/>
+          <path fill="url(#pond-ink)" d="M0 505 Q231 519 400 482 T887 443 V962 Q653 951 501 966 Q234 942 0 930Z"/>
+          <g fill="none" stroke="#f3d899" strokeWidth="1.3">
+            <path d="M0 570 Q64 623 205 597 M798 493 Q745 510 726 556 M797 572 Q805 533 887 512 M887 841 Q779 892 549 910 M616 913 Q728 911 887 857 M0 894 Q138 950 413 946"/>
+          </g>
           <g clipPath="url(#water-patch)"><use href="#river-source" x="466" y="-302"/></g>
         </svg>
       </div>
+      <PondLotus/>
       <div className="dh-boat" aria-hidden="true"><i/><b/></div>
       <button type="button" className="dh-sound" aria-pressed={sndOn} onClick={toggleSound}>{sndOn?'Sound on':'Sound off'}</button>
       {notice && <div className="dh-notice" role="status">{notice}</div>}
