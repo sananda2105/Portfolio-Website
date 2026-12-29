@@ -20,94 +20,60 @@ function preparePrint(svg) {
   const width = svg.viewBox.baseVal.width
   const phone = width === 390
   const all = selector => Array.from(svg.querySelectorAll(selector))
-  const uses = id => all('use[href="#' + id + '"]')
-  const flower = uses('lotus').at(-1)
-  const petals = uses('petal').filter(node => node.closest('#lotus'))
-  const rings = uses('rings').at(-1)
-  const boat = uses('boat')[0]
-  const fish = all('use[href^="#fish"]')
-  const currents = all('path[stroke-dasharray]')
-  const branches = currents.filter(path => path.parentNode === svg)
-  const stream = currents.filter(path => path.parentNode !== svg)
+  const [hero,about,work,process,contact] = ['top','about','work','process','contact'].map(id=>document.getElementById(id))
+  const banks = all('.bank').map(node=>[node,node.getAttribute('transform')])
+  const boat = svg.querySelector('.boat')
+  const lotus = svg.querySelector('.lotus')
+  const petals = all('.petal')
+  const fish = svg.querySelector('.fish')
+  const streams = all('.delta path[stroke-dasharray]')
+  const islands = all('.delta path:not([stroke-dasharray])')
   const crests = all('.swell')
-  const pads = [...uses('pad'), ...uses('bud'), ...uses('lotus').slice(0,-1)]
-  const ripples = uses('rings')
-  const plants = all('use[href^="#grove"],use[href^="#grass"],use[href="#reed"]').map(node => {
-    const group = node.parentNode
-    const outer = group.parentNode === svg ? group : group.parentNode
-    const [x,y] = outer.getAttribute('transform').match(/-?[\d.]+/g).map(Number)
-    return {node, y, side:x < width/2 ? 1 : -1, reed:node.getAttribute('href') === '#reed'}
-  })
-  const shore = all('svg > path[stroke]:not([stroke-dasharray])').map(node => ({
-    node, y:Number(node.getAttribute('d').split(' ')[1].split('L')[0])
-  }))
-  const areas = ['top','about','work','process','contact'].map(id => document.getElementById(id))
-  const ease = x => Math.max(0, Math.min(1, x))
-  const smooth = x => { const t = ease(x); return t*t*(3-2*t) }
   const {sin,cos,PI} = Math
-  const move = (node, value) => node.setAttribute('transform', value)
-  const drift = (node,x,y,a=0) => move(node,`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${a.toFixed(2)})`)
-  let previousBloom
-  return time => {
-    const height = document.documentElement.clientHeight
-    const [hero, about, work, delta, ocean] = areas.map(el => el.getBoundingClientRect())
-    const flow = ease(-hero.top / hero.height)
-    const bloom = smooth((height - about.top) / Math.min(height * .78, about.height))
-    const swim = ease((height - work.top) / (height + work.height))
-    const split = ease((height - delta.top) / (height + delta.height))
-    const tide = ease((height - ocean.top) / Math.min(height, ocean.height))
-    const scale = hero.width / width
-    const visible = y => y*scale + hero.top > -220 && y*scale + hero.top < height+220
-
-    // Pass a gust along each bank, with reeds bending from their roots.
-    plants.forEach(({node,y,side,reed},i) => {
-      if (!visible(y)) return
-      const gust = time*.86-y*.006+side
-      const angle = (reed ? 4 : 3)*sin(gust) + .7*sin(time*1.2+i*.3)
-      move(node, 'rotate('+angle.toFixed(2)+')')
-    })
-    shore.forEach(({node,y},i) => {
-      if (visible(y)) drift(node,(phone?1.4:4)*sin(time*.87+i*.3),3*cos(time*.68+i*.25))
-    })
-    if (hero.bottom > -200) {
-      drift(boat,27*flow + 5*sin(time*.72),63*flow + 13*sin(time*.54),9*flow + 3*sin(time*.81))
-      stream.forEach((path,i) => path.setAttribute('stroke-dashoffset', -flow*(85+i*7)-time*(14+i*.85)))
+  const unit = x=>Math.min(1,Math.max(0,x))
+  const smooth = x=>unit(x)**2*(3-2*unit(x))
+  const drift = (node,x,y,a=0)=>node.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`)
+  // Align the waterline to the document even when text wraps differently.
+  const originalHeight = svg.viewBox.baseVal.height
+  let lastHeight = originalHeight
+  return time=>{
+    const h = document.documentElement.clientHeight
+    const [top,pool,index,delta,sea] = [hero,about,work,process,contact].map(el=>el.getBoundingClientRect())
+    const full = Math.round((sea.bottom-top.top)*width/top.width)
+    if(full !== lastHeight){
+      svg.setAttribute('viewBox',`0 0 ${width} ${full}`)
+      lastHeight = full
     }
-    if (about.top < height+290 && about.bottom > -180) {
-      if (bloom !== previousBloom) {
-        petals.forEach((petal,i) => {
-          const layer = i < 11 ? 0 : i < 20 ? 1 : 2
-          const open = smooth((bloom-layer*.105)/.79)
-          move(petal,`rotate(${(1-open)*12}) scale(${.36+.64*open} ${.46+.54*open})`)
-        })
-        previousBloom = bloom
-      }
-      const travel = smooth((bloom-.16)/.84)
-      const x = phone ? travel*477 : -146+165*travel
-      const y = phone ? -65*travel : -38*sin(PI*bloom)
-      drift(flower,x+6*sin(time*.58),y+5*cos(time*.61),-12+18*bloom+3*sin(time*.54))
-      pads.forEach((node,i) => drift(node,4*sin(time*.58+i*.5),5*cos(time*.61+i*.5),3*sin(time*.54+i*.5)))
-      ripples.forEach((node,i) => {
-        const radius = (node===rings ? .72+.39*bloom : 1)+.055*sin(time*.92+i)
-        move(node,`scale(${radius}) rotate(${time*(i%2?2:-1.5)})`)
+    if(top.bottom>-120){
+      const flow = unit(-top.top/top.height)
+      banks.forEach(([node,base],i)=>{
+        node.setAttribute('transform',base+' translate('+(phone?2:6)*sin(time*.5+i)+' 0)')
+      })
+      drift(boat,4*sin(time*.56),11*sin(time*.72)-flow*65,3*sin(time*.81))
+    }
+    if(pool.top<h+300 && pool.bottom>-260){
+      const progress=smooth((h-pool.top+100)/Math.min(h*.78,pool.height))
+      const right=phone?42:92
+      drift(lotus,-right*(1-progress)+4*sin(time*.58),6*cos(time*.61),-12*(1-progress)+1.6*sin(time*.5))
+      petals.forEach((petal,i)=>{
+        const k=smooth((progress-i*.018)/.86)
+        petal.setAttribute('transform',`rotate(${8*(1-k)+1.2*sin(time*.8+i*PI/4)}) scale(${.44+.56*k} ${.61+.39*k})`)
       })
     }
-    if (work.top < height+210 && work.bottom > -190) {
-      fish.forEach((node,i) => {
-        const phase = swim*11 + time*1.48 - i*.86
-        const glide = (swim-.5)*(phone?48:112)*(1+(i%4)*.12)
-        const distance = glide + (phone?17:29)*sin(time*.57-i*.55)
-        move(node,`translate(${4*sin(phase)} ${distance}) rotate(${5*cos(phase)} 0 30)`)
-      })
+    if(index.top<h+150 && index.bottom>-140){
+      const swim=unit((h-index.top)/(h+index.height))
+      drift(fish,9*sin(time*.53), (swim-.5)*108+19*sin(time*.62),3*cos(time*.72))
     }
-    if (delta.top < height+170 && delta.bottom > -400) {
-      branches.forEach((path,i) => path.setAttribute('stroke-dashoffset', -split*(140+i*4)-time*(14+i*.67)))
+    if(delta.top<h+120 && delta.bottom>-320){
+      streams.forEach((node,i)=>node.setAttribute('stroke-dashoffset',-time*(13+i*.75)-unit((h-delta.top)/(h+delta.height))*160))
+      islands.forEach((node,i)=>drift(node,3*sin(time*.58+i),4*cos(time*.5+i)))
     }
-    if (ocean.top < height) {
-      crests.forEach((node,i) => {
-        const phase = tide*4+time*(1.16+i*.07)-i*1.2
-        const k = phone ? .55 : 1
-        drift(node,k*28*sin(phase),k*7*cos(phase))
+    if(sea.top<h){
+      const tide=unit((h-sea.top)/Math.min(h,sea.height))
+      crests.forEach((node,i)=>{
+        const phase=tide*4+time*(1.16+i*.07)-i*1.2
+        const k=phone?.55:1
+        drift(node,k*28*sin(phase),full-originalHeight+k*7*cos(phase))
       })
     }
   }
