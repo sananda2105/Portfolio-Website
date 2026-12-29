@@ -93,6 +93,16 @@ for(let h=0;h<2;h++)symbol('fish'+h,()=>{
  end()
  }
 })
+ // Connected masses of foliage, with cuts following each crown.
+ for(let j=0;j<3;j++)symbol('grove'+j,()=>{
+  const green=['#17442f','#235737','#32653b'][j]
+  const light=['#32633b','#4e7a38','#779347'][j]
+  path('M-80 12 Q-92 -31 -47 -44 Q-23 -83 20 -54 Q52 -61 60 -24 Q95 6 52 31 Q39 70 -1 49 Q-51 73 -59 32Z',green)
+  for(let i=0;i<15;i++){
+   const a=i*.41, l=42+r()*26
+   cut(7*cos(a),5*sin(a),l*.6*cos(a+.34),l*.52*sin(a+.34),l*cos(a),l*.77*sin(a),2+5*r(),i%3?light:'#143e2e')
+  }
+ })
 s+='</defs>'
 }
 const fs=require('fs')
@@ -101,12 +111,15 @@ function print(m,t=false){
  const W=m?390:1440,k=m?.39:1
  const [hero,about,work,process,sea]=m&&t?[485,450,920,638,385]:m?[646,790,1430,940,560]:t?[930,840,1350,940,720]:[790,660,1030,660,575]
  const H=hero+about+work+process+sea,F=hero+about,T=F+work,O=T+process
- const L=m?[305,195,225,319,366,386,390,339,15]:[652,747,795,764,803,864,733,470,37]
- const R=m?[391,350,365,424,407,498,450,389,374]:[983,942,994,1066,1114,1215,1075,1266,1405]
+ const L=m?[278,219,245,306,349,371,374,336,15]:[688,712,746,789,826,799,684,456,37]
+ const R=m?[391,350,365,424,407,498,450,389,374]:[990,950,993,1066,1121,1133,1140,1240,1405]
  function bank(j,y){
   let a=j?R:L,u=y/hero*8,i=Math.floor(u),x
-  if(i<8)x=a[i]+(a[i+1]-a[i])*(1-cos(PI*(u-i)))*.5
-  else x=(j?W:0)+(j?-1:1)*k*(35+16*sin((y-hero)/(k*91))+8*sin((y-hero)/(k*32)))
+  if(i<8){
+   const v=u-i,p=a[Math.max(i-1,0)],q=a[i],b=a[i+1],c=i===7?q:a[i+2]
+   x=q+.5*v*((b-p)+v*((2*p-5*q+4*b-c)+v*(-p+3*q-3*b+c)))
+  }
+  else x=(j?W:0)+(j?-1:1)*k*(31+15*sin((y-hero)/(k*176)))
   if(y>O-200*k)x+=(j?1:-1)*((y-O+200*k)/(460*k))**2*340*k
   return x
  }
@@ -116,82 +129,91 @@ function print(m,t=false){
   const sign=j?-1:1
   function contour(a,b,offset){
    let d='M'+pt(bank(j,a)+offset,a)
-   for(let y=a+7;y<b;y+=7)d+='L'+pt(bank(j,y)+offset+r()*1.6,y)
+   for(let y=a+7;y<b;y+=7)d+='L'+pt(bank(j,y)+offset+r()*1.3,y)
    return d+'L'+pt(bank(j,b)+offset,b)
   }
-  path(contour(0,O+320*k,0)+'H'+(j?W+15:-15)+'V0Z','#082c20')
-  for(let a=0;a<O+160*k;a+=k*68){
-   let x=bank(j,a),dark=a>hero+110*k&&a<T
-   for(let l=0;l<2;l++)line(contour(a,a+(75+r()*123)*k,k*sign*(2+r()*28)),pick(['#317275','#32676b','#5c9692','#538984']),n(.6+r()*1.3))
-   const scale=k*(dark?.46:1)
-   for(let l=0;l<(dark?1:4);l++){
-    const q=pick(dark?[2,5,5]:[0,1,1,2,3,5,0,2,4]),f=scale*(.5+r()*.74)
-    use('grass'+q,x-sign*(l*30*k)+sign*8*k,a+r()*50*k+(!m&&!j&&a>hero*.84&&a<hero?49:0),-22*sign,sign*f,f)
+  for(const [offset,color] of [[0,'#416e44'],[10,'#1e492b'],[43,'#133c2b'],[92,'#082c20']]){
+   path(contour(0,O+320*k,-offset*k*sign)+'H'+(j?W+15:-15)+'V0Z',color)
+  }
+  for(let a=0;a<O+100*k;a+=k*152){
+   line(contour(a,a+(91+r()*100)*k,sign*k*(8+r()*12)),a<hero?'#7bafa0':'#386466',n(k*1.8))
+   if(a>hero+60*k && a<T-150*k && r()>.55)
+    use('grass5',bank(j,a),a,-22*sign,sign*k*.4,k*.4)
+  }
+  for(let layer=0;layer<2;layer++){
+   for(let a=0;a<hero*.99;a+=k*(55+r()*35)){
+    const size=k*(layer?.57:.84)*(.84+r()*.31)
+    const x=bank(j,a)-sign*k*(layer?18:65)
+    if((!j && a>hero*.79) || (j && a<hero*.13))continue
+    if(!j && (m ? x<192 && a<180 : x<682 && a<hero*.76))continue
+    use('grove'+(layer?pick([1,1,2]):0),x,a,r()*60,size)
    }
-   if(a>T-125*k&&r()>.56)use('reed',x,a,-sign*12,k*.97)
+  }
+  if(!j && !m){
+   for(let i=0;i<14;i++){
+    const y=hero*(.803+i*.012)
+    use('grove'+(i%3===0?1:0),bank(0,y),y-11,i*23,.52)
+   }
+  }
+  for(let a=T-55*k;a<O-35*k;a+=k*187){
+    use('grass2',bank(j,a)-sign*26*k,a,-25*sign,sign*k*.64,k*.64)
   }
  }
- const rush=m?'M345 -20 C168 161 458 246 387 536 S127 598 35 776':'M913 -40 C634 319 1455 494 621 709 S128 942 74 1113'
- for(let i=0;i<15;i++){
-  group(k*(i-8)*7,r()*38-12,0,1,t?m?.75:1.18:1)
-  s+='<path d="'+rush+'" fill="none" stroke="'+pick(['#aed5bb','#83bfb1','#dfd88e','#387276'])+'" stroke-width="'+n(.5+r()*1.6)+'" stroke-dasharray="'+n(r()*146+12)+' '+n(r()*210+35)+'"/>'
+ const rush=m?'M335 -20 C167 155 454 233 400 517 Q383 609 227 649':'M887 -40 C648 266 1387 420 669 720 Q612 759 522 789'
+ for(let i=0;i<5;i++){
+  group(k*(i-2)*12,r()*25-12,0,1,t?m?.75:1.18:1)
+  s+='<path d="'+rush+'" fill="none" stroke="'+(i===2?'#d3d8a5':'#84b8ab')+'" stroke-width="'+n(.8+r()*1.3)+'" stroke-dasharray="'+n(r()*133+32)+' '+n(r()*140+85)+'"/>'
   end()
  }
- if(!m)for(let i=0;i<16;i++)use('grass'+pick([0,1,1,2,3,5]),40*i,hero+22-i*3,39,.83)
- use('boat',m?351:944,hero*.32,-30,m?.48:.94)
+ use('boat',m?347:920,hero*.32,-30,m?.48:1.04)
  const ax=m?88:336,ay=hero+(m?45:245)
- for(let i=0;i<9;i++){
-  const x=ax+(r()-.5)*k*400
-  line('M'+pt(x,ay)+'C'+pt(m?-31:x+146*k,ay+315*k)+' '+pt(m?11:k*56,F-154*k)+' '+pt(m?16:186*k,F+95*k),'#367474',n(k*(1+r()*3)))
+ for(let i=0;i<2;i++){
+  const x=ax+(i?48:-32)*k
+  line('M'+pt(x,ay)+'C'+pt(m?-31:x+146*k,ay+315*k)+' '+pt(m?11:k*56,F-154*k)+' '+pt(m?16:114*k,F+52*k),'#326369',n(k*2))
  }
  if(!m){
- for(const [x,y,b] of [[275,-5,1.1],[107,90,.84],[545,41,.82],[150,382,1.35],[471,470,1.04],[276,512,.73],[101,590,.5],[1375,49,.62]]){
-  use('rings',x,hero+y,r()*360,b*.83);use('pad',x,hero+y,r()*360,b)
- }
- use('bud',590,hero+225,23,1.18);use('bud',98,hero+291,-22,.95)
- use('lotus',545,hero+22,14,.38)
+  for(const [x,y,b] of [[186,115,1.24],[122,349,.78],[365,454,1.06],[517,77,.61]])
+   use('pad',x,hero+y,r()*360,b)
+  use('bud',532,hero+122,18,.86)
  }else{
- use('pad',32,hero-16,35,.66);use('pad',137,hero+56,76,.65)
- use('bud',171,hero+39,13,.6)
- use('pad',379,F-57,96,.62);use('bud',345,F-46,-20,.49)
+  use('pad',51,hero+14,35,.66);use('pad',137,hero+56,76,.65)
  }
  use('rings',ax,ay,23,1.45*k)
  use('lotus',ax,ay,-6,m?.39:1.02)
- for(let j=0;j<(m?6:9);j++){
- const y=F-68*k+(work+20*k)*j/(m?6:9)
- const x=m?(j%2?26:W-28):W*.5+33*sin((y-F)*.012)
- for(let q=0;q<(m?2:3);q++){
- let px=x+(q-1)*(m?9:49),py=y+q*(m?54:31)
- let a=m?8*sin(j):cos(j*1.45)*21+q*5-5,f=m?.36:(q===1?.69:.37)
- use('fish'+(j%4===1&&q===0?1:0),px,py,a,f)
- for(let l=0;l<4;l++){
- const d=(l%2?1:-1)*(28+l*7)*f
- cut(px+d,py-117*f,px+d*2,py,px+d,py+76*f,.6+r(),l===2?'#6e9292':'#395d66')
- }
- }
- }
- if(!m)for(let i=0;i<7;i++)use('fish'+(i%5===0?1:0),891+i*54,T-200+sin(i*.82)*60,46-i*6,.48+.32*r())
+ // Small shoals separated by open water. Alternating margins on phones.
+ const school=m?[
+  [364,.01,5,.5],[25,.22,-5,.5],[26,.30,6,.39],
+  [364,.52,2,.51],[365,.61,-6,.41],[24,.86,-5,.51]
+ ]:[
+  [681,.02,-14,.86],[756,.115,-21,.58],[716,.243,12,1],
+  [659,.393,17,.66],[749,.469,-10,.92],[694,.59,-16,.56],
+  [753,.70,16,.81],[695,.836,9,.95],[1070,.79,48,.94],[965,.872,63,.66]
+ ]
+ school.forEach(([x,p,a,size],i)=>use('fish'+(i===(m?3:4)?1:0),x,F+work*p,a,size))
 
  function spit(x,y,len,w,ang){
  group(x,y,ang)
  path('M0 0Q'+pt(w,-len*.28)+' '+pt(w*.45,-len*.65)+'L0 '+(-len)+'Q'+pt(-w,-len*.45)+' 0 0','#684933')
- for(let i=-6;i<=8;i++){
-  let d=i*w*.115
-  cut(d*.2,-r()*len*.27,d*1.17,-len*.43,d*.15,-len*(.78+r()*.19),w*.092,pick([A,'#d4a463','#9d693d','#e2bd7d']))
+ for(let i=-5;i<=6;i++){
+  let d=i*w*.12
+  cut(d*.2,-r()*len*.27,d*1.17,-len*.43,d*.15,-len*(.78+r()*.19),w*.16,pick([A,'#d4a463','#9d693d','#e2bd7d']))
  }
- for(let i=0;i<5;i++)use('grass'+pick([0,1,2,5]),-w*.35,-len*(.24+r()*.39),-19,w/119)
- use('reed',0,-len*.35,-12,w/78)
+ for(let i=0;i<2;i++)use('grass'+pick([2,5]),-w*.35,-len*(.24+r()*.39),-19,w/119)
+ use('reed',0,-len*.35,-12,w/100)
  end()
  }
  if(!m){
- spit(696,T+274,299,74,-6);spit(762,T+470,238,60,-14);spit(684,T+626,247,52,10)
- spit(1346,T+185,342,65,13);spit(81,T+368,354,58,4)
- }else for(let i=0;i<5;i++)spit(i%2?388:3,T+145+i*(process-90)/5,170,29,i%2?-6:3)
+ spit(698,T+process*.5,process*.56,77,-7);spit(744,T+process*.91,process*.44,59,12)
+ 
+ }else for(let i=0;i<3;i++)spit(i%2?388:3,T+135+i*(process-100)/3,165,25,i%2?-6:3)
+ // Keep the approved ocean and its incoming currents deterministic.
+ seed=m?(t?384160507:2954910352):(t?4108252012:810377165)
  for(let i=-12;i<=12;i++){
  const sign=i>0?1:-1,x=m?(i>0?W:0):720
  const y=O+(r()-.5)*100*k,f=m?x-sign*14:720+i*11,start=T-90*k+r()*242*k
  const d='M'+pt(f,start)+'C'+pt(f-sign*64*k,T+254*k)+' '+pt(f+sign*67*k,y-230*k)+' '+pt(f,y-89*k)+' Q'+pt(f-sign*32*k,y+55*k)+' '+pt(x+sign*W*(.55+.04*Math.abs(i)),y+(138+11*Math.abs(i))*k)
- s+='<path fill="none" d="'+d+'" stroke="'+pick(['#6c9b9e','#659ba1','#a59168','#4b8fa8'])+'" stroke-width="'+n(.5+r()*1.45)+'" stroke-dasharray="87 29 194 74"/>'
+ const branch='<path fill="none" d="'+d+'" stroke="'+pick(['#6c9b9e','#659ba1','#a59168','#4b8fa8'])+'" stroke-width="'+n(.5+r()*1.45)+'" stroke-dasharray="87 29 194 74"/>'
+ if(i%2===0)s+=branch
  }
  // One open expanse. Long broken ridges run across the mouth of the river.
  const z=m?.58:1

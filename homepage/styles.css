@@ -131,7 +131,7 @@ body.has-print::before{background-image:none}
 /* Leave the lower waterline clear of Resurface. */
 @media(min-width:769px){footer{padding-bottom:calc(111*var(--u))}}
 .motion{
-  position:absolute;left:11.6em;top:calc(32*var(--u) - .05em);
+  position:absolute;left:12.55em;top:calc(32*var(--u) - .05em);
   width:1.65em;height:1.65em;border-radius:50%;
   background:#103929;color:var(--paper);border:1px solid currentColor
 }

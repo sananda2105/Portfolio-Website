@@ -25,14 +25,14 @@ function preparePrint(svg) {
   const petals = uses('petal').filter(node => node.closest('#lotus'))
   const rings = uses('rings').at(-1)
   const boat = uses('boat')[0]
-  const fish = [...uses('fish0'), ...uses('fish1')]
+  const fish = all('use[href^="#fish"]')
   const currents = all('path[stroke-dasharray]')
   const branches = currents.filter(path => path.parentNode === svg)
   const stream = currents.filter(path => path.parentNode !== svg)
   const crests = all('.swell')
   const pads = [...uses('pad'), ...uses('bud'), ...uses('lotus').slice(0,-1)]
   const ripples = uses('rings')
-  const plants = all('use[href^="#grass"],use[href="#reed"]').map(node => {
+  const plants = all('use[href^="#grove"],use[href^="#grass"],use[href="#reed"]').map(node => {
     const group = node.parentNode
     const outer = group.parentNode === svg ? group : group.parentNode
     const [x,y] = outer.getAttribute('transform').match(/-?[\d.]+/g).map(Number)
@@ -62,16 +62,16 @@ function preparePrint(svg) {
     // Pass a gust along each bank, with reeds bending from their roots.
     plants.forEach(({node,y,side,reed},i) => {
       if (!visible(y)) return
-      const gust = time*1.45-y*.009+side
-      const angle = (reed ? 5 : 7)*sin(gust) + 2*sin(time*2.1+i*.7)
+      const gust = time*.86-y*.006+side
+      const angle = (reed ? 4 : 3)*sin(gust) + .7*sin(time*1.2+i*.3)
       move(node, 'rotate('+angle.toFixed(2)+')')
     })
     shore.forEach(({node,y},i) => {
-      if (visible(y)) drift(node,(phone?1.4:4)*sin(time*1.4+i*.7),5*cos(time+i*.8))
+      if (visible(y)) drift(node,(phone?1.4:4)*sin(time*.87+i*.3),3*cos(time*.68+i*.25))
     })
     if (hero.bottom > -200) {
-      drift(boat,27*flow + 7*sin(time*1.35),63*flow + 17*sin(time*.85),9*flow + 5*sin(time*1.5))
-      stream.forEach((path,i) => path.setAttribute('stroke-dashoffset', -flow*(85+i*7)-time*(23+i*1.3)))
+      drift(boat,27*flow + 5*sin(time*.72),63*flow + 13*sin(time*.54),9*flow + 3*sin(time*.81))
+      stream.forEach((path,i) => path.setAttribute('stroke-dashoffset', -flow*(85+i*7)-time*(14+i*.85)))
     }
     if (about.top < height+290 && about.bottom > -180) {
       if (bloom !== previousBloom) {
@@ -85,23 +85,23 @@ function preparePrint(svg) {
       const travel = smooth((bloom-.16)/.84)
       const x = phone ? travel*477 : -146+165*travel
       const y = phone ? -65*travel : -38*sin(PI*bloom)
-      drift(flower,x+8*sin(time*.88),y+7*cos(time*1.12),-12+18*bloom+4*sin(time*.73))
-      pads.forEach((node,i) => drift(node,6*sin(time+i),7*cos(time*.91+i),6*sin(time*.83+i)))
+      drift(flower,x+6*sin(time*.58),y+5*cos(time*.61),-12+18*bloom+3*sin(time*.54))
+      pads.forEach((node,i) => drift(node,4*sin(time*.58+i*.5),5*cos(time*.61+i*.5),3*sin(time*.54+i*.5)))
       ripples.forEach((node,i) => {
-        const radius = (node===rings ? .72+.39*bloom : 1)+.084*sin(time*1.46+i)
-        move(node,`scale(${radius}) rotate(${time*(i%2?4:-3)})`)
+        const radius = (node===rings ? .72+.39*bloom : 1)+.055*sin(time*.92+i)
+        move(node,`scale(${radius}) rotate(${time*(i%2?2:-1.5)})`)
       })
     }
     if (work.top < height+210 && work.bottom > -190) {
       fish.forEach((node,i) => {
-        const phase = swim*18 + i*2.4 + time*(2.4 + i%3*.26)
+        const phase = swim*11 + time*1.48 - i*.86
         const glide = (swim-.5)*(phone?48:112)*(1+(i%4)*.12)
-        const distance = glide + (phone?23:38)*sin(time*(.78+i%5*.055)+i*1.4)
-        move(node,`translate(${6*sin(phase)} ${distance}) rotate(${8*cos(phase)} 0 30)`)
+        const distance = glide + (phone?17:29)*sin(time*.57-i*.55)
+        move(node,`translate(${4*sin(phase)} ${distance}) rotate(${5*cos(phase)} 0 30)`)
       })
     }
     if (delta.top < height+170 && delta.bottom > -400) {
-      branches.forEach((path,i) => path.setAttribute('stroke-dashoffset', -split*(140+i*4)-time*(19+i*.87)))
+      branches.forEach((path,i) => path.setAttribute('stroke-dashoffset', -split*(140+i*4)-time*(14+i*.67)))
     }
     if (ocean.top < height) {
       crests.forEach((node,i) => {
