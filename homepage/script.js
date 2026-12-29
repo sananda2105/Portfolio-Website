@@ -49,7 +49,7 @@ function preparePrint(svg) {
       banks.forEach(([node,base],i)=>{
         node.setAttribute('transform',base+' translate('+(phone?2:6)*sin(time*.5+i)+' 0)')
       })
-      drift(boat,4*sin(time*.56),11*sin(time*.72)-flow*65,3*sin(time*.81))
+      drift(boat,4*sin(time*.56),11*sin(time*.72)-flow*(phone?24:65),3*sin(time*.81))
     }
     if(pool.top<h+300 && pool.bottom>-260){
       const progress=smooth((h-pool.top+100)/Math.min(h*.78,pool.height))

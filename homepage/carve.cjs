@@ -14,7 +14,7 @@ function print(m,t=false){
  const W=m?390:1440
  const [hero,about,work,process,sea]={
   wide:[1070,835,1140,790,615],tablet:[1110,930,1260,940,740],
-  phone:[603,927,1440,995,560],compact:[489,565,960,684,410]
+  phone:[603,892,1440,995,560],compact:[489,543,960,684,410]
  }[file]
  const F=hero+about,T=F+work,O=T+process,H=O+sea
  const group=(name,x,y,k=1,a=0)=>s+='<g class="'+name+'" transform="translate('+pt(x,y)+') rotate('+a+') scale('+k+')">'
@@ -32,7 +32,7 @@ function print(m,t=false){
   path(d,color);end()
  }
  end()
- group('skiff',m?321:994,hero*.808,m?.58:1,31)
+ group('skiff',m?347:994,hero*(m?.689:.808),m?.49:1,m?26:31)
  s+='<g class="boat">'
  for(const side of [-1,1]){
    cut(side*7,19,side*13,62,side*27,117,2.6,'#4b8390')
@@ -55,7 +55,7 @@ function print(m,t=false){
  oval(0,0,171,171,'#efa72c')
  end();end()
  // One abstract hilsa in the outer margin of the project index.
- group('school',m?369:1332,F+(m?72:573),m?.18:.88,-6)
+ group('school',m?369:1340,F+(m?72:653),m?.18:.8,-6)
  s+='<g class="fish">'
  path('M0 -278Q-144 -346 -217 -543Q-34 -480 0 -360Q57 -510 208 -537Q134 -343 0 -278','#ef9948')
  path('M0 -335Q-416 24 0 427Q398 24 0 -335','#f9e9c6')
@@ -73,7 +73,7 @@ function print(m,t=false){
    path('M0 0 Q'+pt(island*1.6,h*.27)+' '+pt(island*.55,h*.49)+' Q'+pt(island*.16,h*.67)+' '+pt(island*1.18,h*.91)+' Q'+pt(-island*.16,h*.65)+' '+pt(island*.32,h*.44)+' Q'+pt(island*.66,h*.25)+' 0 0',sign===1?'#dc9942':'#77964d')
    if(!m)for(let i=0;i<4;i++){
     const x=i*18+42
-    const d='M'+pt(x,-45)+' Q'+pt(x+104,h*.26)+' '+pt(x,h*.55)+' Q'+pt(x-127,h*.94)+' '+pt(845,h+60+i*23)
+    const d='M'+pt(x,-45)+' Q'+pt(x+104,h*.26)+' '+pt(x,h*.55)+' Q'+pt(x-68,h*1.025)+' '+pt(845,h+60+i*23)
     s+='<path d="'+d+'" fill="none" stroke="#62989e" stroke-width="1.6" stroke-dasharray="157 43 102 65"/>'
    }
    end()
