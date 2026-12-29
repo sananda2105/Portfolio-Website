@@ -28,6 +28,7 @@ function preparePrint(svg) {
   const petals = all('.petal')
   const seedHead = poolArt.querySelector('ellipse')
   const school = svg.querySelector('.school')
+  svg.insertBefore(school,poolArt)
   school.removeAttribute('transform')
   const model = school.querySelector('.fish')
   // Offsets along and across the current keep the swimmers in loose formation.
@@ -82,7 +83,7 @@ function preparePrint(svg) {
         node.setAttribute('transform',base+' translate('+(phone?4:8)*sway+' 0)')
       })
     }
-    if(pool.top > -(phone?230:1100)/u){
+    if(pool.top > -(phone?230:1100)/u || !seedHead.hasAttribute('transform')){
       // Turn the bow downstream. At contact it rests just at the petal tips.
       const x0=phone?347:994, y0=origin*(phone?.689:.808)
       const x1=phone?305:1000, y1=flowerY-(phone?62:190)
@@ -96,12 +97,20 @@ function preparePrint(svg) {
       })
       const sway=sin(time*.92)
       const flowerX=x1+(phone?38:332)*bloom
-      poolArt.setAttribute('transform',`translate(${flowerX+(phone?2:9)*sway} ${flowerY+(phone?0:75)*bloom}) rotate(${-20*(1-bloom)+3*sway}) scale(${phone?.212:1})`)
-      seedHead.setAttribute('transform',`scale(${.28+.72*bloom})`)
+      poolArt.setAttribute('transform',`translate(${flowerX+(phone?2:9)*sway} ${flowerY+(phone?0:75)*bloom}) rotate(${-5*(1-bloom)+3*sway}) scale(${phone?.212:1})`)
+      seedHead.setAttribute('transform',`scale(${bloom})`)
       petals.forEach((petal,i)=>{
         const k=smooth((bloom-(i%2)*.14)/.86)
         const breath=sin(time*1.35+i*PI/4)
-        petal.setAttribute('transform',`rotate(${23*(1-k)+2*breath}) scale(${.14+.86*k} ${.20+.80*k+.014*breath})`)
+        // Three outer petals cup the bud. The inner whorl unfolds from its base.
+        const folded=1-k
+        const angle=-144+45*i
+        const cup=i>=3 && i<=5
+        const reach=cup ? (i===4?.38:.31) : 0
+        const spread=cup ? .27 : 0
+        const tilt=(i-4)*19
+        petal.parentNode.setAttribute('transform',`translate(0 ${112*folded}) rotate(${tilt*folded+angle*k+2*breath})`)
+        petal.setAttribute('transform',`scale(${spread*folded+k} ${reach*folded+k*(1+.016*breath)})`)
       })
     }
     // The shoal emerges from under the bloom, then turns out of the reading area.
