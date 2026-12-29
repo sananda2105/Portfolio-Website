@@ -1,4 +1,4 @@
-// Generate static, resolution-independent block-print plates. Not shipped as runtime code.
+// Generate resolution-independent block-print plates. Not shipped as runtime code.
 let seed=2211
 function r(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
 const {sin,cos,PI}=Math, n=x=>Math.round(x*10)/10, pt=(x,y)=>n(x)+' '+n(y), pick=a=>a[Math.floor(r()*a.length)]
@@ -190,30 +190,37 @@ function print(m,t=false){
  for(let i=-12;i<=12;i++){
  const sign=i>0?1:-1,x=m?(i>0?W:0):720
  const y=O+(r()-.5)*100*k,f=m?x-sign*14:720+i*11,start=T-90*k+r()*242*k
- const d='M'+pt(f,start)+'C'+pt(f-sign*64*k,T+254*k)+' '+pt(f+sign*67*k,y-230*k)+' '+pt(f,y-89*k)+' Q'+pt(f-sign*32*k,y+55*k)+' '+pt(x+sign*W*.68,y+156*k)
+ const d='M'+pt(f,start)+'C'+pt(f-sign*64*k,T+254*k)+' '+pt(f+sign*67*k,y-230*k)+' '+pt(f,y-89*k)+' Q'+pt(f-sign*32*k,y+55*k)+' '+pt(x+sign*W*(.55+.04*Math.abs(i)),y+(138+11*Math.abs(i))*k)
  s+='<path fill="none" d="'+d+'" stroke="'+pick(['#6c9b9e','#659ba1','#a59168','#4b8fa8'])+'" stroke-width="'+n(.5+r()*1.45)+'" stroke-dasharray="87 29 194 74"/>'
  }
- for(let j=0;j<2;j++){
- group(j?W:0,H,0,j?-1:1,1)
- const z=W/1440
- for(let i=0;i<43;i++){
- const a=i/43,low=-sea*(1-a)*.83,len=W*(m?.087+.57*a**7:.18+.49*a*a*a)
- cut(-8,low+sin(i*.33)*24,len*.45,low-80*z,len,low+54*z,1+r()*2.9,pick(['#4b8fa8','#2c657f','#82afbc','#235878']))
- }
- for(let i=0;i<5;i++){
- group((j?6:12)*z,-(i*(m?57:85)+66+(j?25:0))*z,0,z*(m?.91-i*.125:1-i*.08+sin(i*4+j)*.09))
- for(let j=0;j<15;j++){
- const d=j*5
- path('M-30 '+d+' Q124 '+(d-6)+' 202 '+(d-74)+' T350 '+(d-78)+' Q299 '+(d-96)+' 215 '+(d-72)+' T-30 '+(d+5),pick(['#397a92','#4b8fa8','#27627c']))
- }
- for(let j=0;j<14;j++){
- let d=j*2
- cut(92,-10+d,242,-142+d,334,-89+d,1+r()*3.7,'#cfe4ec')
- }
- for(let j=0;j<75;j++)oval(210+r()*120,-110+r()*48,r()*3,1+r()*2,'#cfe4ec')
- end()
- }
- end()
+ // One open expanse. Long broken ridges run across the mouth of the river.
+ const z=m?.58:1
+ for(let i=0;i<4;i++){
+  const water=['#185173','#246783','#1b5574','#113e59'][i]
+  const ridge=x=>{
+   const u=x/W
+   const shelf=m?8:65
+   return H-z*(78-24*i+12*sin(u*9+1.7*i)+7*sin(u*19+i)+shelf*(1-u)**4+19*u*u)
+  }
+  s+='<g class="swell">'
+  let d='M-60 '+n(ridge(-60))
+  for(let x=-56;x<W+65;x+=4)d+='L'+pt(x,ridge(x)+r()*z*2)
+  path(d+'V'+(H+48)+'H-60Z',water)
+  for(let l=0;l<5;l++){
+   for(let x=-52;x<W+55;){
+    const len=z*(26+134*r()), y=z*(l*5.5+r()*5)
+    cut(x,ridge(x)+y,x+len*.5,ridge(x+len*.5)+y+z*(r()*6-5),x+len,ridge(x+len)+y,z*(1.5+4*r()),pick(l<2?['#83bac8','#cfe4ec','#a6cdd5']:['#4485a0','#306887','#73a7b8']))
+    x+=len+z*(r()*26-14)
+   }
+  }
+  for(let j=0;j<(m?5:9);j++){
+   const a=W*r()
+   for(let q=0;q<20;q++){
+    const x=a+z*r()*65
+    oval(x,ridge(x)-z*r()*r()*10,z*(.5+r()*2.4),z*(.5+r()*1.4),'#cfe4ec')
+   }
+  }
+  end()
  }
  s+='</svg>'
  const file=m&&t?'compact':m?'phone':t?'tablet':'wide'
