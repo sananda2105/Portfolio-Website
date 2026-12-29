@@ -124,18 +124,3 @@ body.has-print::before{background-image:none}
   article h2{font-size:calc(23*var(--u))}
   footer{padding-bottom:calc(51*var(--u))}
 }
-
-/* Offset outline impression, confined to the moving display words. */
-.poster-word{
-  position:relative;display:inline-block;vertical-align:baseline;
-  line-height:inherit;transform-origin:left 70%;white-space:nowrap
-}
-.poster-trace{
-  position:absolute;inset:0;pointer-events:none;user-select:none;
-  transform:translate(var(--trace-x),var(--trace-y));
-  opacity:var(--trace-weight,0)
-}
-.poster-trace::before{
-  content:attr(data-ink);-webkit-text-stroke:.014em currentColor;
-  -webkit-text-fill-color:transparent
-}
