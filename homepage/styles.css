@@ -122,3 +122,8 @@ footer div{gap:1.9em}
   article h2{font-size:calc(21*var(--u))}
   footer{padding-bottom:calc(43*var(--u))}
 }
+
+/* Keep the original plate in place until its interactive copy is ready. */
+.river-print{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:-1}
+.river-print svg{display:block;width:100%;height:auto}
+body.has-print::before{background-image:none}
