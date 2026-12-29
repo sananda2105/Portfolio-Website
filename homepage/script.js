@@ -22,13 +22,34 @@ function preparePrint(svg) {
   const all = selector => Array.from(svg.querySelectorAll(selector))
   const [hero,about,work,process,contact] = ['top','about','work','process','contact'].map(id=>document.getElementById(id))
   const banks = all('.bank').map(node=>[node,node.getAttribute('transform')])
-  const boat = svg.querySelector('.boat')
-  const wake = Array.from(boat.children).slice(0,4)
-  const lotus = svg.querySelector('.lotus')
+  const skiff = svg.querySelector('.skiff')
+  const wake = Array.from(skiff.querySelector('.boat').children).slice(0,4)
+  const poolArt = svg.querySelector('.pool')
   const petals = all('.petal')
-  const fish = svg.querySelector('.fish')
-  const seedHead = lotus.querySelector('ellipse')
-  const [tail,,,fin] = fish.children
+  const seedHead = poolArt.querySelector('ellipse')
+  const school = svg.querySelector('.school')
+  school.removeAttribute('transform')
+  const model = school.querySelector('.fish')
+  // Offsets along and across the current keep the swimmers in loose formation.
+  const formation = phone
+    ? [[0,0,.068], [63,32,.051], [107,-15,.065], [164,28,.047], [214,-5,.055]]
+    : [[0,0,.282], [155,102,.19], [274,-86,.23], [395,44,.16], [518,-35,.208]]
+  const swimmers = formation.map(([lag,lane,size],i)=>{
+    const body = i ? model.cloneNode(true) : model
+    if(i) school.appendChild(body)
+    const [tail,,,fin] = body.children
+    return {body,tail,fin,lag,lane,size}
+  })
+  const estuary = svg.querySelector('.delta')
+  const make = name=>document.createElementNS(svg.namespaceURI,name)
+  const reveal = make('clipPath')
+  reveal.id = 'delta-front'
+  const front = make('circle')
+  front.setAttribute('cx',phone?170:740)
+  front.setAttribute('cy','0')
+  reveal.appendChild(front)
+  estuary.querySelector('defs').appendChild(reveal)
+  estuary.setAttribute('clip-path','url(#delta-front)')
   const streams = all('.delta .current')
   const crests = all('.swell')
   const {sin,cos,PI} = Math
@@ -46,47 +67,74 @@ function preparePrint(svg) {
       svg.setAttribute('viewBox',`0 0 ${width} ${full}`)
       lastHeight = full
     }
-    if(top.bottom>-120){
-      const flow = unit(-top.top/top.height)
-      const current=sin(time*.82)
+    // Measure all cues in print coordinates so the timeline also works in reverse.
+    const u = width/top.width
+    const view = h*u, scroll = -top.top*u, origin = top.height*u
+    const workY = (index.top-top.top)*u, mouth = (delta.top-top.top)*u
+    const flowerY = origin+(phone?10:330)
+    const arrival = Math.max(origin*.32,flowerY-view*.68)
+    const opened = Math.min(arrival+view*.54,flowerY-view*.115)
+    const sail = smooth(scroll/arrival)
+    const bloom = smooth((scroll-arrival)/(opened-arrival))
+    if(top.bottom>-40){
       banks.forEach(([node,base],i)=>{
-        const sway=i===0 ? sin(time*.72+1) : current
+        const sway=i===0 ? sin(time*.72+1) : sin(time*.82)
         node.setAttribute('transform',base+' translate('+(phone?4:8)*sway+' 0)')
       })
-      // Move along the canoe's local heading and fan the wake out behind it.
-      const travel=(phone?38:65)*sin(time*.76)+(phone?24:56)*flow
-      drift(boat,5*sin(time*1.25),-travel,5*sin(time*1.21))
+    }
+    if(pool.top > -(phone?230:1100)/u){
+      // Turn the bow downstream. At contact it rests just at the petal tips.
+      const x0=phone?347:994, y0=origin*(phone?.689:.808)
+      const x1=phone?305:1000, y1=flowerY-(phone?62:190)
+      const bend=phone?5:46
+      const x=x0+(x1-x0)*sail-bend*sin(PI*sail)
+      const heading=Math.atan2(x0-x1+bend*PI*cos(PI*sail),y1-y0)*180/PI
+      skiff.setAttribute('transform',`translate(${x} ${y0+(y1-y0)*sail+cos(time*1.6)*(phone?1:4)}) rotate(${180+heading+2*sin(time)}) scale(${phone?.49:1})`)
       wake.forEach((line,i)=>{
         const wave=sin(time*2.7-(i%2)*1.5)
-        line.setAttribute('transform',`translate(0 20) scale(${1+.24*wave} ${1+.19*wave}) translate(0 -20)`)
+        line.setAttribute('transform',`translate(0 20) scale(${1+.18*wave} ${(1+.14*wave)*(1-.72*sail)}) translate(0 -20)`)
       })
-    }
-    if(pool.top<h+300 && pool.bottom>-260){
-      // Begin on the first scroll if the flower is already visible on load.
-      const start=Math.max(0,top.height-h)
-      const duration=Math.min(top.height*.66,h*.84)
-      const progress=smooth((-top.top-start)/duration)
-      // Translate in page units even inside the small phone artwork.
-      const travel=(phone?125/.225:351)*(1-progress)
       const sway=sin(time*.92)
-      drift(lotus,-travel+11*sway,11*cos(time*.96),-20*(1-progress)+3*sway)
-      const centre=.34+.66*progress
-      seedHead.setAttribute('transform',`scale(${centre})`)
+      const flowerX=x1+(phone?38:332)*bloom
+      poolArt.setAttribute('transform',`translate(${flowerX+(phone?2:9)*sway} ${flowerY+(phone?0:75)*bloom}) rotate(${-20*(1-bloom)+3*sway}) scale(${phone?.212:1})`)
+      seedHead.setAttribute('transform',`scale(${.28+.72*bloom})`)
       petals.forEach((petal,i)=>{
-        const k=smooth((progress-(i%2)*.1)/.9)
+        const k=smooth((bloom-(i%2)*.14)/.86)
         const breath=sin(time*1.35+i*PI/4)
-        petal.setAttribute('transform',`rotate(${23*(1-k)+2.1*breath}) scale(${.24+.76*k} ${.31+.69*k+.016*breath})`)
+        petal.setAttribute('transform',`rotate(${23*(1-k)+2*breath}) scale(${.14+.86*k} ${.20+.80*k+.014*breath})`)
       })
     }
-    if(index.top<h+150 && index.bottom>-140){
-      const swim=unit((h-index.top)/(h+index.height))
-      const beat=time*2.35+swim*6
-      drift(fish,12*sin(beat*.5), (swim-.5)*178+41*sin(time*.82),3.5*sin(beat-.8))
-      tail.setAttribute('transform',`rotate(${13*sin(beat)} 0 -310)`)
-      fin.setAttribute('transform',`rotate(${9*sin(beat+1)} -28 104)`)
+    // The shoal emerges from under the bloom, then turns out of the reading area.
+    const start = Math.max(opened,workY-view-(phone?210:280))
+    const finish = Math.max(start+120,mouth-view*.87)
+    const swimEnd=phone ? Math.min(finish,workY+140-view*.22) : finish
+    const pass=unit((scroll-start)/(swimEnd-start))
+    school.style.display = pass>0 && pass<1 ? '' : 'none'
+    if(pass>0 && pass<1){
+      const first=phone?workY-285:workY-240
+      const last=phone?workY+390:mouth+510
+      swimmers.forEach(({body,tail,fin,lag,lane,size},i)=>{
+        const y=first+(last-first)*pass-lag
+        const beat=time*(3.6+i*.17)+pass*18+i*1.7
+        const entry=smooth((y-first)/(phone?115:255))
+        const exit=smooth(phone?(y-workY-66)/100:(y-mouth+360)/225)
+        const arc=(y-workY)/(phone?83:167)
+        const spread=phone?smooth((y-workY+45)/65):1
+        const x=phone?378-47*spread+lane*spread+2*sin(beat*.4)
+          :1250+lane+51*sin(arc)+9*sin(beat*.45)
+        const turn=phone?25*spread: -17*cos(arc)
+        const scale=size*entry*(phone?.52+.48*spread:1)
+        body.setAttribute('transform',`translate(${x+(phone?142:390)*exit} ${y}) rotate(${turn-76*exit+4*sin(beat)}) scale(${scale})`)
+        tail.setAttribute('transform',`rotate(${16*sin(beat)} 0 -310)`)
+        fin.setAttribute('transform',`rotate(${10*sin(beat+1)} -28 104)`)
+      })
     }
+    // Uncover the branching banks from upstream to downstream, without moving text.
+    const revealStart=phone ? Math.max(finish,mouth-view*.77) : finish
+    const tideIn=smooth((scroll-revealStart)/Math.min(view*(phone?.43:.74),delta.height*u*.92))
+    front.setAttribute('r',String((phone?920:1260)*tideIn))
     if(delta.top<h+120 && delta.bottom>-320){
-      streams.forEach((node,i)=>node.setAttribute('stroke-dashoffset',-time*(25+i*.75)-unit((h-delta.top)/(h+delta.height))*160))
+      streams.forEach(node=>node.setAttribute('stroke-dashoffset',-time*25-tideIn*160))
     }
     if(sea.top<h){
       const tide=unit((h-sea.top)/Math.min(h,sea.height))
@@ -123,6 +171,9 @@ function schedule() {
   cancelAnimationFrame(pending)
   lastFrame = 0
   if (update && !paused && !document.hidden) pending = requestAnimationFrame(tick)
+  // Pausing restores the complete static print at every scroll position.
+  document.body.classList.toggle('has-print', Boolean(update) && !paused)
+  plate.hidden = paused
   toggle.hidden = !update
   toggle.title = paused ? 'Play background motion' : 'Pause background motion'
   toggle.setAttribute('aria-label',toggle.title)
@@ -153,10 +204,9 @@ async function syncPrint() {
     const svg = new DOMParser().parseFromString(data, 'image/svg+xml').documentElement
     if (svg.localName !== 'svg') return
     const paint = preparePrint(svg)
-    if (!paused) paint(clock)
+    paint(clock)
     plate.replaceChildren(svg)
     document.body.prepend(plate)
-    document.body.classList.add('has-print')
     update = paint
     schedule()
   } catch {
