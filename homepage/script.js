@@ -23,9 +23,12 @@ function preparePrint(svg) {
   const [hero,about,work,process,contact] = ['top','about','work','process','contact'].map(id=>document.getElementById(id))
   const banks = all('.bank').map(node=>[node,node.getAttribute('transform')])
   const boat = svg.querySelector('.boat')
+  const wake = Array.from(boat.children).slice(0,4)
   const lotus = svg.querySelector('.lotus')
   const petals = all('.petal')
   const fish = svg.querySelector('.fish')
+  const seedHead = lotus.querySelector('ellipse')
+  const [tail,,,fin] = fish.children
   const streams = all('.delta path[stroke-dasharray]')
   const islands = all('.delta path:not([stroke-dasharray])')
   const crests = all('.swell')
@@ -46,27 +49,46 @@ function preparePrint(svg) {
     }
     if(top.bottom>-120){
       const flow = unit(-top.top/top.height)
+      const current=sin(time*.82)
       banks.forEach(([node,base],i)=>{
-        node.setAttribute('transform',base+' translate('+(phone?2:6)*sin(time*.5+i)+' 0)')
+        const sway=i===0 ? sin(time*.72+1) : current
+        node.setAttribute('transform',base+' translate('+(phone?4:8)*sway+' 0)')
       })
-      drift(boat,4*sin(time*.56),11*sin(time*.72)-flow*(phone?24:65),3*sin(time*.81))
+      // Move along the canoe's local heading and fan the wake out behind it.
+      const travel=(phone?38:65)*sin(time*.76)+(phone?24:56)*flow
+      drift(boat,5*sin(time*1.25),-travel,5*sin(time*1.21))
+      wake.forEach((line,i)=>{
+        const wave=sin(time*2.7-(i%2)*1.5)
+        line.setAttribute('transform',`translate(0 20) scale(${1+.24*wave} ${1+.19*wave}) translate(0 -20)`)
+      })
     }
     if(pool.top<h+300 && pool.bottom>-260){
-      const progress=smooth((h-pool.top+100)/Math.min(h*.78,pool.height))
-      const right=phone?42:92
-      drift(lotus,-right*(1-progress)+4*sin(time*.58),6*cos(time*.61),-12*(1-progress)+1.6*sin(time*.5))
+      // Begin on the first scroll if the flower is already visible on load.
+      const start=Math.max(0,top.height-h)
+      const duration=Math.min(top.height*.66,h*.84)
+      const progress=smooth((-top.top-start)/duration)
+      // Translate in page units even inside the small phone artwork.
+      const travel=(phone?125/.225:351)*(1-progress)
+      const sway=sin(time*.92)
+      drift(lotus,-travel+11*sway,11*cos(time*.96),-20*(1-progress)+3*sway)
+      const centre=.34+.66*progress
+      seedHead.setAttribute('transform',`scale(${centre})`)
       petals.forEach((petal,i)=>{
-        const k=smooth((progress-i*.018)/.86)
-        petal.setAttribute('transform',`rotate(${8*(1-k)+1.2*sin(time*.8+i*PI/4)}) scale(${.44+.56*k} ${.61+.39*k})`)
+        const k=smooth((progress-(i%2)*.1)/.9)
+        const breath=sin(time*1.35+i*PI/4)
+        petal.setAttribute('transform',`rotate(${23*(1-k)+2.1*breath}) scale(${.24+.76*k} ${.31+.69*k+.016*breath})`)
       })
     }
     if(index.top<h+150 && index.bottom>-140){
       const swim=unit((h-index.top)/(h+index.height))
-      drift(fish,9*sin(time*.53), (swim-.5)*108+19*sin(time*.62),3*cos(time*.72))
+      const beat=time*2.35+swim*6
+      drift(fish,12*sin(beat*.5), (swim-.5)*178+41*sin(time*.82),3.5*sin(beat-.8))
+      tail.setAttribute('transform',`rotate(${13*sin(beat)} 0 -310)`)
+      fin.setAttribute('transform',`rotate(${9*sin(beat+1)} -28 104)`)
     }
     if(delta.top<h+120 && delta.bottom>-320){
-      streams.forEach((node,i)=>node.setAttribute('stroke-dashoffset',-time*(13+i*.75)-unit((h-delta.top)/(h+delta.height))*160))
-      islands.forEach((node,i)=>drift(node,3*sin(time*.58+i),4*cos(time*.5+i)))
+      streams.forEach((node,i)=>node.setAttribute('stroke-dashoffset',-time*(25+i*.75)-unit((h-delta.top)/(h+delta.height))*160))
+      islands.forEach((node,i)=>drift(node,(phone?5:9)*sin(time*.94+i),9*cos(time*.81+i)))
     }
     if(sea.top<h){
       const tide=unit((h-sea.top)/Math.min(h,sea.height))
@@ -88,11 +110,11 @@ toggle.className = 'motion'
 toggle.type = 'button'
 toggle.hidden = true
 document.querySelector('header').append(toggle)
-let source, update, pending, lastFrame, clock = 0, paused = false
+let source, update, pending, lastFrame, clock = 0, paused = reduced.matches
 function tick(now) {
   pending = 0
   if (!update || document.hidden || paused) return
-  if (!lastFrame || now-lastFrame >= 1000/30-1) {
+  if (!lastFrame || now-lastFrame >= 1000/60-1) {
     if (lastFrame) clock += Math.min(64,now-lastFrame)/1000
     lastFrame = now
     update(clock)
@@ -117,7 +139,7 @@ document.addEventListener('visibilitychange',schedule)
 async function syncPrint() {
   const css = getComputedStyle(document.body).getPropertyValue('--print')
   const path = css.match(/url\(["']?([^"')]+)/)?.[1]
-  const url = !reduced.matches && path ? new URL(path, location.href).href : null
+  const url = path ? new URL(path, location.href).href : null
   if (source === url) return schedule()
   source = url
   update = null
@@ -133,7 +155,7 @@ async function syncPrint() {
     const svg = new DOMParser().parseFromString(data, 'image/svg+xml').documentElement
     if (svg.localName !== 'svg') return
     const paint = preparePrint(svg)
-    paint(clock)
+    if (!paused) paint(clock)
     plate.replaceChildren(svg)
     document.body.prepend(plate)
     document.body.classList.add('has-print')
@@ -145,5 +167,8 @@ async function syncPrint() {
 }
 window.addEventListener('resize', syncPrint)
 window.addEventListener('pageshow', syncPrint)
-reduced.addEventListener('change', syncPrint)
+reduced.addEventListener('change', () => {
+  paused = reduced.matches
+  schedule()
+})
 syncPrint()
