@@ -126,7 +126,7 @@ function print(m,t=false){
    const scale=k*(dark?.46:1)
    for(let l=0;l<(dark?1:4);l++){
     const q=pick(dark?[2,5,5]:[0,1,1,2,3,5,0,2,4]),f=scale*(.5+r()*.74)
-    use('grass'+q,x-sign*(l*30*k)+sign*8*k,a+r()*50*k,-22*sign,sign*f,f)
+    use('grass'+q,x-sign*(l*30*k)+sign*8*k,a+r()*50*k+(!m&&!j&&a>hero*.84&&a<hero?49:0),-22*sign,sign*f,f)
    }
    if(a>T-125*k&&r()>.56)use('reed',x,a,-sign*12,k*.97)
   }
@@ -137,7 +137,7 @@ function print(m,t=false){
   s+='<path d="'+rush+'" fill="none" stroke="'+pick(['#aed5bb','#83bfb1','#dfd88e','#387276'])+'" stroke-width="'+n(.5+r()*1.6)+'" stroke-dasharray="'+n(r()*146+12)+' '+n(r()*210+35)+'"/>'
   end()
  }
- if(!m)for(let i=0;i<16;i++)use('grass'+pick([0,1,1,2,3,5]),40*i,hero-7-i*4,39,.83)
+ if(!m)for(let i=0;i<16;i++)use('grass'+pick([0,1,1,2,3,5]),40*i,hero+22-i*3,39,.83)
  use('boat',m?351:944,hero*.32,-30,m?.48:.94)
  const ax=m?88:336,ay=hero+(m?45:245)
  for(let i=0;i<9;i++){
@@ -159,7 +159,7 @@ function print(m,t=false){
  use('lotus',ax,ay,-6,m?.39:1.02)
  for(let j=0;j<(m?6:9);j++){
  const y=F-68*k+(work+20*k)*j/(m?6:9)
- const x=m?(j%2?26:W-28):W*.5+42*sin((y-F)*.012)
+ const x=m?(j%2?26:W-28):W*.5+33*sin((y-F)*.012)
  for(let q=0;q<(m?2:3);q++){
  let px=x+(q-1)*(m?9:49),py=y+q*(m?54:31)
  let a=m?8*sin(j):cos(j*1.45)*21+q*5-5,f=m?.36:(q===1?.69:.37)
@@ -197,11 +197,11 @@ function print(m,t=false){
  group(j?W:0,H,0,j?-1:1,1)
  const z=W/1440
  for(let i=0;i<43;i++){
- const a=i/43,low=-sea*(1-a)*.83,len=W*(.18+.49*a*a*a)
+ const a=i/43,low=-sea*(1-a)*.83,len=W*(m?.087+.57*a**7:.18+.49*a*a*a)
  cut(-8,low+sin(i*.33)*24,len*.45,low-80*z,len,low+54*z,1+r()*2.9,pick(['#4b8fa8','#2c657f','#82afbc','#235878']))
  }
  for(let i=0;i<5;i++){
- group((j?6:12)*z,-(i*85+66+(j?25:0))*z,0,z*(1-i*.08+sin(i*4+j)*.09))
+ group((j?6:12)*z,-(i*(m?57:85)+66+(j?25:0))*z,0,z*(m?.91-i*.125:1-i*.08+sin(i*4+j)*.09))
  for(let j=0;j<15;j++){
  const d=j*5
  path('M-30 '+d+' Q124 '+(d-6)+' 202 '+(d-74)+' T350 '+(d-78)+' Q299 '+(d-96)+' 215 '+(d-72)+' T-30 '+(d+5),pick(['#397a92','#4b8fa8','#27627c']))
