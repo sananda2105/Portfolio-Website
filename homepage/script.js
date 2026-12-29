@@ -156,6 +156,69 @@ function preparePrint(svg) {
   }
 }
 
+// Keep the original text in flow. Only the ink moves, never the line boxes.
+function posterType() {
+  const titles = ['h1 em','#about h2','.work-title h2'].map(selector=>{
+    const title = document.querySelector(selector)
+    const original = [...title.childNodes]
+    const words = []
+    const lines = original.flatMap(node=>{
+      if(node.nodeType !== Node.TEXT_NODE) return [node]
+      return node.textContent.split(/(\s+)/).map(text=>{
+        if(!text.trim()) return text
+        const word=document.createElement('span')
+        word.className='poster-word'
+        word.textContent=text
+        const echo=document.createElement('span')
+        echo.className='poster-trace'
+        echo.setAttribute('aria-hidden','true')
+        echo.dataset.ink=text
+        word.append(echo)
+        words.push(word)
+        return word
+      })
+    })
+    return {title,original,words,lines,previous:-1}
+  })
+  let active=false
+  function enable(play){
+    if(active===play) return
+    active=play
+    for(const item of titles){
+      item.title.replaceChildren(...(play?item.lines:item.original))
+      item.previous=-1
+    }
+  }
+  function paint(h){
+    if(!active) return
+    const boxes=titles.map(item=>item.title.getBoundingClientRect())
+    titles.forEach(({words,previous},scene)=>{
+      const box=boxes[scene]
+      // The italic phrase expands as it leaves. Other titles lock together on entry.
+      const cue=scene ? (box.top/h-.53)/.48 : window.scrollY/Math.max(1,box.top+window.scrollY)
+      const progress=Math.round(Math.min(1,Math.max(0,cue))*1000)/1000
+      if(progress===previous) return
+      titles[scene].previous=progress
+      words.forEach((word,i)=>{
+        const t=Math.max(0,(progress-i*.07)/(1-i*.07))
+        const k=t*t*(3-2*t)
+        const last=i===words.length-1
+        const side=last?1:-1
+        const x=scene===0 ? (last?.95:.18) : last?.44:.04
+        const y=scene===0 ? side*.055 : last?-.23:-.1
+        const turn=scene===0 ? side*5 : side*(scene===1?7:4)
+        const stretch=scene===0 ? .16 : last?.35:.48
+        word.style.transform=k ? `translate(${x*k}em,${y*k}em) rotate(${turn*k}deg) scale(${1-.17*k},${1+stretch*k})` : ''
+        word.style.setProperty('--trace-x',`${side*.12*k}em`)
+        word.style.setProperty('--trace-y',`${-.15*k}em`)
+        word.style.setProperty('--trace-weight',String(Math.min(.72,k*1.6)))
+      })
+    })
+  }
+  return {enable,paint}
+}
+const lettering=posterType()
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const plate = document.createElement('div')
 plate.className = 'river-print'
@@ -172,6 +235,7 @@ function tick(now) {
   if (!lastFrame || now-lastFrame >= 1000/60-1) {
     if (lastFrame) clock += Math.min(64,now-lastFrame)/1000
     lastFrame = now
+    lettering.paint(document.documentElement.clientHeight)
     update(clock)
   }
   pending = requestAnimationFrame(tick)
@@ -182,9 +246,10 @@ function schedule() {
   if (update && !paused && !document.hidden) pending = requestAnimationFrame(tick)
   // Pausing restores the complete static print at every scroll position.
   document.body.classList.toggle('has-print', Boolean(update) && !paused)
+  lettering.enable(Boolean(update) && !paused)
   plate.hidden = paused
   toggle.hidden = !update
-  toggle.title = paused ? 'Play background motion' : 'Pause background motion'
+  toggle.title = paused ? 'Play motion' : 'Pause motion'
   toggle.setAttribute('aria-label',toggle.title)
   toggle.classList.toggle('paused',paused)
 }
