@@ -104,7 +104,7 @@ body.has-print::before{background-image:none}
   article h2{font-size:calc(30*var(--u));margin-bottom:.35em}
   #process{gap:1.1em;padding-right:11%}
   #process>p,#process h2{width:100%}
-  #process h2{font-size:calc(41*var(--u))}
+  #process h2{max-width:70%;font-size:calc(41*var(--u))}
   ol{grid-template-columns:100%;gap:1.36em}
   strong{font-size:1.31em}
   ol li{padding-left:2em}

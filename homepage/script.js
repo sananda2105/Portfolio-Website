@@ -29,8 +29,7 @@ function preparePrint(svg) {
   const fish = svg.querySelector('.fish')
   const seedHead = lotus.querySelector('ellipse')
   const [tail,,,fin] = fish.children
-  const streams = all('.delta path[stroke-dasharray]')
-  const islands = all('.delta path:not([stroke-dasharray])')
+  const streams = all('.delta .current')
   const crests = all('.swell')
   const {sin,cos,PI} = Math
   const unit = x=>Math.min(1,Math.max(0,x))
@@ -88,7 +87,6 @@ function preparePrint(svg) {
     }
     if(delta.top<h+120 && delta.bottom>-320){
       streams.forEach((node,i)=>node.setAttribute('stroke-dashoffset',-time*(25+i*.75)-unit((h-delta.top)/(h+delta.height))*160))
-      islands.forEach((node,i)=>drift(node,(phone?5:9)*sin(time*.94+i),9*cos(time*.81+i)))
     }
     if(sea.top<h){
       const tide=unit((h-sea.top)/Math.min(h,sea.height))

@@ -63,21 +63,30 @@ function print(m,t=false){
  path('M-28 104 Q-93 13 -264 -10 Q-194 122 -28 104','#f07758')
  oval(-60,257,23,23,'#073c50')
  end();end()
- // Sparse distributaries between the columns fan out at the mouth.
- group('delta',m?391:720,T)
- for(const sign of [-1,1]){
-   if(m && sign===1)continue
-   s+='<g transform="scale('+sign+' 1)">'
-   const h=process
-   const island=m?30:96
-   path('M0 0 Q'+pt(island*1.6,h*.27)+' '+pt(island*.55,h*.49)+' Q'+pt(island*.16,h*.67)+' '+pt(island*1.18,h*.91)+' Q'+pt(-island*.16,h*.65)+' '+pt(island*.32,h*.44)+' Q'+pt(island*.66,h*.25)+' 0 0',sign===1?'#dc9942':'#77964d')
-   if(!m)for(let i=0;i<4;i++){
-    const x=i*18+42
-    const d='M'+pt(x,-45)+' Q'+pt(x+104,h*.26)+' '+pt(x,h*.55)+' Q'+pt(x-68,h*1.025)+' '+pt(845,h+60+i*23)
-    s+='<path d="'+d+'" fill="none" stroke="#62989e" stroke-width="1.6" stroke-dasharray="157 43 102 65"/>'
-   }
-   end()
- }
+ // One floodplain, cut by a widening trunk and smaller tidal channels.
+ // The same artwork tucks into the margin of the heading on narrow screens.
+ const ratio=m?(t?.144:.176):process/790
+ group('delta',m?358:720,T+(m?(t?-18:-16):0),ratio,m?28:0)
+ const water='#033a50', moss='#90a744', reed='#527f40', sand='#e4a34c'
+ const shore='M890 -105 C619 -138 524 -75 385 9 C278 73 149 4 45 58 C-75 119 -128 203 -90 328 C-57 438 -144 462 -113 570 C-95 635 -126 700 -160 743 Q-135 742 -108 717 C-79 734 -92 765 -69 776 C-17 779 -26 741 3 749 Q54 800 84 765 Q111 721 154 732 C138 645 92 606 118 518 C139 412 31 393 59 296 C99 164 301 273 425 208 C567 133 745 258 890 155Z'
+ s+='<defs><clipPath id="estuary"><path d="'+shore+'"/></clipPath></defs>'
+ path(shore,moss)
+ s+='<g clip-path="url(#estuary)">'
+ path('M848 -56 C488 -114 527 128 244 121 S-94 190 -15 398 Q37 516 -102 552 L-70 809 H330 L350 302 L900 218Z',reed)
+ path('M525 37 C426 92 385 169 238 155 Q379 188 525 37 M-7 406 Q-58 516 -180 514 L-166 405Z','#b6bd48')
+ path('M-190 731 Q-50 668 -90 552 C-31 624 4 594 77 541 Q64 646 164 640 L205 816 H-190Z',sand)
+ path('M-112 722 Q-52 689 -59 628 Q-27 647 6 614 Q2 681 -28 729Z M34 714 Q90 624 54 586 Q122 622 135 689Z',moss)
+ end()
+ // The channel widens towards the sea. The forks share their upstream endpoints.
+ path('M890 -55 C629 -105 517 58 402 86 C280 116 194 53 73 124 C-24 181 -50 233 -23 321 C19 457 -112 465 -63 608 Q-38 695 -155 790 L-76 820 C28 672 -35 675 -24 564 C-16 482 67 436 12 313 C-34 209 74 108 228 125 C410 146 439 113 540 54 Q705 -43 890 -12Z',water)
+ path('M378 91 C257 137 283 185 127 178 Q54 180 -11 249 L-5 292 Q59 187 147 199 C270 216 312 107 378 103Z',water)
+ path('M-8 345 C-35 425 -107 425 -152 507 L-139 562 C-92 423 -21 457 7 390Z',water)
+ path('M3 429 C18 521 111 485 71 613 Q52 679 184 763 L210 721 C69 649 116 617 115 546 C114 467 44 495 17 395Z',water)
+ path('M-26 519 C-62 650 66 591 -17 812 L63 811 C106 621 -36 610 -9 506Z',water)
+ path('M-58 574 Q-81 634 -156 650 L-155 672 Q-71 644 -44 599Z M-6 598 Q30 555 85 536 L91 548 Q44 561 9 625Z M26 665 Q95 700 94 793 L122 789 Q122 711 30 649Z',water)
+ // A few drifting reflections on the main watercourse.
+ const route='M802 -43 C577 -48 526 95 353 104 S201 81 91 128 C-8 172 -32 247 -6 318 C38 446 -74 491 -44 591 Q-19 693 -114 784'
+ s+='<path class="current" d="'+route+'" fill="none" stroke="#73b2b4" stroke-linecap="round" stroke-width="3.6" stroke-dasharray="45 300 16 192"/>'
  end()
  seed=m?(t?2240609471:4007656100):(t?1272765760:1591097521)
  // One open expanse. Long broken ridges run across the mouth of the river.
