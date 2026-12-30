@@ -361,39 +361,24 @@ function projectArc(){
   const controls=catalog.querySelector('.browse')
   const [back,next]=controls.querySelectorAll('button')
   const count=cards.length
-  // The current doubles as a five-stop progress indicator.
-  const trail=document.createElementNS('http://www.w3.org/2000/svg','svg')
-  trail.setAttribute('class','project-trail')
-  trail.setAttribute('viewBox','0 0 420 72')
-  trail.setAttribute('aria-hidden','true')
-  const curve='M20 22 C85 22 120 49 210 49 S335 22 400 22'
-  trail.innerHTML=`<path d="${curve}" stroke="#6995a2" fill="none" stroke-width="2"/>
-    <path class="completed" d="${curve}" stroke="#f9be60" fill="none" stroke-width="3" pathLength="1" stroke-dasharray="1 1"/>`
-  const progressPath=trail.querySelector('.completed')
-  const total=progressPath.getTotalLength()
-  const markers=cards.map((card,i)=>{
-    const at=progressPath.getPointAtLength(total*i/(count-1))
-    const mark=document.createElementNS(trail.namespaceURI,'g')
-    mark.setAttribute('transform',`translate(${at.x} ${at.y})`)
-    mark.innerHTML=`<circle r="17"/><text y="5" text-anchor="middle">0${i+1}</text>`
-    trail.append(mark)
-    return mark
-  })
-  controls.insertBefore(trail,next)
+  // One turn of the carousel. A second harmonic bends the projected orbit
+  // like a river, while depth sets the size and stacking order of each cover.
   let position=0, target=0, frame=0, drag=null, suppress=false, width
   const narrow=matchMedia('(max-width:768px)')
-  const stride=()=>narrow.matches?1.105:1.17
+  const stride=()=>narrow.matches?.72:1.02
   narrow.addEventListener('change',render)
   function render(){
-    progressPath.setAttribute('stroke-dashoffset',1-position/(count-1))
-    markers.forEach((marker,i)=>{
-      marker.classList.toggle('reached',i<=position+.02)
-      marker.classList.toggle('here',i===Math.round(position))
-    })
     cards.forEach((card,i)=>{
-      const d=i-position
-      const tilt=d*(narrow.matches?7:11)
-      card.style.transform=`translate(${d*stride()*100}%,${d*d*11}%) rotate(${tilt}deg)`
+      const phase=(i-position)*2*Math.PI/count
+      const side=Math.sin(phase)
+      const depth=(1-Math.cos(phase))/2
+      const x=side*(narrow.matches?77:117)
+      const y=side*(narrow.matches?8:10)+Math.sin(phase*2)*6-depth*19
+      const scale=1-.53*depth**.68
+      const turn=side*(narrow.matches?26:32)
+      card.style.zIndex=Math.round(100-depth*90)
+      card.style.transform=`translate(${x}%,${y}%) perspective(1100px) rotateY(${-turn}deg) rotateZ(${side*5}deg) scale(${scale})`
+      card.style.setProperty('--shade',depth*.63)
     })
   }
   function select(){
@@ -415,7 +400,7 @@ function projectArc(){
     const from=position,start=performance.now()
     function settle(now){
       const t=instant || reduced.matches?1:Math.min(1,Math.max(0,(now-start)/540))
-      position=target+(from-target)*(1-t)**3
+      position=from+(target-from)*t*t*(3-2*t)
       render()
       if(t<1) frame=requestAnimationFrame(settle)
     }
@@ -470,7 +455,7 @@ function projectArc(){
     const card=e.target.closest('article')
     if(!card || card.classList.contains('selected')) return
     e.preventDefault()
-    go(cards.indexOf(card))
+    go(cards.indexOf(card),true)
   })
   track.addEventListener('focusin',e=>{
     const i=cards.indexOf(e.target.closest('article'))
@@ -531,8 +516,8 @@ function projectArc(){
       animate(index,reset)
     }
   }
-  function go(index){
-    const i=Math.max(0,Math.min(count-1,target+Math.sign(Math.round(index)-target)))
+  function go(index,direct=false){
+    const i=Math.max(0,Math.min(count-1,direct?index:target+Math.sign(Math.round(index)-target)))
     manual=true
     window.scrollTo(0,startY+i*step)
     syncGallery()
