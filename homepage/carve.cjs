@@ -13,8 +13,8 @@ function print(m,t=false){
  const file=m?(t?'compact':'phone'):(t?'tablet':'wide')
  const W=m?390:1440
  const [hero,about,work,process,sea]={
-  wide:[1070,835,1140,790,615],tablet:[1110,930,1260,940,740],
-  phone:[603,892,1440,995,560],compact:[489,543,960,684,410]
+  wide:[1070,835,1000,790,615],tablet:[1110,930,1090,940,740],
+  phone:[603,892,780,995,560],compact:[489,543,695,684,410]
  }[file]
  const F=hero+about,T=F+work,O=T+process,H=O+sea
  const group=(name,x,y,k=1,a=0)=>s+='<g class="'+name+'" transform="translate('+pt(x,y)+') rotate('+a+') scale('+k+')">'
@@ -34,7 +34,7 @@ function print(m,t=false){
    [[332,704],[382,798],[370,874],[373,945]],
    [[373,945],[375,1030],[364,F*603/hero-25],[334,F*603/hero+55]],
    [[334,F*603/hero+55],[310,F*603/hero+119],[375,F*603/hero+119],[372,F*603/hero+222]],
-   [[372,F*603/hero+222],[365,F*603/hero+455],[383,T*603/hero-295],[368,T*603/hero+20]]
+   [[372,F*603/hero+222],[365,F*603/hero+355],[383,T*603/hero-208],[368,T*603/hero+20]]
  ]:[
    [[847,-36],[916,229],[1460,450],[1016,764]],
    [[1016,764],[794,921],[684,1078],[920,1300]],

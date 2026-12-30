@@ -351,3 +351,106 @@ reduced.addEventListener('change', () => {
   schedule()
 })
 syncPrint()
+
+// A continuous carousel. Signed distance from the active card determines
+// position and tangent, so wrapping happens beyond the edges of the viewport.
+function projectArc(){
+  const catalog=document.querySelector('.catalog')
+  const track=catalog.querySelector('.track')
+  const cards=Array.from(track.children)
+  const controls=catalog.querySelector('.browse')
+  const [back,next]=controls.querySelectorAll('button')
+  const count=cards.length
+  const wrap=d=>d-count*Math.round(d/count)
+  let position=0, target=0, frame=0, drag=null, suppress=false, width
+  function render(){
+    cards.forEach((card,i)=>{
+      const d=wrap(i-position)
+      const tilt=d*11
+      card.style.transform=`translate(${d*117}%,${d*d*11}%) rotate(${tilt}deg)`
+    })
+  }
+  function select(){
+    const active=((target%count)+count)%count
+    cards.forEach((card,i)=>{
+      card.classList.toggle('selected',i===active)
+      const link=card.querySelector('a')
+      link.tabIndex=i===active?0:-1
+      link.setAttribute('aria-label','View case study: '+card.querySelector('h2').textContent)
+    })
+    controls.querySelector('span').textContent=String(active+1).padStart(2,'0')+' / '+String(count).padStart(2,'0')
+  }
+  function go(index){
+    cancelAnimationFrame(frame)
+    target=Math.round(index)
+    select()
+    const from=position,start=performance.now()
+    function settle(now){
+      const t=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/460))
+      position=target+(from-target)*(1-t)**3
+      render()
+      if(t<1) frame=requestAnimationFrame(settle)
+    }
+    settle(start)
+  }
+  back.onclick=()=>go(target-1)
+  next.onclick=()=>go(target+1)
+  catalog.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return
+    e.preventDefault()
+    go(target+(e.key==='ArrowLeft'?-1:1))
+    if(track.contains(e.target)) track.querySelector('.selected a').focus({preventScroll:true})
+  })
+  track.addEventListener('dragstart',e=>e.preventDefault())
+  track.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary || e.button!==0) return
+    suppress=false
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,time:e.timeStamp,speed:0,active:false}
+    width=cards[0].offsetWidth*1.17
+  })
+  track.addEventListener('pointermove',e=>{
+    if(!drag || drag.id!==e.pointerId) return
+    const dx=e.clientX-drag.x
+    if(!drag.active){
+      if(Math.abs(dx)<7 || Math.abs(dx)<Math.abs(e.clientY-drag.y)) return
+      drag.active=true
+      drag.origin=position
+      cancelAnimationFrame(frame)
+      track.setPointerCapture(e.pointerId)
+      track.classList.add('dragging')
+    }
+    const velocity=(drag.last-e.clientX)/width/Math.max(8,e.timeStamp-drag.time)
+    drag.speed=.4*drag.speed+.6*velocity
+    drag.last=e.clientX
+    drag.time=e.timeStamp
+    position=drag.origin-dx/width
+    render()
+  })
+  function release(e){
+    if(!drag || drag.id!==e.pointerId) return
+    if(drag.active){
+      suppress=true
+      track.classList.remove('dragging')
+      const speed=e.type==='pointerup' && e.timeStamp-drag.time<100?drag.speed:0
+      go(position+Math.max(-1,Math.min(1,speed*145)))
+    }
+    drag=null
+  }
+  for(const event of ['pointerup','pointercancel','lostpointercapture']) track.addEventListener(event,release)
+  track.addEventListener('click',e=>{
+    if(suppress && e.detail){e.preventDefault();return}
+    const card=e.target.closest('article')
+    if(!card || card.classList.contains('selected')) return
+    e.preventDefault()
+    go(target+wrap(cards.indexOf(card)-target))
+  })
+  track.addEventListener('focusin',e=>{
+    const i=cards.indexOf(e.target.closest('article'))
+    if(i>=0 && wrap(i-target)!==0) go(target+wrap(i-target))
+  })
+  catalog.classList.add('ready')
+  controls.hidden=false
+  select()
+  render()
+}
+projectArc()
