@@ -185,3 +185,15 @@ article:nth-child(5) .cover{object-position:center 24%;height:41%}
   .cover{height:41%}
   article:nth-child(5) .cover{height:36%}
 }
+
+body::before{background-position:center var(--river-shift,0px)}
+#work:has(.work-pin){display:block;position:relative;overflow-anchor:none}
+#work:has(.work-pin)::after{content:"";display:block;height:var(--travel)}
+.work-pin{display:flex;flex-direction:column;justify-content:center;min-height:calc(var(--work)*var(--u));position:sticky;gap:inherit}
+.browse button:disabled{opacity:.32;cursor:default;pointer-events:none}
+@media(min-aspect-ratio: 3/2) and (min-width:769px){
+  .work-pin{gap:2svh}
+  .work-title h2{font-size:min(5.75cqw,8svh)}
+  .catalog{--card:min(31cqw,max(324px,48svh))}
+}
+.river-print svg{transform:translateY(var(--river-shift,0px))}

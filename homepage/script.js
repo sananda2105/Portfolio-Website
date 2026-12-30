@@ -81,15 +81,15 @@ function preparePrint(svg) {
   return time=>{
     const h = document.documentElement.clientHeight
     const [top,pool,index,delta,sea] = [hero,about,work,process,contact].map(el=>el.getBoundingClientRect())
-    const full = Math.round((sea.bottom-top.top)*width/top.width)
+    const full = Math.round((sea.bottom-top.top-galleryDistance)*width/top.width)
     if(full !== lastHeight){
       svg.setAttribute('viewBox',`0 0 ${width} ${full}`)
       lastHeight = full
     }
     // Measure all cues in print coordinates so the timeline also works in reverse.
     const u = width/top.width
-    const view = h*u, scroll = -top.top*u, origin = top.height*u
-    const workY = (index.top-top.top)*u, mouth = (delta.top-top.top)*u
+    const view = h*u, scroll = (-top.top-galleryOffset)*u, origin = top.height*u
+    const workY = (index.top-top.top)*u, mouth = (delta.top-top.top-galleryDistance)*u
     const flowerY = origin+(phone?39:322)
     const arrival = Math.max(origin*.32,flowerY-view*.68)
     const opened = Math.min(arrival+view*.54,flowerY-view*.115)
@@ -99,7 +99,7 @@ function preparePrint(svg) {
     let flowX=0,flowY=0
     if(delta.top>0){
       light.forEach((run,i)=>{
-        const phase=time*(.63+.08*i)+i*1.6+scroll/(phone?94:286)
+        const phase=time*(.63+.08*i)+galleryOffset*.003+i*1.6+scroll/(phone?94:286)
         const depth=unit(scroll/mouth)
         const k=phone?.36:1
         const dx=k*(8*sin(phase)+i*4*depth),dy=k*(10*cos(phase)+depth*(i-1)*62)
@@ -159,7 +159,7 @@ function preparePrint(svg) {
     const start = Math.max(opened,workY-view-(phone?235:280))
     const finish = Math.max(start+120,mouth-view*.87)
     const swimEnd=Math.max(start+120,mouth-view*.53)
-    const pass=unit((scroll-start)/(swimEnd-start))
+    const pass=unit((scroll-start+galleryOffset*u*.32)/(swimEnd-start+galleryDistance*u*.32))
     school.style.display = pass>0 && pass<1 ? '' : 'none'
     if(pass>0 && pass<1){
       const lagMax=swimmers[swimmers.length-1].lag
@@ -287,6 +287,7 @@ function touchWater(event){
 window.addEventListener('pointermove',touchWater,{passive:true})
 window.addEventListener('pointerdown',touchWater,{passive:true})
 
+let galleryDistance=0, galleryOffset=0
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const plate = document.createElement('div')
 plate.className = 'river-print'
@@ -352,8 +353,7 @@ reduced.addEventListener('change', () => {
 })
 syncPrint()
 
-// A continuous carousel. Signed distance from the active card determines
-// position and tangent, so wrapping happens beyond the edges of the viewport.
+// Signed distance from the selected card sets its height and angle.
 function projectArc(){
   const catalog=document.querySelector('.catalog')
   const track=catalog.querySelector('.track')
@@ -361,20 +361,21 @@ function projectArc(){
   const controls=catalog.querySelector('.browse')
   const [back,next]=controls.querySelectorAll('button')
   const count=cards.length
-  const wrap=d=>d-count*Math.round(d/count)
   let position=0, target=0, frame=0, drag=null, suppress=false, width
   const narrow=matchMedia('(max-width:768px)')
   const stride=()=>narrow.matches?1.105:1.17
   narrow.addEventListener('change',render)
   function render(){
     cards.forEach((card,i)=>{
-      const d=wrap(i-position)
+      const d=i-position
       const tilt=d*(narrow.matches?7:11)
       card.style.transform=`translate(${d*stride()*100}%,${d*d*11}%) rotate(${tilt}deg)`
     })
   }
   function select(){
-    const active=((target%count)+count)%count
+    const active=target
+    back.disabled=active===0
+    next.disabled=active===count-1
     cards.forEach((card,i)=>{
       card.classList.toggle('selected',i===active)
       const link=card.querySelector('a')
@@ -383,13 +384,13 @@ function projectArc(){
     })
     controls.querySelector('span').textContent=String(active+1).padStart(2,'0')+' / '+String(count).padStart(2,'0')
   }
-  function go(index){
+  function animate(index,instant=false){
     cancelAnimationFrame(frame)
     target=Math.round(index)
     select()
     const from=position,start=performance.now()
     function settle(now){
-      const t=reduced.matches?1:Math.min(1,Math.max(0,(now-start)/460))
+      const t=instant || reduced.matches?1:Math.min(1,Math.max(0,(now-start)/540))
       position=target+(from-target)*(1-t)**3
       render()
       if(t<1) frame=requestAnimationFrame(settle)
@@ -426,7 +427,7 @@ function projectArc(){
     drag.speed=.4*drag.speed+.6*velocity
     drag.last=e.clientX
     drag.time=e.timeStamp
-    position=drag.origin-dx/width
+    position=Math.min(count-1,Math.max(0,drag.origin-dx/width))
     render()
   })
   function release(e){
@@ -445,15 +446,86 @@ function projectArc(){
     const card=e.target.closest('article')
     if(!card || card.classList.contains('selected')) return
     e.preventDefault()
-    go(target+wrap(cards.indexOf(card)-target))
+    go(cards.indexOf(card))
   })
   track.addEventListener('focusin',e=>{
     const i=cards.indexOf(e.target.closest('article'))
-    if(i>=0 && wrap(i-target)!==0) go(target+wrap(i-target))
+    if(i>=0 && i!==target) go(i)
   })
   catalog.classList.add('ready')
   controls.hidden=false
-  select()
-  render()
+  // Map native scroll distance to five stops. The extra distance is consumed
+  // by the sticky gallery, keeping the SVG and downstream sections aligned.
+  const work=document.querySelector('#work')
+  const pin=document.createElement('div')
+  pin.className='work-pin'
+  pin.append(...work.children)
+  work.append(pin)
+  let startY=0,step=0,lastY=0,hold=0,manual=false
+  function measure(){
+    const h=document.documentElement.clientHeight
+    const top=Math.min(48,(h-pin.offsetHeight)/2)
+    step=Math.round(Math.min(375,Math.max(210,h*.37)))
+    startY=work.getBoundingClientRect().top+scrollY-top
+    galleryDistance=step*(count-1)
+    pin.style.top=top+'px'
+    work.style.setProperty('--travel',galleryDistance+'px')
+    lastY=scrollY
+    syncGallery(true)
+  }
+  function syncGallery(reset=false){
+    let y=window.scrollY
+    const end=startY+galleryDistance
+    const now=performance.now()
+    // Keep a wheel burst or a long swipe from running through several cards.
+    // Direct navigation, focus changes and restored history can jump freely.
+    if(!reset && !manual && !reduced.matches && y!==lastY){
+      const down=y>lastY
+      const stop=startY+target*step
+      let limit=y
+      if(down && lastY<startY-1 && y>startY) limit=startY
+      else if(!down && lastY>end+1 && y<end) limit=end
+      else if(lastY>=startY-1 && lastY<=end+1){
+        const locked=now<hold
+        if(down && (target<count-1 || locked)) limit=Math.min(y,stop+(locked?0:step))
+        if(!down && (target>0 || locked)) limit=Math.max(y,stop-(locked?0:step))
+      }
+      if(Math.abs(limit-y)>1){
+        window.scrollTo(0,limit)
+        y=window.scrollY
+      }
+    }
+    lastY=y
+    const advance=Math.min(galleryDistance,Math.max(0,y-startY))
+    galleryOffset=advance
+
+    document.body.style.setProperty('--river-shift',advance+'px')
+    if(drag?.active) return
+    const index=Math.round(advance/step)
+    if(reset || index!==target){
+      hold=reset?0:now+640
+      animate(index,reset)
+    }
+  }
+  function go(index){
+    const i=Math.max(0,Math.min(count-1,target+Math.sign(Math.round(index)-target)))
+    manual=true
+    window.scrollTo(0,startY+i*step)
+    syncGallery()
+    manual=false
+    if(i===target && position!==target) animate(i)
+  }
+  window.addEventListener('scroll',()=>syncGallery(),{passive:true})
+  document.addEventListener('click',event=>{
+    if(event.target.closest('a[href^="#"]')){
+      manual=true
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{syncGallery(true);manual=false}))
+    }
+  })
+  window.addEventListener('pageshow',measure)
+  window.addEventListener('resize',measure)
+  new ResizeObserver(measure).observe(pin)
+  document.fonts.ready.then(measure)
+  measure()
 }
 projectArc()
