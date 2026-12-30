@@ -489,20 +489,29 @@ function projectArc(){
     work.append(stop)
     return stop
   })
-  let startY=0,step=0,rest
+  let startY=0,step=0,rest,viewportWidth=0,viewportHeight=0,pinned=false
+  const viewport=()=>parseFloat(getComputedStyle(pin,'::before').height) || document.documentElement.clientHeight
   function measure(){
     // The small viewport stays stable as the browser toolbar slides away.
-    const h=parseFloat(getComputedStyle(pin,'::before').height) || document.documentElement.clientHeight
+    const h=viewport()
+    const w=pin.offsetWidth
+    const keep=pinned && (w!==viewportWidth || h!==viewportHeight)
+    viewportWidth=w
+    viewportHeight=h
     const top=(h-pin.offsetHeight)/2
     step=Math.round(Math.min(520,Math.max(310,h*.55)))
     startY=work.getBoundingClientRect().top+scrollY-top
     galleryDistance=step*(count-1)
     stops.forEach((stop,i)=>stop.style.top=(i*step-top)+'px')
     pin.style.top=top+'px'
+    work.style.scrollMarginTop=top+'px'
     work.style.setProperty('--travel',galleryDistance+'px')
+    if(keep) window.scrollTo(0,startY+target*step)
     syncGallery(true)
   }
   function syncGallery(reset=false){
+    if(!reset && pin.offsetWidth!==viewportWidth) return
+    pinned=scrollY>=startY-2 && scrollY<=startY+galleryDistance+2
     const advance=Math.min(galleryDistance,Math.max(0,scrollY-startY))
     if(!reset && advance===galleryOffset) return
     galleryOffset=advance
@@ -523,10 +532,34 @@ function projectArc(){
     glide(i)
   }
   window.addEventListener('scroll',()=>syncGallery(),{passive:true})
+  // A rapid wheel burst can cross multiple native snap points on desktop.
+  // Cap only the excess. Touch, keyboard, zoom and normal scroll stay native.
+  let wheelTime=-Infinity,wheelDir=0,boundary,stopTime=0
+  window.addEventListener('wheel',event=>{
+    if(reduced.matches || event.ctrlKey || !event.cancelable || !event.deltaY) return
+    const dir=Math.sign(event.deltaY)
+    const y=scrollY
+    const now=performance.now()
+    const end=startY+galleryDistance
+    if(dir!==wheelDir || now-wheelTime>190 || boundary===undefined || (stopTime && now-stopTime>720)){
+      stopTime=0
+      const from=(y-startY)/step
+      const i=dir>0?Math.floor(from+.01)+1:Math.ceil(from-.01)-1
+      boundary=dir>0?(y>=end-2?undefined:Math.max(startY,startY+i*step))
+                    :(y<=startY+2?undefined:Math.min(end,startY+i*step))
+    }
+    wheelTime=now
+    wheelDir=dir
+    const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?viewportHeight:1)
+    if(boundary===undefined || (y+delta-boundary)*dir<0) return
+    event.preventDefault()
+    if(!stopTime) stopTime=now
+    if((boundary-y)*dir>1) window.scrollTo(0,boundary)
+  },{passive:false})
   window.addEventListener('pageshow',measure)
   new ResizeObserver(measure).observe(pin)
   window.addEventListener('resize',()=>{
-    if(pin.style.top!==(parseFloat(getComputedStyle(pin,'::before').height)-pin.offsetHeight)/2+'px') measure()
+    if(pin.offsetWidth!==viewportWidth || viewport()!==viewportHeight) measure()
   })
   document.fonts.ready.then(measure)
   measure()
