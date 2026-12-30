@@ -125,7 +125,7 @@ body.has-print::before{background-image:none}
 /* A single arc of illustrated project covers. The non-scripted layout scrolls natively. */
 #work{padding:0;justify-content:center;gap:calc(40*var(--u))}
 .work-title{padding-inline-start:var(--edge)}
-.catalog{--card:31cqw;--height:calc(var(--card)*1.31);position:relative}
+.catalog{--card:31cqw;--height:calc(var(--card)*1.15);position:relative}
 .track{display:flex;gap:1em;overflow-x:auto;padding:1em;scroll-snap-type:x mandatory}
 .catalog article{
   --stock:#f4eddd;--type:#112753;
@@ -140,10 +140,15 @@ body.has-print::before{background-image:none}
 .catalog article:nth-child(3){--stock:#cac9ff;--type:#15235b}
 .catalog article:nth-child(4){--stock:#ffb399;--type:#501d16}
 .catalog article:nth-child(5){--stock:#ffdb98;--type:#472b20}
-.cover{display:block;flex:none;width:100%;height:43%;object-fit:cover;border-radius:.45em;pointer-events:none}
+.cover{display:block;flex:none;width:100%;height:46%;object-fit:cover;border-radius:.45em;pointer-events:none}
 article:nth-child(2) .cover{object-position:center 36%}
-article:nth-child(3) .cover{object-fit:contain;background:#e7e5ff}
-article:nth-child(5) .cover{object-position:center 24%;height:36%}
+article:first-child .cover{object-fit:contain;background:#ebe6da}
+article:nth-child(3) .cover{background:#e7e5ff;display:flex;align-items:center;justify-content:space-evenly;overflow:hidden}
+.sound-wave{width:21%;height:60%;fill:none;stroke:#322f8a;stroke-width:4;stroke-linecap:round}
+.sound-wave:last-child{transform:scaleX(-1)}
+.cover img{height:100%;width:36%;object-fit:contain}
+#work .catalog .label{max-width:none;letter-spacing:-.01em}
+article:nth-child(5) .cover{object-position:center 24%;height:41%}
 .catalog article>div{padding:0 .61em}
 .catalog article>div:last-child{display:flex;flex:auto;flex-direction:column;justify-content:space-between}
 .catalog article .label{font-size:.82em;color:inherit;margin-top:1.25em}
@@ -165,7 +170,7 @@ article:nth-child(5) .cover{object-position:center 24%;height:36%}
 .browse span{font-variant-numeric:tabular-nums;font-size:.89em;letter-spacing:.04em}
 @media(max-width:1100px){.catalog{--card:35cqw}}
 @media(max-width:768px){
-  .catalog{--card:65cqw;--height:calc(var(--card)*1.41)}
+  .catalog{--card:65cqw;--height:calc(var(--card)*1.24)}
   #work{gap:calc(22*var(--u))}
   .catalog article{font-size:calc(var(--card)*.044)}
   .catalog article h2{font-size:2em}
@@ -173,10 +178,10 @@ article:nth-child(5) .cover{object-position:center 24%;height:36%}
   .browse:not([hidden]){margin-top:calc(var(--card)*-.22)}
 }
 @media(max-width:500px){
-  .catalog{--card:74cqw;--height:calc(var(--card)*1.5)}
+  .catalog{--card:74cqw;--height:calc(var(--card)*1.34)}
   .catalog article{font-size:calc(var(--card)*.047)}
-  .catalog article .label{font-size:.8em}
+  .catalog article .label{font-size:.78em}
   .catalog article:nth-child(4) h2,.catalog article:nth-child(5) h2{font-size:1.51em}
-  .cover{height:40%}
-  article:nth-child(5) .cover{height:32%}
+  .cover{height:41%}
+  article:nth-child(5) .cover{height:36%}
 }

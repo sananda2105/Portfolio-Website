@@ -363,11 +363,14 @@ function projectArc(){
   const count=cards.length
   const wrap=d=>d-count*Math.round(d/count)
   let position=0, target=0, frame=0, drag=null, suppress=false, width
+  const narrow=matchMedia('(max-width:768px)')
+  const stride=()=>narrow.matches?1.105:1.17
+  narrow.addEventListener('change',render)
   function render(){
     cards.forEach((card,i)=>{
       const d=wrap(i-position)
-      const tilt=d*11
-      card.style.transform=`translate(${d*117}%,${d*d*11}%) rotate(${tilt}deg)`
+      const tilt=d*(narrow.matches?7:11)
+      card.style.transform=`translate(${d*stride()*100}%,${d*d*11}%) rotate(${tilt}deg)`
     })
   }
   function select(){
@@ -406,7 +409,7 @@ function projectArc(){
     if(!e.isPrimary || e.button!==0) return
     suppress=false
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,last:e.clientX,time:e.timeStamp,speed:0,active:false}
-    width=cards[0].offsetWidth*1.17
+    width=cards[0].offsetWidth*stride()
   })
   track.addEventListener('pointermove',e=>{
     if(!drag || drag.id!==e.pointerId) return
