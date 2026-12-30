@@ -156,6 +156,85 @@ function preparePrint(svg) {
   }
 }
 
+// The blue river is the space underneath the painted banks. Put reflections
+// there too, so they disappear naturally behind the shore, boat and petals.
+function riverRipples(svg) {
+  const make = tag=>document.createElementNS(svg.namespaceURI,tag)
+  const layer = make('g')
+  layer.id = 'river-ripples'
+  layer.setAttribute('fill','none')
+  layer.setAttribute('stroke','#b7eff1')
+  layer.setAttribute('stroke-linecap','round')
+  svg.prepend(layer)
+  const banks = [...svg.querySelectorAll('.bank path')]
+  const delta = svg.querySelector('.delta')
+  const shore = delta.querySelector(':scope > path')
+  const front = delta.querySelector('#delta-front circle')
+  const channels = [...delta.querySelectorAll('path[fill="#033a50"]')]
+  // The delta's blue channels are painted on top. Reuse the same rings there.
+  const clip = make('clipPath')
+  clip.id = 'tidal-channels'
+  channels.forEach(path=>clip.append(path.cloneNode()))
+  delta.querySelector('defs').append(clip)
+  const water = make('g')
+  water.setAttribute('clip-path','url(#tidal-channels)')
+  const reflection = make('use')
+  reflection.setAttribute('href','#river-ripples')
+  const inverse = delta.transform.baseVal.consolidate().matrix.inverse()
+  reflection.setAttribute('transform',`matrix(${inverse.a} ${inverse.b} ${inverse.c} ${inverse.d} ${inverse.e} ${inverse.f})`)
+  water.append(reflection)
+  delta.append(water)
+
+  let last, drops=[]
+  function splash(event,strong){
+    const {clientX:x,clientY:y,timeStamp:now}=event
+    if(!strong && last && (now-last.now<105 || Math.hypot(x-last.x,y-last.y)<22)) return
+    const point = new DOMPoint(x,y)
+    const local = node=>point.matrixTransform(node.getScreenCTM().inverse())
+    const p = local(svg)
+    if(p.x<0 || p.x>svg.viewBox.baseVal.width || p.y<0 || p.y>svg.viewBox.baseVal.height) return
+    if(banks.some(path=>path.isPointInFill(local(path)))) return
+    const q = local(delta)
+    if(front.isPointInFill(q) && shore.isPointInFill(q) && !channels.some(path=>path.isPointInFill(q))) return
+    last={x,y,now}
+    const group=make('g')
+    group.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${1/svg.getScreenCTM().a})`)
+    const rings=Array.from({length:strong?3:2},(_,i)=>{
+      const ring=make('ellipse')
+      ring.setAttribute('stroke-width',i?1.15:1.65)
+      if(i) ring.setAttribute('stroke-dasharray','38 4 17 2')
+      group.append(ring)
+      return ring
+    })
+    if(drops.length>=9) drops.shift().group.remove()
+    drops.push({group,rings,birth:clock,radius:strong?86:55})
+    layer.append(group)
+  }
+  function paint(time){
+    if(!drops.length) return
+    drops=drops.filter(({group,rings,birth,radius})=>{
+      const age=time-birth
+      if(age>1.1+(rings.length-1)*.15){group.remove();return false}
+      rings.forEach((ring,i)=>{
+        const t=Math.min(1,Math.max(0,(age-i*.15)/1.1))
+        const r=3+radius*(1-(1-t)**1.7)
+        ring.setAttribute('rx',r)
+        ring.setAttribute('ry',r*.86)
+        ring.setAttribute('opacity',Math.min(1,t*16)*(1-t)*.85)
+      })
+      return true
+    })
+  }
+  return {splash,paint,clear(){layer.replaceChildren();drops=[];last=null}}
+}
+let ripples
+function touchWater(event){
+  if(!ripples || !update || paused || !event.isPrimary || event.target.closest('a,button')) return
+  ripples.splash(event,event.type==='pointerdown')
+}
+window.addEventListener('pointermove',touchWater,{passive:true})
+window.addEventListener('pointerdown',touchWater,{passive:true})
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const plate = document.createElement('div')
 plate.className = 'river-print'
@@ -173,10 +252,12 @@ function tick(now) {
     if (lastFrame) clock += Math.min(64,now-lastFrame)/1000
     lastFrame = now
     update(clock)
+    ripples?.paint(clock)
   }
   pending = requestAnimationFrame(tick)
 }
 function schedule() {
+  if(paused || document.hidden) ripples?.clear()
   cancelAnimationFrame(pending)
   lastFrame = 0
   if (update && !paused && !document.hidden) pending = requestAnimationFrame(tick)
@@ -201,6 +282,7 @@ async function syncPrint() {
   if (source === url) return schedule()
   source = url
   update = null
+  ripples = null
   schedule()
   document.body.classList.remove('has-print')
   plate.remove()
@@ -218,6 +300,7 @@ async function syncPrint() {
     document.body.prepend(plate)
     update = paint
     schedule()
+    ripples = riverRipples(svg)
   } catch {
     // Slow or unavailable artwork leaves the static CSS print intact.
   }
