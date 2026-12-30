@@ -29,14 +29,31 @@ function preparePrint(svg) {
   const seedHead = poolArt.querySelector('.seed') || poolArt.querySelector('ellipse')
   const pads = all('.pad').map(node=>[node,node.getAttribute('transform')])
   const light = all('.run')
+  const grass = all('.grass')
+  const oar = skiff.querySelector('.oar')
+  const route = document.createElementNS(svg.namespaceURI,'path')
+  route.setAttribute('d',svg.querySelector('.flow').dataset.course)
+  const length=route.getTotalLength()
+  function distanceAt(y){
+    let lo=0,hi=length
+    for(let i=0;i<16;i++){
+      const mid=(lo+hi)/2
+      if(route.getPointAtLength(mid).y<y) lo=mid
+      else hi=mid
+    }
+    return (lo+hi)/2
+  }
+  const workOffset=Number(svg.querySelector('.flow').dataset.work)
+  const routeStart=distanceAt(workOffset-(phone?240:280))
+  const routeEnd=length-(phone?32:165)
   const school = svg.querySelector('.school')
   svg.insertBefore(school,poolArt)
   school.removeAttribute('transform')
   const model = school.querySelector('.fish')
   // Offsets along and across the current keep the swimmers in loose formation.
   const formation = phone
-    ? [[0,0,.068], [63,32,.051], [107,-15,.065], [164,28,.047], [214,-5,.055]]
-    : [[0,0,.15], [109,95,.102], [188,-72,.129], [272,54,.091], [365,-35,.11]]
+    ? [[0,0,.049], [48,10,.041], [91,-12,.048], [136,8,.036], [179,-5,.04]]
+    : [[0,0,.118], [106,26,.093], [208,-23,.109], [303,19,.083], [397,-13,.095]]
   const swimmers = formation.map(([lag,lane,size],i)=>{
     const body = i ? model.cloneNode(true) : model
     if(i) school.appendChild(body)
@@ -80,15 +97,22 @@ function preparePrint(svg) {
     const sail = smooth(scroll/arrival)
     const bloom = smooth((scroll-arrival)/(opened-arrival))
     // Move the current in shallow layers, then let the ocean take over.
+    let flowX=0,flowY=0
     if(delta.top>0){
       light.forEach((run,i)=>{
         const phase=time*(.63+.08*i)+i*1.6+scroll/(phone?94:286)
         const depth=unit(scroll/mouth)
         const k=phone?.36:1
-        drift(run,k*(8*sin(phase)+i*4*depth),k*(10*cos(phase)+depth*(i-1)*62))
+        const dx=k*(8*sin(phase)+i*4*depth),dy=k*(10*cos(phase)+depth*(i-1)*62)
+        if(i===1){flowX=dx;flowY=dy}
+        drift(run,dx,dy)
       })
     }
     if(top.bottom>-40){
+      grass.forEach((patch,i)=>{
+        const wind=sin(time*1.35+i*.64)+.32*sin(time*2.4+i)
+        patch.setAttribute('transform',`skewX(${5*wind+9*sail}) translate(0 ${-sail*(10+3*(i%4))})`)
+      })
       banks.forEach(([node,base],i)=>{
         const sway=i===0 ? sin(time*.72+1) : sin(time*.82)
         node.setAttribute('transform',base+' translate('+(phone?4:8)*sway+' 0)')
@@ -108,6 +132,11 @@ function preparePrint(svg) {
       const x=x0+(x1-x0)*sail-bend*sin(PI*sail)
       const heading=Math.atan2(x0-x1+bend*PI*cos(PI*sail),y1-y0)*180/PI
       skiff.setAttribute('transform',`translate(${x} ${y0+(y1-y0)*sail+cos(time*1.6)*(phone?1:4)}) rotate(${180+heading+2*sin(time)}) scale(${phone?.46:1})`)
+      const stroke=time*1.26+sail*PI*3
+      const drive=1-smooth((sail-.71)/.29)
+      const sweep=60+drive*(30+32*cos(stroke))
+      const lift=drive*Math.max(0,-sin(stroke))
+      oar.setAttribute('transform',`translate(-22 6) rotate(${sweep}) scale(${1-.62*lift} ${1-.13*lift})`)
       wake.forEach((line,i)=>{
         const wave=sin(time*1.9-(i%2)*1.5)
         line.setAttribute('opacity',(.81+.14*wave)*(1-.8*sail))
@@ -131,27 +160,30 @@ function preparePrint(svg) {
         petal.setAttribute('transform',`scale(${spread*folded+k} ${reach*folded+k*(1+.016*breath)})`)
       })
     }
-    // The shoal emerges from under the bloom, then turns out of the reading area.
-    const start = Math.max(opened,workY-view-(phone?210:280))
+    // Follow the same spine used for the water marks, at equal distances along
+    // the curve. The tangent gives each fish its own heading through a bend.
+    const start = Math.max(opened,workY-view-(phone?235:280))
     const finish = Math.max(start+120,mouth-view*.87)
-    const swimEnd=phone ? Math.min(finish,workY+140-view*.22) : finish
+    const swimEnd=Math.max(start+120,mouth-view*.53)
     const pass=unit((scroll-start)/(swimEnd-start))
     school.style.display = pass>0 && pass<1 ? '' : 'none'
     if(pass>0 && pass<1){
-      const first=phone?workY-285:workY-240
-      const last=phone?workY+390:mouth+365
+      const lagMax=swimmers[swimmers.length-1].lag
+      const lead=routeStart+(routeEnd-routeStart+lagMax)*pass
       swimmers.forEach(({body,tail,fin,lag,lane,size},i)=>{
-        const y=first+(last-first)*pass-lag
+        const d=Math.max(routeStart,Math.min(routeEnd,lead-lag))
         const beat=time*(3.6+i*.17)+pass*18+i*1.7
-        const entry=smooth((y-first)/(phone?115:255))
-        const exit=smooth(phone?(y-workY-66)/100:(y-mouth+360)/225)
-        const arc=(y-workY)/(phone?83:167)
-        const spread=phone?smooth((y-workY+45)/65):1
-        const x=phone?378-47*spread+lane*spread+2*sin(beat*.4)
-          :1250+lane+51*sin(arc)+9*sin(beat*.45)
-        const turn=phone?25*spread: -17*cos(arc)
-        const scale=size*entry*(phone?.52+.48*spread:1)
-        body.setAttribute('transform',`translate(${x+(phone?142:390)*exit} ${y}) rotate(${turn-76*exit+4*sin(beat)}) scale(${scale})`)
+        const p=route.getPointAtLength(d)
+        const a=route.getPointAtLength(d-(phone?10:34))
+        const b=route.getPointAtLength(d+(phone?10:34))
+        const angle=Math.atan2(a.x-b.x,b.y-a.y)
+        const narrow=phone?1-smooth((p.y-workY+45)/80)*smooth((workY+185-p.y)/65):0
+        const offset=(lane+sin(beat*.53)*(phone?2:6))*(1-.78*narrow)
+        const x=p.x+offset*cos(angle)+flowX
+        const y=p.y+offset*sin(angle)+flowY
+        const edge=smooth(Math.min(d-routeStart,routeEnd-d)/(phone?68:158))
+        const scale=size*edge*(1-.37*narrow)
+        body.setAttribute('transform',`translate(${x} ${y}) rotate(${angle*180/PI+3*sin(beat)}) scale(${scale})`)
         tail.setAttribute('transform',`rotate(${16*sin(beat)} 0 -310)`)
         fin.setAttribute('transform',`rotate(${10*sin(beat+1)} -28 104)`)
       })
@@ -186,7 +218,7 @@ function riverRipples(svg) {
   const flow=svg.querySelector('.flow')
   if(flow) flow.after(layer)
   else svg.prepend(layer)
-  const banks = [...svg.querySelectorAll('.bank path')]
+  const banks = [...svg.querySelectorAll('.bank > path')]
   const delta = svg.querySelector('.delta')
   const shore = delta.querySelector(':scope > path')
   const front = delta.querySelector('#delta-front circle')
@@ -208,7 +240,7 @@ function riverRipples(svg) {
   let last, drops=[]
   function splash(event,strong){
     const {clientX:x,clientY:y,timeStamp:now}=event
-    if(!strong && last && (now-last.now<105 || Math.hypot(x-last.x,y-last.y)<22)) return
+    if(!strong && last && (now-last.now<76 || Math.hypot(x-last.x,y-last.y)<30)) return
     const point = new DOMPoint(x,y)
     const local = node=>point.matrixTransform(node.getScreenCTM().inverse())
     const p = local(svg)
@@ -216,30 +248,36 @@ function riverRipples(svg) {
     if(banks.some(path=>path.isPointInFill(local(path)))) return
     const q = local(delta)
     if(front.isPointInFill(q) && shore.isPointInFill(q) && !channels.some(path=>path.isPointInFill(q))) return
+    // A click following a hover at the same spot replaces that ripple.
+    if(strong && last && Math.hypot(x-last.x,y-last.y)<12 && now-last.now<220){
+      drops.pop()?.group.remove()
+    }
     last={x,y,now}
     const group=make('g')
-    group.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${1/svg.getScreenCTM().a})`)
+    const unit=1/svg.getScreenCTM().a
     const rings=Array.from({length:strong?3:2},(_,i)=>{
-      const ring=make('ellipse')
-      ring.setAttribute('stroke-width',i?1.15:1.65)
-      if(i) ring.setAttribute('stroke-dasharray','38 4 17 2')
+      const ring=make('path')
+      // Uneven, overlapping crescent strokes echo the hand-cut sea foam.
+      ring.setAttribute('d','M-98 -7 C-94 -60 -34 -94 29 -81 C71 -73 97 -44 100 -12 Q89 -55 45 -70 C-15 -92 -88 -63 -98 -7 M99 2 C95 53 47 88 -7 85 C-50 84 -85 61 -97 23 Q-64 88 9 79 Q76 74 99 2 M-69 -69 Q-34 -99 11 -91 Q-27 -92 -69 -69 M42 83 Q74 72 90 48 Q83 69 42 83')
+      ring.setAttribute('fill',i?'#89cbd3':'#dbf5ec')
+      ring.setAttribute('stroke','none')
       group.append(ring)
       return ring
     })
     if(drops.length>=9) drops.shift().group.remove()
-    drops.push({group,rings,birth:clock,radius:strong?86:55})
+    drops.push({group,rings,p,unit,birth:performance.now()/1000,radius:strong?94:53})
     layer.append(group)
   }
   function paint(time){
     if(!drops.length) return
-    drops=drops.filter(({group,rings,birth,radius})=>{
-      const age=time-birth
+    drops=drops.filter(({group,rings,p,unit,birth,radius})=>{
+      const age=Math.max(0,time-birth)
+      group.setAttribute('transform',`translate(${p.x+unit*4*Math.sin(age*2)} ${p.y+unit*age*15}) scale(${unit})`)
       if(age>1.1+(rings.length-1)*.15){group.remove();return false}
       rings.forEach((ring,i)=>{
         const t=Math.min(1,Math.max(0,(age-i*.15)/1.1))
         const r=3+radius*(1-(1-t)**1.7)
-        ring.setAttribute('rx',r)
-        ring.setAttribute('ry',r*.86)
+        ring.setAttribute('transform',`rotate(${i*67+9*t}) scale(${r/100})`)
         ring.setAttribute('opacity',Math.min(1,t*16)*(1-t)*.85)
       })
       return true
@@ -259,11 +297,6 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const plate = document.createElement('div')
 plate.className = 'river-print'
 plate.setAttribute('aria-hidden','true')
-const toggle = document.createElement('button')
-toggle.className = 'motion'
-toggle.type = 'button'
-toggle.hidden = true
-document.querySelector('header').append(toggle)
 let source, update, pending, lastFrame, clock = 0, paused = reduced.matches
 function tick(now) {
   pending = 0
@@ -272,7 +305,7 @@ function tick(now) {
     if (lastFrame) clock += Math.min(64,now-lastFrame)/1000
     lastFrame = now
     update(clock)
-    ripples?.paint(clock)
+    ripples?.paint(now/1000)
   }
   pending = requestAnimationFrame(tick)
 }
@@ -281,18 +314,10 @@ function schedule() {
   cancelAnimationFrame(pending)
   lastFrame = 0
   if (update && !paused && !document.hidden) pending = requestAnimationFrame(tick)
-  // Pausing restores the complete static print at every scroll position.
+  // Reduced motion restores the complete static print at every scroll position.
   document.body.classList.toggle('has-print', Boolean(update) && !paused)
   plate.hidden = paused
-  toggle.hidden = !update
-  toggle.title = paused ? 'Play background motion' : 'Pause background motion'
-  toggle.setAttribute('aria-label',toggle.title)
-  toggle.classList.toggle('paused',paused)
 }
-toggle.addEventListener('click', () => {
-  paused = !paused
-  schedule()
-})
 document.addEventListener('visibilitychange',schedule)
 
 async function syncPrint() {

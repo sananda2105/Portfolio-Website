@@ -33,9 +33,10 @@ function print(m,t=false){
  const bends=m?[
    [[277,-22],[306,129],[423,212],[345,410]],
    [[345,410],[307,509],[225,564],[332,704]],
-   [[332,704],[404,798],[394,874],[398,945]],
-   [[398,945],[425,1100],[327,F*603/hero-40],[380,F*603/hero+70]],
-   [[380,F*603/hero+70],[448,F*603/hero+260],[351,T*603/hero-320],[382,T*603/hero+20]]
+   [[332,704],[382,798],[370,874],[373,945]],
+   [[373,945],[375,1030],[364,F*603/hero-25],[334,F*603/hero+55]],
+   [[334,F*603/hero+55],[310,F*603/hero+119],[375,F*603/hero+119],[372,F*603/hero+222]],
+   [[372,F*603/hero+222],[365,F*603/hero+455],[383,T*603/hero-295],[368,T*603/hero+20]]
  ]:[
    [[847,-36],[916,229],[1460,450],[1016,764]],
    [[1016,764],[794,921],[684,1078],[920,1300]],
@@ -51,7 +52,9 @@ function print(m,t=false){
    const x=slope(0),y=slope(1),k=offset/Math.hypot(x,y)
    return [at(0)+y*k,sy*(at(1)-x*k)]
  }
- group('flow',0,0)
+ // Share the unpainted centreline with the shoal, including the mobile bends.
+ const course=bends.map(([a,b,c,d],i)=>(i?'':'M'+pt(a[0],sy*a[1]))+'C'+[b,c,d].map(([x,y])=>pt(x,sy*y)).join(' ')).join('')
+ s+='<g class="flow" data-work="'+F+'" data-course="'+course+'">'
  for(let j=0;j<3;j++){
    group('run',0,0)
    const span=bends.length, z=m?.31:1
@@ -78,7 +81,29 @@ function print(m,t=false){
  s+='<g transform="scale(1 '+(hero/(m?603:1070))+')">'
  for(const [d,color] of [[right,'#103b21'],[left,'#c4c342'],[bar,'#efb95b']]){
   s+='<g class="bank" transform="translate(-9 -6) scale(1.014 1.012)">'
-  path(d,color);end()
+  path(d,color)
+  if(d!==bar){
+    const dark=d===right
+    const clumps=dark
+      ? (m?[[360,144],[376,181],[385,510]]:[[1205,191],[1290,270],[1392,620],[1352,826],[1328,935]])
+      : (m?[[321,313],[301,373],[217,524],[139,551],[75,560]]:[[1015,427],[1041,546],[891,661],[712,757],[488,932],[285,976],[113,1010]])
+    const id=dark?'east-bank':'west-bank'
+    s+='<defs><clipPath id="'+id+'"><path d="'+d+'"/></clipPath></defs><g clip-path="url(#'+id+')">'
+    for(const [x,y] of clumps){
+      group('meadow',x,y,(m?.36:1)*(.78+.21*cos(x)),(dark?-19:21)+sin(x)*12)
+      group('grass',0,0)
+      for(let blade=0;blade<27;blade++){
+        const a=blade*37%119-59,b=sin(blade*13)*18
+        const h=20+31*(.5+.5*cos(blade*3.4+x))
+        const shade=dark?['#326035','#809539','#537532']:['#8f9f34','#71903c','#e2d958']
+        cut(a,b,a+3,b-h*.56,a+16+sin(blade)*11,b-h,4+blade%6,shade[blade%3])
+      }
+      end();end()
+    }
+    end()
+  }
+  end()
+
  }
  end()
  group('skiff',m?341:994,hero*(m?.689:.808),m?.46:1,m?201:196)
@@ -97,11 +122,11 @@ function print(m,t=false){
    path('M-'+a+' '+y+'l'+2*a+' -1v7l-'+2*a+' 1Z','#ed9e51')
    stroke('M-'+a+' '+y+'l'+2*a+' -1','#ffe4a9',1.5)
  }
- group('oar',0,0,1,-39)
- stroke('M0 -27V58','#502c22',5)
- stroke('M0 -27V58','#ffda98',3)
- path('M0 41 Q7 48 5 71 Q0 74 -5 71 Q-6 48 0 41','#ffcc76')
- end();end();end()
+ group('oar',-22,6,1,68)
+ stroke('M0 -22V33','#502c22',5)
+ stroke('M0 -22V33','#ffda98',3)
+ path('M0 23 Q5 29 4 46 Q0 49 -4 46 Q-5 29 0 23','#ffcc76')
+ end();oval(-22,6,3.2,3.2,'#fff2b4');end();end()
  // Each pad has its own anchor and depth relative to the flower.
  for(const [x,y,r,a] of (m?[[278,25,42,23],[360,72,47,115]]:[[865,243,157,32],[1218,683,211,123]])){
    group('pad',x,hero+y,r/100,a)

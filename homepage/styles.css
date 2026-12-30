@@ -73,9 +73,6 @@ footer div{gap:1.9em}
 .river-print{position:absolute;inset:0;overflow:clip;pointer-events:none;z-index:-1}
 .river-print svg{display:block;width:100%;height:auto}
 body.has-print::before{background-image:none}
-.motion{width:1.5em;height:1.5em;border-radius:50%;color:var(--ink);border:1px solid currentColor}
-.motion::after{content:"";display:block;margin:auto;width:.19em;height:.62em;border-inline:.13em solid}
-.motion.paused::after{width:0;height:0;border:solid transparent;border-width:.34em 0 .34em .53em;border-left-color:currentColor;transform:translateX(.06em)}
 @media(min-width:769px) and (max-width:1100px){
   body{--print:url(/assets/tablet.svg);--hero:1110;--pool:930;--work:1260;--delta:940;--sea:740;--body:24;--small:20}
   #about{padding-right:55%}
