@@ -361,11 +361,35 @@ function projectArc(){
   const controls=catalog.querySelector('.browse')
   const [back,next]=controls.querySelectorAll('button')
   const count=cards.length
+  // The current doubles as a five-stop progress indicator.
+  const trail=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  trail.setAttribute('class','project-trail')
+  trail.setAttribute('viewBox','0 0 420 72')
+  trail.setAttribute('aria-hidden','true')
+  const curve='M20 22 C85 22 120 49 210 49 S335 22 400 22'
+  trail.innerHTML=`<path d="${curve}" stroke="#6995a2" fill="none" stroke-width="2"/>
+    <path class="completed" d="${curve}" stroke="#f9be60" fill="none" stroke-width="3" pathLength="1" stroke-dasharray="1 1"/>`
+  const progressPath=trail.querySelector('.completed')
+  const total=progressPath.getTotalLength()
+  const markers=cards.map((card,i)=>{
+    const at=progressPath.getPointAtLength(total*i/(count-1))
+    const mark=document.createElementNS(trail.namespaceURI,'g')
+    mark.setAttribute('transform',`translate(${at.x} ${at.y})`)
+    mark.innerHTML=`<circle r="17"/><text y="5" text-anchor="middle">0${i+1}</text>`
+    trail.append(mark)
+    return mark
+  })
+  controls.insertBefore(trail,next)
   let position=0, target=0, frame=0, drag=null, suppress=false, width
   const narrow=matchMedia('(max-width:768px)')
   const stride=()=>narrow.matches?1.105:1.17
   narrow.addEventListener('change',render)
   function render(){
+    progressPath.setAttribute('stroke-dashoffset',1-position/(count-1))
+    markers.forEach((marker,i)=>{
+      marker.classList.toggle('reached',i<=position+.02)
+      marker.classList.toggle('here',i===Math.round(position))
+    })
     cards.forEach((card,i)=>{
       const d=i-position
       const tilt=d*(narrow.matches?7:11)
@@ -503,7 +527,7 @@ function projectArc(){
     if(drag?.active) return
     const index=Math.round(advance/step)
     if(reset || index!==target){
-      hold=reset?0:now+640
+      hold=reset?0:now+820
       animate(index,reset)
     }
   }
