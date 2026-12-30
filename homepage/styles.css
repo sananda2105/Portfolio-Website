@@ -128,19 +128,15 @@ body.has-print::before{background-image:none}
 .catalog{--card:31cqw;--height:calc(var(--card)*1.15);position:relative}
 .track{display:flex;gap:1em;overflow-x:auto;padding:1em;scroll-snap-type:x mandatory}
 .catalog article{
-  --stock:#f4eddd;--type:#112753;
+  --stock:var(--paper);--type:#033a50;
   display:flex;flex-direction:column;flex:none;
   width:var(--card);height:var(--height);position:relative;
-  background:var(--stock);color:var(--type);border-radius:.8em;
+  background:var(--stock);color:var(--type);border-radius:.42em;
   padding:.68em;scroll-snap-align:center;
   font-size:calc(var(--card)*.04);line-height:1.3;
   box-shadow:0 .5em 1em #001c3029;letter-spacing:-.018em
 }
-.catalog article:nth-child(2){--stock:#e5e2c3;--type:#2d3827}
-.catalog article:nth-child(3){--stock:#cac9ff;--type:#15235b}
-.catalog article:nth-child(4){--stock:#ffb399;--type:#501d16}
-.catalog article:nth-child(5){--stock:#ffdb98;--type:#472b20}
-.cover{display:block;flex:none;width:100%;height:46%;object-fit:cover;border-radius:.45em;pointer-events:none}
+.cover{display:block;flex:none;width:100%;height:46%;object-fit:cover;border-radius:.23em;pointer-events:none}
 article:nth-child(2) .cover{object-position:center 36%}
 article:first-child .cover{object-fit:contain;background:#ebe6da}
 article:nth-child(3) .cover{background:#e7e5ff;display:flex;align-items:center;justify-content:space-evenly;overflow:hidden}
@@ -155,7 +151,7 @@ article:nth-child(5) .cover{object-position:center 24%;height:41%}
 .catalog article h2{font-size:2.1em;margin:.29em 0 .36em;text-wrap:pretty}
 .catalog article:nth-child(4) h2,.catalog article:nth-child(5) h2{font-size:1.62em}
 .catalog article a{font-size:.95em;color:inherit;font-weight:700;align-self:flex-start;padding:.6em 0 .46em}
-.catalog article a::after{content:"";position:absolute;inset:0;border-radius:.8em}
+.catalog article a::after{content:"";position:absolute;inset:0;border-radius:.42em}
 .catalog article a:focus-visible{outline:none}
 .catalog article a:focus-visible::after{outline:3px solid var(--paper);outline-offset:5px}
 .catalog article a:hover{text-decoration-thickness:2px}
@@ -167,7 +163,7 @@ article:nth-child(5) .cover{object-position:center 24%;height:41%}
 .browse:not([hidden]){display:flex;justify-content:center;align-items:center;gap:1.25em;margin-top:calc(var(--card)*-.15);position:relative;width:max-content;margin-inline:auto}
 .browse button{width:max(44px,2.45em);aspect-ratio:1;border-radius:50%;border:1.5px solid;font-size:1.2em;line-height:1;display:grid;place-items:center}
 .browse button:hover{color:#033a50;background:var(--paper);text-decoration:none}
-.browse span{font-variant-numeric:tabular-nums;font-size:.89em;letter-spacing:.04em}
+.browse span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(max-width:1100px){.catalog{--card:35cqw}}
 @media(max-width:768px){
   .catalog{--card:65cqw;--height:calc(var(--card)*1.24)}
@@ -198,15 +194,51 @@ body::before{background-position:center var(--river-shift,0px)}
 }
 .river-print svg{transform:translateY(var(--river-shift,0px))}
 
-.catalog.ready .track{isolation:isolate;height:calc(var(--height) + var(--card)*.48)}
-.ready article{top:calc(var(--card)*.26);box-shadow:0 .6em 1.4em #001a2866}
-.ready article::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;
-  pointer-events:none;background:#033a50;opacity:var(--shade,0)
+/* Keep the artwork aligned with the print, even when the phone toolbar moves. */
+.work-pin::before{content:"";position:absolute;pointer-events:none;width:0;height:100svh;top:0;overflow:clip}
+.catalog.ready .track{isolation:isolate}
+.catalog article{align-items:stretch;justify-content:flex-start}
+.catalog article .cover{
+  transform:translateX(var(--drift,0%)) scale(1.085);
+  clip-path:inset(4% calc(4% + var(--drift,0%)) 4% calc(4% - var(--drift,0%)) round .24em)
 }
-.catalog .browse:not([hidden]){margin-top:calc(var(--card)*-.13)}
+.catalog article::before{
+  content:"";position:absolute;bottom:1.18em;right:1.25em;width:4.5em;height:1em;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16'%3E%3Cpath fill='none' stroke='%234e8d88' stroke-width='1.7' stroke-linecap='round' d='M2 6 Q11 0 21 6 T40 6 T59 6 T78 6 M11 10 Q16 8 21 11 T40 11 T59 11 T70 9'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.catalog article a:hover{color:#a13949}
+.browse:not([hidden]){gap:.78em}
 @media(max-width:768px){
-  .catalog.ready .track{height:calc(var(--height) + var(--card)*.38)}
-  .ready article{top:calc(var(--card)*.22)}
-  .catalog .browse:not([hidden]){margin-top:calc(var(--card)*-.06)}
+  .work-pin{gap:min(4cqw,2.5svh)}
+  .work-title{width:88%}
+  .work-title h2{font-size:min(9.3cqw,6.1svh)}
+  .work-title p{font-size:clamp(14px,3.8cqw,18px)}
+  .catalog{--card:min(74cqw,max(260px,47svh),405px)}
+  .browse:not([hidden]){margin-top:calc(var(--card)*-.23)}
+  .browse button{width:46px;font-size:22px}
+}
+@media(max-height:620px){
+  .work-pin{gap:8px}
+  .work-title h2{font-size:min(7.6cqw,5svh)}
+  .work-title p{font-size:14px}
+  .catalog{--card:min(74cqw,45svh)}
+  .browse button{width:44px;font-size:20px}
+}
+@media(prefers-reduced-motion:no-preference){
+  html:has(.project-stop){scroll-snap-type:y proximity}
+  .project-stop{position:absolute;left:0;width:1px;height:1px;pointer-events:none;scroll-snap-align:start;scroll-snap-stop:always}
+}
+@media(max-height:520px) and (min-width:530px){
+  .catalog{--card:min(66cqw,112svh);--height:calc(var(--card)*.51)}
+  .catalog article{display:grid;grid-template-columns:39% 1fr;grid-template-rows:auto 1fr;font-size:calc(var(--card)*.031)}
+  .catalog article .cover{grid-row:1/3;height:100%;width:100%;object-fit:contain}
+  .catalog article .label{margin-top:0}
+  .catalog article h2{font-size:1.48em}
+  .catalog article:nth-child(5) h2{font-size:1.24em}
+  .catalog article::before{display:none}
+  .catalog.ready .track{height:calc(var(--height) + var(--card)*.20)}
+  .browse:not([hidden]){margin-top:calc(var(--card)*-.15)}
+  .work-title{display:flex;align-items:center;gap:1em;width:100%}
+  .work-title h2{margin:0}
+  .work-title p{font-size:12px}
 }

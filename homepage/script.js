@@ -149,7 +149,8 @@ function preparePrint(svg) {
         const cup=i>=3 && i<=5
         const reach=cup ? (i===4?.45:.36) : 0
         const spread=cup ? .27 : 0
-        const tilt=(i-4)*19
+        card.style.setProperty('--drift', (reduced.matches?0:Math.max(-1,Math.min(1,d))*3.8)+'%')
+      const tilt=(i-4)*19
         petal.parentNode.setAttribute('transform',`translate(0 ${112*folded}) rotate(${tilt*folded+angle*k+2*breath})`)
         petal.setAttribute('transform',`scale(${spread*folded+k} ${reach*folded+k*(1+.016*breath)})`)
       })
@@ -361,24 +362,17 @@ function projectArc(){
   const controls=catalog.querySelector('.browse')
   const [back,next]=controls.querySelectorAll('button')
   const count=cards.length
-  // One turn of the carousel. A second harmonic bends the projected orbit
-  // like a river, while depth sets the size and stacking order of each cover.
+  const wrap=d=>d-count*Math.round(d/count)
   let position=0, target=0, frame=0, drag=null, suppress=false, width
   const narrow=matchMedia('(max-width:768px)')
-  const stride=()=>narrow.matches?.72:1.02
+  const stride=()=>narrow.matches?1.105:1.17
   narrow.addEventListener('change',render)
   function render(){
     cards.forEach((card,i)=>{
-      const phase=(i-position)*2*Math.PI/count
-      const side=Math.sin(phase)
-      const depth=(1-Math.cos(phase))/2
-      const x=side*(narrow.matches?77:117)
-      const y=side*(narrow.matches?8:10)+Math.sin(phase*2)*6-depth*19
-      const scale=1-.53*depth**.68
-      const turn=side*(narrow.matches?26:32)
-      card.style.zIndex=Math.round(100-depth*90)
-      card.style.transform=`translate(${x}%,${y}%) perspective(1100px) rotateY(${-turn}deg) rotateZ(${side*5}deg) scale(${scale})`
-      card.style.setProperty('--shade',depth*.63)
+      const d=wrap(i-position)
+      card.style.setProperty('--drift', (reduced.matches?0:Math.max(-1,Math.min(1,d))*3.8)+'%')
+      const tilt=d*(narrow.matches?7:11)
+      card.style.transform=`translate(${d*stride()*100}%,${d*d*11}%) rotate(${tilt}deg)`
     })
   }
   function select(){
@@ -391,20 +385,34 @@ function projectArc(){
       link.tabIndex=i===active?0:-1
       link.setAttribute('aria-label','View case study: '+card.querySelector('h2').textContent)
     })
-    controls.querySelector('span').textContent=String(active+1).padStart(2,'0')+' / '+String(count).padStart(2,'0')
+    controls.querySelector('span').textContent=cards[active].querySelector('h2').textContent
   }
-  function animate(index,instant=false){
-    cancelAnimationFrame(frame)
-    target=Math.round(index)
-    select()
-    const from=position,start=performance.now()
-    function settle(now){
-      const t=instant || reduced.matches?1:Math.min(1,Math.max(0,(now-start)/540))
-      position=from+(target-from)*t*t*(3-2*t)
-      render()
-      if(t<1) frame=requestAnimationFrame(settle)
+  // Follow the scroll position with time-based damping, independent of frame rate.
+  let destination=0,previous=0
+  function follow(now){
+    const dt=Math.min(64,Math.max(1,now-previous))
+    previous=now
+    position+=(destination-position)*(1-Math.exp(-dt/106))
+    if(Math.abs(position-destination)<.001) position=destination
+    if(Math.round(position)!==target){
+      target=Math.round(position)
+      select()
     }
-    settle(start)
+    render()
+    frame=position===destination?0:requestAnimationFrame(follow)
+  }
+  function glide(to,instant=false){
+    destination=to
+    if(instant || reduced.matches){
+      cancelAnimationFrame(frame)
+      frame=0
+      position=target=Math.round(to)
+      select()
+      render()
+    }else if(!frame){
+      previous=performance.now()
+      frame=requestAnimationFrame(follow)
+    }
   }
   back.onclick=()=>go(target-1)
   next.onclick=()=>go(target+1)
@@ -412,7 +420,7 @@ function projectArc(){
     if(e.key!=='ArrowLeft' && e.key!=='ArrowRight') return
     e.preventDefault()
     go(target+(e.key==='ArrowLeft'?-1:1))
-    if(track.contains(e.target)) track.querySelector('.selected a').focus({preventScroll:true})
+    if(track.contains(e.target)) cards[Math.round(destination)].querySelector('a').focus({preventScroll:true})
   })
   track.addEventListener('dragstart',e=>e.preventDefault())
   track.addEventListener('pointerdown',e=>{
@@ -425,10 +433,13 @@ function projectArc(){
     if(!drag || drag.id!==e.pointerId) return
     const dx=e.clientX-drag.x
     if(!drag.active){
+      if(Math.abs(e.clientY-drag.y)>7 && Math.abs(dx)<Math.abs(e.clientY-drag.y)){drag=null;return}
       if(Math.abs(dx)<7 || Math.abs(dx)<Math.abs(e.clientY-drag.y)) return
+      clearTimeout(rest)
       drag.active=true
       drag.origin=position
       cancelAnimationFrame(frame)
+      frame=0
       track.setPointerCapture(e.pointerId)
       track.classList.add('dragging')
     }
@@ -459,7 +470,7 @@ function projectArc(){
   })
   track.addEventListener('focusin',e=>{
     const i=cards.indexOf(e.target.closest('article'))
-    if(i>=0 && i!==target) go(i)
+    if(i>=0 && i!==Math.round(destination)) go(i,true)
   })
   catalog.classList.add('ready')
   controls.hidden=false
@@ -470,70 +481,53 @@ function projectArc(){
   pin.className='work-pin'
   pin.append(...work.children)
   work.append(pin)
-  let startY=0,step=0,lastY=0,hold=0,manual=false
+  // Native snap stops keep fast flings from skipping over the project strip.
+  const stops=cards.map(()=>{
+    const stop=document.createElement('i')
+    stop.className='project-stop'
+    stop.setAttribute('aria-hidden','true')
+    work.append(stop)
+    return stop
+  })
+  let startY=0,step=0,rest
   function measure(){
-    const h=document.documentElement.clientHeight
-    const top=Math.min(48,(h-pin.offsetHeight)/2)
-    step=Math.round(Math.min(375,Math.max(210,h*.37)))
+    // The small viewport stays stable as the browser toolbar slides away.
+    const h=parseFloat(getComputedStyle(pin,'::before').height) || document.documentElement.clientHeight
+    const top=(h-pin.offsetHeight)/2
+    step=Math.round(Math.min(520,Math.max(310,h*.55)))
     startY=work.getBoundingClientRect().top+scrollY-top
     galleryDistance=step*(count-1)
+    stops.forEach((stop,i)=>stop.style.top=(i*step-top)+'px')
     pin.style.top=top+'px'
     work.style.setProperty('--travel',galleryDistance+'px')
-    lastY=scrollY
     syncGallery(true)
   }
   function syncGallery(reset=false){
-    let y=window.scrollY
-    const end=startY+galleryDistance
-    const now=performance.now()
-    // Keep a wheel burst or a long swipe from running through several cards.
-    // Direct navigation, focus changes and restored history can jump freely.
-    if(!reset && !manual && !reduced.matches && y!==lastY){
-      const down=y>lastY
-      const stop=startY+target*step
-      let limit=y
-      if(down && lastY<startY-1 && y>startY) limit=startY
-      else if(!down && lastY>end+1 && y<end) limit=end
-      else if(lastY>=startY-1 && lastY<=end+1){
-        const locked=now<hold
-        if(down && (target<count-1 || locked)) limit=Math.min(y,stop+(locked?0:step))
-        if(!down && (target>0 || locked)) limit=Math.max(y,stop-(locked?0:step))
-      }
-      if(Math.abs(limit-y)>1){
-        window.scrollTo(0,limit)
-        y=window.scrollY
-      }
-    }
-    lastY=y
-    const advance=Math.min(galleryDistance,Math.max(0,y-startY))
+    const advance=Math.min(galleryDistance,Math.max(0,scrollY-startY))
+    if(!reset && advance===galleryOffset) return
     galleryOffset=advance
-
     document.body.style.setProperty('--river-shift',advance+'px')
     if(drag?.active) return
-    const index=Math.round(advance/step)
-    if(reset || index!==target){
-      hold=reset?0:now+820
-      animate(index,reset)
-    }
+    clearTimeout(rest)
+    const progress=advance/step
+    const index=Math.floor(progress)
+    // Leave a short reading interval on either side of each card.
+    const t=Math.min(1,Math.max(0,(progress-index-.17)/.66))
+    glide(index+t*t*(3-2*t),reset)
+    if(t>0 && t<1) rest=setTimeout(()=>glide(Math.round(progress)),180)
   }
   function go(index,direct=false){
+    clearTimeout(rest)
     const i=Math.max(0,Math.min(count-1,direct?index:target+Math.sign(Math.round(index)-target)))
-    manual=true
     window.scrollTo(0,startY+i*step)
-    syncGallery()
-    manual=false
-    if(i===target && position!==target) animate(i)
+    glide(i)
   }
   window.addEventListener('scroll',()=>syncGallery(),{passive:true})
-  document.addEventListener('click',event=>{
-    if(event.target.closest('a[href^="#"]')){
-      manual=true
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{syncGallery(true);manual=false}))
-    }
-  })
   window.addEventListener('pageshow',measure)
-  window.addEventListener('resize',measure)
   new ResizeObserver(measure).observe(pin)
+  window.addEventListener('resize',()=>{
+    if(pin.style.top!==(parseFloat(getComputedStyle(pin,'::before').height)-pin.offsetHeight)/2+'px') measure()
+  })
   document.fonts.ready.then(measure)
   measure()
 }
