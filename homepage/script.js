@@ -30,7 +30,6 @@ function preparePrint(svg) {
   const pads = all('.pad').map(node=>[node,node.getAttribute('transform')])
   const light = all('.run')
   const grass = all('.grass')
-  const oar = skiff.querySelector('.oar')
   const route = document.createElementNS(svg.namespaceURI,'path')
   route.setAttribute('d',svg.querySelector('.flow').dataset.course)
   const length=route.getTotalLength()
@@ -91,7 +90,7 @@ function preparePrint(svg) {
     const u = width/top.width
     const view = h*u, scroll = -top.top*u, origin = top.height*u
     const workY = (index.top-top.top)*u, mouth = (delta.top-top.top)*u
-    const flowerY = origin+(phone?10:330)
+    const flowerY = origin+(phone?39:322)
     const arrival = Math.max(origin*.32,flowerY-view*.68)
     const opened = Math.min(arrival+view*.54,flowerY-view*.115)
     const sail = smooth(scroll/arrival)
@@ -111,40 +110,35 @@ function preparePrint(svg) {
     if(top.bottom>-40){
       grass.forEach((patch,i)=>{
         const wind=sin(time*1.35+i*.64)+.32*sin(time*2.4+i)
-        patch.setAttribute('transform',`skewX(${5*wind+9*sail}) translate(0 ${-sail*(10+3*(i%4))})`)
+        patch.setAttribute('transform',`skewX(${5*wind+4*sail}) translate(0 ${-sail*(3+1.2*(i%4))})`)
       })
       banks.forEach(([node,base],i)=>{
         const sway=i===0 ? sin(time*.72+1) : sin(time*.82)
-        node.setAttribute('transform',base+' translate('+(phone?4:8)*sway+' 0)')
+        node.setAttribute('transform',base+' translate('+(phone?1:3)*sway+' 0)')
       })
     }
     if(pool.top > -(phone?230:1100)/u || !seedHead.hasAttribute('transform')){
       const depth=Math.max(-1,Math.min(1,(scroll+view*.5-flowerY)/view))
       pads.forEach(([pad,base],i)=>{
         const dx=sin(time*.63+2*i)*(phone?3:11)
-        const dy=(depth*(i?108:67)+cos(time*.7+i)*7)*(phone?.22:1)
+        const dy=(depth*(i?47:32)+cos(time*.7+i)*7)*(phone?.22:1)
         pad.setAttribute('transform',`translate(${dx} ${dy}) ${base} rotate(${depth*(i?-13:17)+3*sin(time*.57+i)})`)
       })
       // Turn the bow downstream. At contact it rests just at the petal tips.
       const x0=phone?341:994, y0=origin*(phone?.689:.808)
-      const x1=phone?305:1000, y1=flowerY-(phone?57:205)
-      const bend=phone?5:46
+      const x1=phone?247:904, y1=flowerY-(phone?50:163)
+      const bend=phone?-16:26
       const x=x0+(x1-x0)*sail-bend*sin(PI*sail)
       const heading=Math.atan2(x0-x1+bend*PI*cos(PI*sail),y1-y0)*180/PI
       skiff.setAttribute('transform',`translate(${x} ${y0+(y1-y0)*sail+cos(time*1.6)*(phone?1:4)}) rotate(${180+heading+2*sin(time)}) scale(${phone?.46:1})`)
-      const stroke=time*1.26+sail*PI*3
-      const drive=1-smooth((sail-.71)/.29)
-      const sweep=60+drive*(30+32*cos(stroke))
-      const lift=drive*Math.max(0,-sin(stroke))
-      oar.setAttribute('transform',`translate(-22 6) rotate(${sweep}) scale(${1-.62*lift} ${1-.13*lift})`)
       wake.forEach((line,i)=>{
         const wave=sin(time*1.9-(i%2)*1.5)
         line.setAttribute('opacity',(.81+.14*wave)*(1-.8*sail))
         line.setAttribute('transform',`translate(0 22) scale(${1+.08*wave} ${(1+.1*wave)*(1-.36*sail)}) translate(0 -22)`)
       })
       const sway=sin(time*.92)
-      const flowerX=x1+(phone?38:332)*bloom
-      poolArt.setAttribute('transform',`translate(${flowerX+(phone?2:9)*sway} ${flowerY+(phone?0:75)*bloom}) rotate(${-5*(1-bloom)+3*sway}) scale(${phone?.157:.69})`)
+      const flowerX=x1+(phone?52:166)*bloom
+      poolArt.setAttribute('transform',`translate(${flowerX+(phone?2:9)*sway} ${flowerY+(phone?20:98)*bloom}) rotate(${-5*(1-bloom)+3*sway}) scale(${phone?.096:.43})`)
       seedHead.setAttribute('transform',`scale(${bloom})`)
       petals.forEach((petal,i)=>{
         const k=smooth((bloom-(i%2)*.14)/.86)

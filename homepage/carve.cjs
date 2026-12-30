@@ -24,8 +24,6 @@ function print(m,t=false){
  'M0 0H793C776 215 1332 379 1021 650C936 724 784 731 686 848C508 1060 217 986 0 1101Z'
  const right=m?'M293 0H390V560C327 528 350 475 373 413C448 207 314 129 293 0':
  'M892 0H1440V1064C1194 946 1201 877 1300 739C1554 387 965 237 892 0'
- const bar=m?'M345 200Q389 310 302 438Q406 323 345 200':
- 'M1010 315C1189 515 1100 606 899 715C1114 637 1267 536 1010 315'
  // Reflected light follows the bend far below the floating paper shapes.
  const stroke=(d,color,w,extra='')=>s+='<path fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="'+w+'" d="'+d+'" '+extra+'/>'
  // Narrow, overlapping versions of the sea crests follow the river bends.
@@ -79,31 +77,55 @@ function print(m,t=false){
  }
  end()
  s+='<g transform="scale(1 '+(hero/(m?603:1070))+')">'
- for(const [d,color] of [[right,'#103b21'],[left,'#c4c342'],[bar,'#efb95b']]){
-  s+='<g class="bank" transform="translate(-9 -6) scale(1.014 1.012)">'
-  path(d,color)
-  if(d!==bar){
-    const dark=d===right
-    const clumps=dark
-      ? (m?[[360,144],[376,181],[385,510]]:[[1205,191],[1290,270],[1392,620],[1352,826],[1328,935]])
-      : (m?[[321,313],[301,373],[217,524],[139,551],[75,560]]:[[1015,427],[1041,546],[891,661],[712,757],[488,932],[285,976],[113,1010]])
-    const id=dark?'east-bank':'west-bank'
-    s+='<defs><clipPath id="'+id+'"><path d="'+d+'"/></clipPath></defs><g clip-path="url(#'+id+')">'
-    for(const [x,y] of clumps){
-      group('meadow',x,y,(m?.36:1)*(.78+.21*cos(x)),(dark?-19:21)+sin(x)*12)
-      group('grass',0,0)
-      for(let blade=0;blade<27;blade++){
-        const a=blade*37%119-59,b=sin(blade*13)*18
-        const h=20+31*(.5+.5*cos(blade*3.4+x))
-        const shade=dark?['#326035','#809539','#537532']:['#8f9f34','#71903c','#e2d958']
-        cut(a,b,a+3,b-h*.56,a+16+sin(blade)*11,b-h,4+blade%6,shade[blade%3])
-      }
-      end();end()
-    }
-    end()
-  }
-  end()
-
+ // Build each field from the bank itself. Width and blade direction vary
+ // along the bend so the cut marks sit inside the shoreline.
+ for(const dark of [true,false]){
+   const d=dark?right:left
+   const z=m?.32:1
+   group('bank',0,0)
+   path(d,dark?'#123e29':'#c9cd62')
+   const id=dark?'east-bank':'west-bank'
+   s+='<defs><clipPath id="'+id+'"><path d="'+d+'"/></clipPath></defs><g clip-path="url(#'+id+')">'
+   const segments=d.split('C').slice(1).map(str=>str.replace('Z','').split(' ').map(Number))
+   let from=dark?[W,m?560:1064]:[m?258:793,0]
+   const edge=[]
+   for(const [b,c,e,f,g,h] of segments){
+     const [x,y]=from
+     const steps=Math.ceil(Math.hypot(g-x,h-y)/(z*9))
+     for(let j=0;j<steps;j++){
+       const t=j/steps,v=1-t
+       const at=(a,b,c,d)=>v**3*a+3*v*v*t*b+3*v*t*t*c+t**3*d
+       edge.push([at(x,b,e,g),at(y,c,f,h)])
+     }
+     from=[g,h]
+   }
+   edge.push(from)
+   const contour=edge.map(([x,y],j)=>{
+     const [a,b]=edge[Math.max(0,j-1)],[c,d]=edge[Math.min(j+1,edge.length-1)]
+     const angle=Math.atan2(d-b,c-a)
+     const inset=dist=>[x-z*dist*sin(angle),y+z*dist*cos(angle)]
+     const width=(dark?114:67)*(1+.43*sin(j*.06)+.24*cos(j*.135))
+     return {inset,width,angle}
+   })
+   const inks=dark?['#215937','#48763b','#8a9a47','#d3b15a']:['#afbc4a','#869f3c','#577f37','#e6bb63']
+   for(const [i,factor] of [1,.66,.33,.1].entries()){
+     const line=contour.map(({inset,width},j)=>pt(...inset(width*factor*(1+.19*sin(j*.17+i*5)))))
+     path('M'+line.concat(contour.slice().reverse().map(({inset})=>pt(...inset(-8)))).join('L')+'Z',inks[i])
+   }
+   for(let j=4;j<contour.length-5;j+=7){
+     const {inset,width,angle}=contour[j]
+     if(width<42 || sin(j*.086)<-.62) continue
+     const [x,y]=inset(width*.39)
+     group('meadow',x,y,z,angle*180/PI)
+     group('grass',0,0)
+     for(let i=0;i<10;i++){
+       const a=i*6-27,b=width*.13*cos(i*17+j)
+       const reach=13+11*(1+sin(j*.38+i*5))
+       cut(a,b,a+reach*.45,b+6,a+reach,b+width*.24,2+i%4, i%3===0?'#d0cd66':dark?'#254d2e':'#476e33')
+     }
+     end();end()
+   }
+   end();end()
  }
  end()
  group('skiff',m?341:994,hero*(m?.689:.808),m?.46:1,m?201:196)
@@ -122,13 +144,9 @@ function print(m,t=false){
    path('M-'+a+' '+y+'l'+2*a+' -1v7l-'+2*a+' 1Z','#ed9e51')
    stroke('M-'+a+' '+y+'l'+2*a+' -1','#ffe4a9',1.5)
  }
- group('oar',-22,6,1,68)
- stroke('M0 -22V33','#502c22',5)
- stroke('M0 -22V33','#ffda98',3)
- path('M0 23 Q5 29 4 46 Q0 49 -4 46 Q-5 29 0 23','#ffcc76')
- end();oval(-22,6,3.2,3.2,'#fff2b4');end();end()
+ end();end()
  // Each pad has its own anchor and depth relative to the flower.
- for(const [x,y,r,a] of (m?[[278,25,42,23],[360,72,47,115]]:[[865,243,157,32],[1218,683,211,123]])){
+ for(const [x,y,r,a] of (m?[[234,77,34,70],[349,26,30,115]]:[[841,516,137,70],[1260,255,105,115]])){
    group('pad',x,hero+y,r/100,a)
    const leaf='M0 0L-23 -94 C-83 -85 -114 -28 -92 37 C-73 94 -8 111 52 86 C113 57 116 -75 11 -98Z'
    path(leaf,'#809c44');stroke(leaf,'#dbdb87',2)
@@ -139,7 +157,7 @@ function print(m,t=false){
    end()
  }
  // Overlapping translucent inks keep the folds of the flower graphic.
- group('pool',m?335:1332,hero+(m?24:405),m?.157:.69)
+ group('pool',m?299:1070,hero+(m?59:420),m?.096:.43)
  s+='<g class="lotus" style="isolation:isolate">'
  const colors=['#ffa5a1','#f88195','#ed486d','#ff969c','#ee6981','#fb99aa','#ff778a','#ffb5ab']
  colors.forEach((ink,i)=>{
