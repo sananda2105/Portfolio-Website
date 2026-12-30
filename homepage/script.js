@@ -47,7 +47,7 @@ function preparePrint(svg) {
   const routeStart=distanceAt(workOffset-(phone?240:280))
   const routeEnd=length-(phone?32:165)
   const school = svg.querySelector('.school')
-  svg.insertBefore(school,poolArt)
+  svg.insertBefore(school,pads[0]?.[0] || poolArt)
   school.removeAttribute('transform')
   const model = school.querySelector('.fish')
   // Offsets along and across the current keep the swimmers in loose formation.
@@ -178,7 +178,7 @@ function preparePrint(svg) {
         const b=route.getPointAtLength(d+(phone?10:34))
         const angle=Math.atan2(a.x-b.x,b.y-a.y)
         const narrow=phone?1-smooth((p.y-workY+45)/80)*smooth((workY+185-p.y)/65):0
-        const offset=(lane+sin(beat*.53)*(phone?2:6))*(1-.78*narrow)
+        const offset=(phone?0:18)+(lane+sin(beat*.53)*(phone?2:6))*(1-.78*narrow)
         const x=p.x+offset*cos(angle)+flowX
         const y=p.y+offset*sin(angle)+flowY
         const edge=smooth(Math.min(d-routeStart,routeEnd-d)/(phone?68:158))
