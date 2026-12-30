@@ -26,36 +26,117 @@ function print(m,t=false){
  'M892 0H1440V1064C1194 946 1201 877 1300 739C1554 387 965 237 892 0'
  const bar=m?'M345 200Q389 310 302 438Q406 323 345 200':
  'M1010 315C1189 515 1100 606 899 715C1114 637 1267 536 1010 315'
+ // Reflected light follows the bend far below the floating paper shapes.
+ const stroke=(d,color,w,extra='')=>s+='<path fill="none" stroke="'+color+'" stroke-linecap="round" stroke-width="'+w+'" d="'+d+'" '+extra+'/>'
+ // Narrow, overlapping versions of the sea crests follow the river bends.
+ // The spine is a chain of cubics, sampled in the same coordinates as the print.
+ const bends=m?[
+   [[277,-22],[306,129],[423,212],[345,410]],
+   [[345,410],[307,509],[225,564],[332,704]],
+   [[332,704],[404,798],[394,874],[398,945]],
+   [[398,945],[425,1100],[327,F*603/hero-40],[380,F*603/hero+70]],
+   [[380,F*603/hero+70],[448,F*603/hero+260],[351,T*603/hero-320],[382,T*603/hero+20]]
+ ]:[
+   [[847,-36],[916,229],[1460,450],[1016,764]],
+   [[1016,764],[794,921],[684,1078],[920,1300]],
+   [[920,1300],[1156,1522],[1576,1510],[1264,2020]],
+   [[1264,2020],[1085,2313],[1400,2546],[1404,3150]]
+ ]
+ const sy=m?hero/603:T/3045
+ const sample=(v,offset)=>{
+   const i=Math.min(bends.length-1,Math.floor(v)), t=v-i, u=1-t
+   const [a,b,c,d]=bends[i]
+   const at=j=>a[j]*u**3+3*b[j]*u*u*t+3*c[j]*u*t*t+d[j]*t**3
+   const slope=j=>(b[j]-a[j])*u*u+2*(c[j]-b[j])*u*t+(d[j]-c[j])*t*t
+   const x=slope(0),y=slope(1),k=offset/Math.hypot(x,y)
+   return [at(0)+y*k,sy*(at(1)-x*k)]
+ }
+ group('flow',0,0)
+ for(let j=0;j<3;j++){
+   group('run',0,0)
+   const span=bends.length, z=m?.31:1
+   const ridge=(v,off=0)=>sample(v,z*((j-1)*(12+19*Math.min(v,1))+10*sin(v*9+j*2)+off))
+   const spread=v=>z*(16+27*Math.min(v,1))*(1+.26*sin(v*15+j))*Math.min(1,(span-v)*2)
+   let edge=[],back=[]
+   for(let i=0;i<=span*40;i++){
+     const v=i/40
+     edge.push(pt(...ridge(v)))
+     back.unshift(pt(...ridge(v,spread(v)/z)))
+   }
+   path('M'+edge.concat(back).join('L')+'Z',['#185173','#1b5574','#246783'][j])
+   for(let l=0;l<3;l++){
+     for(let v=r()*.1;v<span-.09;){
+       const len=Math.min(span-v,.034+r()*.116)
+       const shift=l*4+r()*3
+       cut(...ridge(v,shift),...ridge(v+len/2,shift+r()*4-2),...ridge(v+len,shift),z*(1.5+r()*3),l?pick(['#4485a0','#306887','#73a7b8']):pick(['#83bac8','#cfe4ec','#a6cdd5']))
+       v+=len+.015+r()*.09
+     }
+   }
+   end()
+ }
+ end()
  s+='<g transform="scale(1 '+(hero/(m?603:1070))+')">'
  for(const [d,color] of [[right,'#103b21'],[left,'#c4c342'],[bar,'#efb95b']]){
   s+='<g class="bank" transform="translate(-9 -6) scale(1.014 1.012)">'
   path(d,color);end()
  }
  end()
- group('skiff',m?347:994,hero*(m?.689:.808),m?.49:1,m?26:31)
+ group('skiff',m?341:994,hero*(m?.689:.808),m?.46:1,m?201:196)
  s+='<g class="boat">'
  for(const side of [-1,1]){
-   cut(side*7,19,side*13,62,side*27,117,2.6,'#4b8390')
-   cut(side*9,14,side*21,57,side*34,94,1.3,'#63949a')
+   cut(side*18,22,side*25,69,side*55,137,3.4,'#83b8bd')
+   cut(side*12,42,side*17,86,side*37,119,2.1,'#c2dcd5')
  }
- path('M0 -58 Q-24 0 0 58 Q24 0 0 -58','#ff561d')
- path('M0 -39 Q-16 -1 0 39 Q16 -1 0 -39','#5b1d0c')
- for(const y of [-21,-6,10,24])path('M-9 '+y+'h18v3h-18Z','#ff6523')
- end();end()
+ const hull='M0 -74 C-29 -46 -35 28 -8 65 L8 65 C33 29 31 -44 0 -74Z'
+ path(hull,'#ed6435')
+ stroke(hull,'#ffe7b9',2.8)
+ path('M0 -58 C-22 -30 -23 25 -6 52 L6 52 C22 26 22 -30 0 -58Z','#552819')
+ stroke('M0 -48V48 M-8 -32V38 M8 -32V38','#ad5832',1.6)
+ for(const y of [-28,-1,26]){
+   const a=y===-1?21:17
+   path('M-'+a+' '+y+'l'+2*a+' -1v7l-'+2*a+' 1Z','#ed9e51')
+   stroke('M-'+a+' '+y+'l'+2*a+' -1','#ffe4a9',1.5)
+ }
+ group('oar',0,0,1,-39)
+ stroke('M0 -27V58','#502c22',5)
+ stroke('M0 -27V58','#ffda98',3)
+ path('M0 41 Q7 48 5 71 Q0 74 -5 71 Q-6 48 0 41','#ffcc76')
+ end();end();end()
+ // Each pad has its own anchor and depth relative to the flower.
+ for(const [x,y,r,a] of (m?[[278,25,42,23],[360,72,47,115]]:[[865,243,157,32],[1218,683,211,123]])){
+   group('pad',x,hero+y,r/100,a)
+   const leaf='M0 0L-23 -94 C-83 -85 -114 -28 -92 37 C-73 94 -8 111 52 86 C113 57 116 -75 11 -98Z'
+   path(leaf,'#809c44');stroke(leaf,'#dbdb87',2)
+   for(let j=1;j<12;j++){
+     const t=j*.52
+     cut(0,0,42*sin(t+.13),-42*cos(t+.13),88*sin(t),-88*cos(t),3,'#415f37')
+   }
+   end()
+ }
  // Overlapping translucent inks keep the folds of the flower graphic.
- group('pool',m?335:1332,hero+(m?24:405),m?.225:1)
+ group('pool',m?335:1332,hero+(m?24:405),m?.157:.69)
  s+='<g class="lotus" style="isolation:isolate">'
  const colors=['#ffa5a1','#f88195','#ed486d','#ff969c','#ee6981','#fb99aa','#ff778a','#ffb5ab']
  colors.forEach((ink,i)=>{
   group('axis',0,0,1,-144+i*45)
   s+='<g class="petal" style="mix-blend-mode:multiply">'
   path('M0 0C-230 -101 -269 -420 0 -662 C264 -404 222 -106 0 0',ink)
+  stroke('M0 -28 C-202 -136 -239 -404 0 -638 Q175 -452 148 -287','#cd394e',6)
+  for(const side of [-1,1]){
+    cut(side*13,-130,side*143,-270,side*51,-529,8,'#d93a61')
+    cut(side*29,-174,side*165,-261,side*106,-460,5,'#fff1cb')
+  }
   end();end()
  })
- oval(0,0,171,171,'#efa72c')
- end();end()
+ group('seed',0,0)
+ oval(0,0,139,139,'#ffbf48')
+ for(let j=0;j<16;j++){
+   const a=2.4*j,b=28*Math.sqrt(j)
+   oval(b*sin(a),b*cos(a),10,13,'#bd6624')
+ }
+ end();end();end()
  // One abstract hilsa in the outer margin of the project index.
- group('school',m?369:1340,F+(m?72:653),m?.18:.8,-6)
+ group('school',m?369:1340,F+(m?72:653),m?.065:.17,-6)
  s+='<g class="fish">'
  path('M0 -278Q-144 -346 -217 -543Q-34 -480 0 -360Q57 -510 208 -537Q134 -343 0 -278','#ef9948')
  path('M0 -335Q-416 24 0 427Q398 24 0 -335','#f9e9c6')
