@@ -265,3 +265,6 @@ body::before{background-position:center var(--river-shift,0px)}
   .river-scenes .river-print{position:fixed;inset:0;contain:strict}
   .river-scenes::after{position:fixed;inset:0}
 }
+@media(max-width:768px) and (min-height:521px){
+  .river-scenes .work-pin{gap:min(9cqw,5svh)}
+}

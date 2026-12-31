@@ -59,6 +59,9 @@ function preparePrint(svg) {
     const [tail,,,fin] = body.children
     return {body,tail,fin,lag,lane,size}
   })
+  const title=work.querySelector('.work-title')
+  const track=work.querySelector('.track')
+  let previousCard=0,turn=1,heading=1
   const estuary = svg.querySelector('.delta')
   const make = name=>document.createElementNS(svg.namespaceURI,name)
   const reveal = make('clipPath')
@@ -88,10 +91,10 @@ function preparePrint(svg) {
     const view = h*u, scroll = (-top.top-galleryOffset-cameraLag)*u, origin = top.height*u
     const workY = (index.top-top.top)*u, mouth = (delta.top-top.top-galleryDistance)*u
     const flowerY = origin+(phone?39:322)
-    const arrival = Math.max(origin*.32,flowerY-view*.68)
-    const opened = Math.min(arrival+view*.54,flowerY-view*.115)
-    const sail = smooth(scroll/arrival)
-    const bloom = smooth((scroll-arrival)/(opened-arrival))
+    const arrival=Math.max(1,origin-Math.max(0,(view-pool.height*u)/2))
+    const sail=smooth(approach/.57)
+    const bloom=smooth((approach-.49)/.49)
+    const opened=arrival*.98
     // Move the current in shallow layers, then let the ocean take over.
     let flowX=0,flowY=0
     if(delta.top+cameraLag>0){
@@ -110,14 +113,14 @@ function preparePrint(svg) {
         patch.setAttribute('transform',`skewX(${5*wind+4*sail}) translate(0 ${-sail*(3+1.2*(i%4))})`)
       })
       banks.forEach(([node,base],i)=>{
-        const sway=(i===0 ? 1 : -1)*(sin(time*.72+i)-dive*14)
+        const sway=(i===0 ? 1 : -1)*(sin(time*.72+i)-sin(PI*sail)*5)
         node.setAttribute('transform',base+' translate('+(phone?1:3)*sway+' 0)')
       })
     }
     if(pool.top+cameraLag > -(phone?230:1100)/u || !seedHead.hasAttribute('transform')){
       const depth=Math.max(-1,Math.min(1,(scroll+view*.5-flowerY)/view))
       pads.forEach(([pad,base],i)=>{
-        const dx=sin(time*.63+2*i)*(phone?3:11)+dive*(i?1:-1)*(phone?9:44)
+        const dx=sin(time*.63+2*i)*(phone?3:11)+sin(PI*bloom)*(i?1:-1)*(phone?6:26)
         const dy=(depth*(i?47:32)+cos(time*.7+i)*7)*(phone?.22:1)
         pad.setAttribute('transform',`translate(${dx} ${dy}) ${base} rotate(${depth*(i?-13:17)+3*sin(time*.57+i)})`)
       })
@@ -159,6 +162,16 @@ function preparePrint(svg) {
     const pass=unit((scroll-start+galleryOffset*u*.32)/(swimEnd-start+galleryDistance*u*.32))
     school.style.display = pass>0 && pass<1 ? '' : 'none'
     if(pass>0 && pass<1){
+      // The same school leaves the vertical current, swims through the
+      // water above the paper edges and rejoins the stream at the delta.
+      const pinY=workY+(work.querySelector('.work-pin').offsetHeight*u-view)/2
+      const inStream=smooth(1-Math.abs(scroll-pinY)/(.49*view))
+      const movement=cardPosition-previousCard
+      if(Math.abs(movement)>.001) turn=movement>0?1:-1
+      previousCard=cardPosition
+      heading+=(turn-heading)*.23
+      const titleEnd=title.getBoundingClientRect().bottom
+      const waterline=(titleEnd+track.getBoundingClientRect().top)*.5*u+scroll
       const lagMax=swimmers[swimmers.length-1].lag
       const lead=routeStart+(routeEnd-routeStart+lagMax)*pass
       swimmers.forEach(({body,tail,fin,lag,lane,size},i)=>{
@@ -170,12 +183,21 @@ function preparePrint(svg) {
         const angle=Math.atan2(a.x-b.x,b.y-a.y)
         const narrow=phone?1-smooth((p.y-workY+45)/80)*smooth((workY+185-p.y)/65):0
         const offset=(phone?0:18)+(lane+sin(beat*.53)*(phone?2:6))*(1-.78*narrow)
-        const x=p.x+offset*cos(angle)+flowX
-        const y=p.y+offset*sin(angle)+flowY
+        const currentX=p.x+offset*cos(angle)+flowX
+        const currentY=p.y+offset*sin(angle)+flowY
+        const follow=cardPosition-(i*.018)*turn
+        const column=[0,.88,1.12,1.83,2.55][i]
+        const spacing=phone?28:84
+        const arcX=width*(.80-.15*follow)+(column-1.2)*spacing*heading
+        const arcY=waterline+(phone?4:15)*sin(PI*(arcX/width-.5))**2
+        const dart=sin(beat*.6)*(phone?2:5)
+        const x=currentX+(arcX-currentX+cos(time*.71+i*.7)*spacing*.21)*inStream
+        const y=currentY+(arcY-currentY+lane*(phone?.59:.66)+dart)*inStream
+        const facing=angle*180/PI+(heading*90-angle*180/PI)*inStream
         const edge=smooth(Math.min(d-routeStart,routeEnd-d)/(phone?68:158))
-        const scale=size*edge*(1-.37*narrow)
-        body.setAttribute('transform',`translate(${x} ${y}) rotate(${angle*180/PI+3*sin(beat)}) scale(${scale})`)
-        tail.setAttribute('transform',`rotate(${16*sin(beat)} 0 -310)`)
+        const scale=size*((1-inStream)*edge*(1-.37*narrow)+inStream*(phone?.56:.62))
+        body.setAttribute('transform',`translate(${x} ${y}) rotate(${facing+5*sin(beat)}) scale(${scale})`)
+        tail.setAttribute('transform',`rotate(${(16+Math.min(15,Math.abs(movement)*130))*sin(beat)} 0 -310)`)
         fin.setAttribute('transform',`rotate(${10*sin(beat+1)} -28 104)`)
       })
     }
@@ -284,7 +306,7 @@ function touchWater(event){
 window.addEventListener('pointermove',touchWater,{passive:true})
 window.addEventListener('pointerdown',touchWater,{passive:true})
 
-let galleryDistance=0, galleryOffset=0, cameraLag=0, dive=0
+let galleryDistance=0, galleryOffset=0, cameraLag=0, approach=0, cardPosition=0
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const plate = document.createElement('div')
 plate.className = 'river-print'
@@ -364,6 +386,7 @@ function projectArc(){
   const stride=()=>narrow.matches?1.105:1.17
   narrow.addEventListener('change',render)
   function render(){
+    cardPosition=position
     cards.forEach((card,i)=>{
       const d=wrap(i-position)
       card.style.setProperty('--drift', (reduced.matches?0:Math.max(-1,Math.min(1,d))*3.8)+'%')
@@ -545,8 +568,7 @@ function riverScenes(stops){
     section,
     nodes:Array.from(i===2?section.querySelector('.work-pin').children:section.children)
   }))
-  // The lens travels in print coordinates. The foreground stays in screen
-  // coordinates, so headings can resolve independently of the camera bearing.
+  // Text and river share a single softly damped scroll position.
   let frame=0,lastTime=0,eye=null,speed=0
   const clamp=v=>Math.min(1,Math.max(0,v))
   const ease=v=>clamp(v)**2*(3-2*clamp(v))
@@ -570,67 +592,43 @@ function riverScenes(stops){
     const dt=Math.max(0,(now-lastTime)/1000)
     lastTime=now
     if(eye===null || Math.abs(y-eye)>1.6*h){eye=y;speed=0}
-    const rate=phone?7.3:5.4
+    const rate=phone?13:10
     const decay=Math.exp(-rate*dt)
     const offset=eye-y
     const impulse=speed+rate*offset
-    const limit=h*dt*(phone?1.32:1.06)
+    const limit=h*dt*1.95
     eye+=Math.max(-limit,Math.min(limit,y+(offset+impulse*dt)*decay-eye))
     speed=(speed-rate*impulse*dt)*decay
     if(Math.abs(eye-y)<.45 && Math.abs(speed)<4){eye=y;speed=0}
     else frame=requestAnimationFrame(paint)
     cameraLag=y-eye
-    let crossing=-1,progress=0
+    approach=clamp(1-(ranges[1][0]+cameraLag)/Math.max(1,ranges[1][0]-ranges[0][1]))
     groups.forEach(({nodes},i)=>{
       const [start,end]=ranges[i]
       const enter=i>0?Math.max(0,start+cameraLag):0
       const leave=i<4?Math.max(0,-end-cameraLag):0
       const span=enter?start-ranges[i-1][1]:leave?ranges[i+1][0]-end:h
       const ratio=clamp((enter+leave)/Math.max(1,span))
-      if(leave && ratio<1){crossing=i;progress=ratio}
       const dir=enter?1:-1
-      // Hold the words still, clear the frame for the close-up, then
-      // introduce the new heading before its supporting text.
+      // Let the content drift downstream with its illustration.
       const lock=i===2?Math.max(start,Math.min(0,end)):enter?start:leave?end:0
       nodes.forEach((node,j)=>{
         const lag=dir===1?Math.min(3,j)*.017:0
-        const k=ease((ratio+lag-.055)/.29)
-        const shift=k===1?0:-lock+dir*k*22
+        const k=ease((ratio+lag-.065)/(i===1 && enter?.50:.55))
+        const shift=k===1?0:-lock*.74+cameraLag*.26
         if(node._motion===k && node._shift===shift) return
         node._motion=k
         node._shift=shift
         node.style.opacity=k?String(1-k):''
-        node.style.transform=shift||k<1 && k>0?'translate3d(0,'+shift+'px,0) scale('+(1-.025*k)+')':''
+        node.style.transform=shift?'translate3d('+((i===1 && enter)?-k*28:0)+'px,'+shift+'px,0)':''
         node.style.pointerEvents=k>.85?'none':''
       })
     })
 
-    // Follow the bow, swing around the bloom, ride the school into the
-    // branch, then lift away from the sandbars to uncover the sea.
-    const t=progress
-    dive=Math.sin(Math.PI*t)**2
+    // Keep the water level. Only the boat, petals, school and currents
+    // change direction; the reading plane stays upright throughout.
     const px=w/(phone?390:1440)
-    const origin=boxes[0].height
-    const pool=origin+(phone?39:322)*px
-    const mouth=boxes[3].top+scrollY-galleryDistance
-    let x=w/2, cy=eye+h/2, zoom=1,roll=0,pitch=0
-    if(crossing>=0){
-      const shots=[
-        [phone?265:922,pool-(phone?44:154)*px,phone?1.94:2.22,-19],
-        [phone?335:1240,boxes[2].top+scrollY+(phone?35:-18)*px,phone?2.12:2.45,27],
-        [phone?331:1100,mouth+45*px,phone?1.82:2,-24],
-        [phone?252:775,boxes[4].top+scrollY-galleryDistance-95*px,phone?1.56:1.76,16]
-      ]
-      const [ax,ay,magnification,bearing]=shots[crossing]
-      const sweep=dive*(2*t-1)
-      x+=(ax*px-x)*dive+w*.18*sweep
-      cy+=(ay-cy)*dive+h*.22*sweep
-      zoom+=dive*(magnification-1)
-      roll=bearing*(phone?.58:1)*(dive+1.25*sweep)
-      pitch=(phone?12:22)*dive
-    }
-    // Keep the camera plane centered on the subject. The perspective
-    // origin moves with it, while the page grain remains at screen scale.
+    const cy=eye+h/2
     const svg=plate.firstElementChild
     if(svg){
       // Render only the slice of the long SVG near the camera. All art,
@@ -642,9 +640,7 @@ function riverScenes(stops){
         svg.setAttribute('viewBox',box)
         svg.style.height=height+'px'
       }
-      cy-=slice
-      svg.style.transformOrigin=x+'px '+cy+'px'
-      svg.style.transform='translate3d('+(w/2-x)+'px,'+(h/2-cy)+'px,0) perspective('+Math.round(Math.max(w,h)*1.9)+'px) rotateX('+pitch+'deg) rotateZ('+roll+'deg) scale('+zoom+')'
+      svg.style.transform='translate3d(0,'+(slice-eye)+'px,0)'
     }
   }
   function refresh(){
@@ -657,7 +653,7 @@ function riverScenes(stops){
     cancelAnimationFrame(frame)
     frame=0
     eye=null
-    speed=cameraLag=dive=0
+    speed=cameraLag=approach=0
     if(!reduced.matches) return paint(performance.now())
     groups.forEach(({nodes})=>nodes.forEach(node=>{
       node.style.opacity=node.style.transform=node.style.pointerEvents=''
