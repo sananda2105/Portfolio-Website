@@ -251,15 +251,12 @@ body::before{background-position:center var(--river-shift,0px)}
   }
   .river-scenes #top{scroll-snap-align:start}
   .river-scenes #contact{scroll-snap-align:end}
-  .river-scenes .river-print svg{
-    transform-origin:58% var(--eye,50%);
-    transform:translateY(var(--river-shift,0px)) scale(var(--zoom,1))
-  }
+  .river-scenes .river-print svg{will-change:transform}
   .river-scenes :is(.identity,#about>*,.work-pin>*,#process>*,#contact>*){
-    transform-origin:50% 50%;transition:opacity 110ms linear,transform 140ms ease-out
+    transform-origin:50% 50%
   }
-  .river-scenes :is(#about,#contact,.work-pin):focus-within>*,
-  .river-scenes .identity:focus-within{opacity:1!important;transform:none!important}
+  .river-scenes :is(#about,#contact,.work-pin):has(:focus-visible)>*,
+  .river-scenes .identity:has(:focus-visible){opacity:1!important;transform:none!important}
 }
 .river-scenes #work{overflow-x:clip}
 .river-scenes .work-pin>.catalog{transform-origin:center}
