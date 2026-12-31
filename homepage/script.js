@@ -149,8 +149,7 @@ function preparePrint(svg) {
         const cup=i>=3 && i<=5
         const reach=cup ? (i===4?.45:.36) : 0
         const spread=cup ? .27 : 0
-        card.style.setProperty('--drift', (reduced.matches?0:Math.max(-1,Math.min(1,d))*3.8)+'%')
-      const tilt=(i-4)*19
+        const tilt=(i-4)*19
         petal.parentNode.setAttribute('transform',`translate(0 ${112*folded}) rotate(${tilt*folded+angle*k+2*breath})`)
         petal.setAttribute('transform',`scale(${spread*folded+k} ${reach*folded+k*(1+.016*breath)})`)
       })
@@ -532,30 +531,7 @@ function projectArc(){
     glide(i)
   }
   window.addEventListener('scroll',()=>syncGallery(),{passive:true})
-  // A rapid wheel burst can cross multiple native snap points on desktop.
-  // Cap only the excess. Touch, keyboard, zoom and normal scroll stay native.
-  let wheelTime=-Infinity,wheelDir=0,boundary,stopTime=0
-  window.addEventListener('wheel',event=>{
-    if(reduced.matches || event.ctrlKey || !event.cancelable || !event.deltaY) return
-    const dir=Math.sign(event.deltaY)
-    const y=scrollY
-    const now=performance.now()
-    const end=startY+galleryDistance
-    if(dir!==wheelDir || now-wheelTime>190 || boundary===undefined || (stopTime && now-stopTime>720)){
-      stopTime=0
-      const from=(y-startY)/step
-      const i=dir>0?Math.floor(from+.01)+1:Math.ceil(from-.01)-1
-      boundary=dir>0?(y>=end-2?undefined:Math.max(startY,startY+i*step))
-                    :(y<=startY+2?undefined:Math.min(end,startY+i*step))
-    }
-    wheelTime=now
-    wheelDir=dir
-    const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?viewportHeight:1)
-    if(boundary===undefined || (y+delta-boundary)*dir<0) return
-    event.preventDefault()
-    if(!stopTime) stopTime=now
-    if((boundary-y)*dir>1) window.scrollTo(0,boundary)
-  },{passive:false})
+  riverScenes(stops)
   window.addEventListener('pageshow',measure)
   new ResizeObserver(measure).observe(pin)
   window.addEventListener('resize',()=>{
@@ -563,5 +539,97 @@ function projectArc(){
   })
   document.fonts.ready.then(measure)
   measure()
+}
+// The print keeps travelling while the foreground changes at each bend.
+// Read the original section rectangles, never a transformed text rectangle.
+function riverScenes(stops){
+  const sections=['top','about','work','process','contact'].map(id=>document.getElementById(id))
+  const groups=sections.map((section,i)=>({
+    section,
+    nodes:Array.from(i===2?section.querySelector('.work-pin').children:section.children)
+  }))
+  let frame=0
+  function paint(){
+    frame=0
+    const h=document.documentElement.clientHeight
+    const boxes=sections.map(node=>node.getBoundingClientRect())
+    let passing=0
+    groups.forEach(({section,nodes},i)=>{
+      const {top,bottom,height}=boxes[i]
+      // Leave long chapters readable until their final lines reach the viewport.
+      const room=Math.max(0,(h-height)/2)
+      const enter=Math.max(0,top-room)
+      const leave=Math.max(0,h-room-bottom)
+      const distance=i===0?leave:i===4?enter:Math.max(enter,leave)
+      const ratio=Math.min(1,distance/(h-room))
+      passing=Math.max(passing,Math.sin(Math.PI*ratio))
+      const direction=enter>leave?1:-1
+      nodes.forEach((node,j)=>{
+        const lag=direction>0?j*.018:0
+        const t=Math.max(0,Math.min(1,(ratio-.1+lag)/.68))
+        const k=t*t*(3-2*t)
+        if(node._motion===k && node._direction===direction) return
+        node._motion=k
+        node._direction=direction
+        node.style.opacity=k?String(1-k):''
+        node.style.transform=k?'translate3d(0,'+(-direction*k*Math.min(h*.20,170))+'px,0) scale('+(1-direction*.045*k)+')':''
+        node.style.pointerEvents=k>.92?'none':''
+      })
+    })
+    // Zoom towards the water during the crossing, settling at true print size.
+    plate.style.setProperty('--eye',(-boxes[0].top-galleryOffset+h*.5)+'px')
+    plate.style.setProperty('--zoom',1+passing*.064)
+  }
+  function refresh(){
+    if(!reduced.matches && !frame) frame=requestAnimationFrame(paint)
+  }
+  function motion(){
+    cancelAnimationFrame(frame)
+    frame=0
+    if(!reduced.matches) return paint()
+    groups.forEach(({nodes})=>nodes.forEach(node=>{
+      node.style.opacity=node.style.transform=node.style.pointerEvents=''
+      delete node._motion
+    }))
+  }
+  reduced.addEventListener('change',motion)
+  window.addEventListener('scroll',refresh,{passive:true})
+  window.addEventListener('resize',refresh)
+  window.addEventListener('pageshow',refresh)
+  new ResizeObserver(refresh).observe(document.body)
+  document.body.classList.add('river-scenes')
+  motion()
+
+  // Wheel gestures move one chapter or project. Tall chapters retain their
+  // native reading range. Touch and keyboard use the same CSS snap points.
+  let last=0,sign=0,until=0
+  window.addEventListener('wheel',e=>{
+    if(!e.cancelable || e.ctrlKey || reduced.matches || !e.deltaY || Math.abs(e.deltaX)>Math.abs(e.deltaY)) return
+    const dir=Math.sign(e.deltaY),now=performance.now()
+    const momentum=dir===sign && now-last<155 && now<until+380
+    last=now
+    if(dir===sign && (now<until || momentum)){e.preventDefault();return}
+    sign=dir
+    until=0
+    const h=document.documentElement.clientHeight
+    const bottom=document.documentElement.scrollHeight-h
+    const points=[]
+    for(const section of sections){
+      if(section.id==='work'){
+        for(const stop of stops) points.push(scrollY+stop.getBoundingClientRect().top)
+        continue
+      }
+      const box=section.getBoundingClientRect()
+      if(box.height>h+2){
+        if(dir>0 && box.top<=2 && box.bottom>h+2 || dir<0 && box.bottom>=h-2 && box.top< -2) return
+        points.push(scrollY+box.top,scrollY+box.bottom-h)
+      }else points.push(section.id==='top'?0:section.id==='contact'?bottom:scrollY+box.top+(box.height-h)/2)
+    }
+    const next=(dir>0?points:points.reverse()).find(y=>(y-scrollY)*dir>2)
+    if(next===undefined || Math.abs(next-scrollY)<30) return
+    e.preventDefault()
+    until=now+640
+    window.scrollTo({top:next,behavior:'smooth'})
+  },{passive:false})
 }
 projectArc()

@@ -242,3 +242,22 @@ body::before{background-position:center var(--river-shift,0px)}
   .work-title h2{margin:0}
   .work-title p{font-size:12px}
 }
+
+/* One continuous print, with reading positions along its course. */
+@media(prefers-reduced-motion:no-preference){
+  html:has(body.river-scenes){scroll-snap-type:y mandatory}
+  .river-scenes :is(#top,#about,#process,#contact){
+    scroll-snap-align:center;scroll-snap-stop:always
+  }
+  .river-scenes #top{scroll-snap-align:start}
+  .river-scenes #contact{scroll-snap-align:end}
+  .river-scenes .river-print svg{
+    transform-origin:58% var(--eye,50%);
+    transform:translateY(var(--river-shift,0px)) scale(var(--zoom,1))
+  }
+  .river-scenes :is(.identity,#about>*,.work-pin>*,#process>*,#contact>*){
+    transform-origin:50% 50%;transition:opacity 110ms linear,transform 140ms ease-out
+  }
+  .river-scenes :is(#about,#contact,.work-pin):focus-within>*,
+  .river-scenes .identity:focus-within{opacity:1!important;transform:none!important}
+}
