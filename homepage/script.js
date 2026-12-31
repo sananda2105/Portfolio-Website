@@ -553,15 +553,21 @@ function riverScenes(stops){
     frame=0
     const h=document.documentElement.clientHeight
     const boxes=sections.map(node=>node.getBoundingClientRect())
+    // Normalize each crossing against its two real resting positions.
+    // The opening is top-aligned and the ocean rests at the document end.
+    const ranges=boxes.map(({top,bottom,height},i)=>{
+      if(i===2) return [stops[0].getBoundingClientRect().top,stops.at(-1).getBoundingClientRect().top]
+      if(height>=h) return [top,bottom-h]
+      const center=i===0?top:i===4?bottom-h:top+(height-h)/2
+      return [center,center]
+    })
     let passing=0
-    groups.forEach(({section,nodes},i)=>{
-      const {top,bottom,height}=boxes[i]
-      // Leave long chapters readable until their final lines reach the viewport.
-      const room=Math.max(0,(h-height)/2)
-      const enter=Math.max(0,top-room)
-      const leave=Math.max(0,h-room-bottom)
-      const distance=i===0?leave:i===4?enter:Math.max(enter,leave)
-      const ratio=Math.min(1,distance/(h-room))
+    groups.forEach(({nodes},i)=>{
+      const [start,end]=ranges[i]
+      const enter=i>0?Math.max(0,start):0
+      const leave=i<4?Math.max(0,-end):0
+      const span=enter?start-ranges[i-1][1]:leave?ranges[i+1][0]-end:h
+      const ratio=Math.min(1,(enter+leave)/Math.max(1,span))
       passing=Math.max(passing,Math.sin(Math.PI*ratio))
       const direction=enter>leave?1:-1
       nodes.forEach((node,j)=>{
@@ -572,7 +578,7 @@ function riverScenes(stops){
         node._motion=k
         node._direction=direction
         node.style.opacity=k?String(1-k):''
-        node.style.transform=k?'translate3d(0,'+(-direction*k*Math.min(h*.20,170))+'px,0) scale('+(1-direction*.045*k)+')':''
+        node.style.transform=k?'translate3d(0,'+(-direction*k*Math.min(h*.20,170))+'px,0) scale('+(1-(direction>0?.045:.015)*k)+')':''
         node.style.pointerEvents=k>.92?'none':''
       })
     })

@@ -261,3 +261,6 @@ body::before{background-position:center var(--river-shift,0px)}
   .river-scenes :is(#about,#contact,.work-pin):focus-within>*,
   .river-scenes .identity:focus-within{opacity:1!important;transform:none!important}
 }
+.river-scenes #work{overflow-x:clip}
+.river-scenes .work-pin>.catalog{transform-origin:center}
+.river-scenes #contact{overflow-x:clip}
