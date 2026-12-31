@@ -261,3 +261,7 @@ body::before{background-position:center var(--river-shift,0px)}
 .river-scenes #work{overflow-x:clip}
 .river-scenes .work-pin>.catalog{transform-origin:center}
 .river-scenes #contact{overflow-x:clip}
+@media(prefers-reduced-motion:no-preference){
+  .river-scenes .river-print{position:fixed;inset:0;contain:strict}
+  .river-scenes::after{position:fixed;inset:0}
+}

@@ -77,15 +77,12 @@ function preparePrint(svg) {
   const drift = (node,x,y,a=0)=>node.setAttribute('transform',`translate(${x} ${y}) rotate(${a})`)
   // Align the waterline to the document even when text wraps differently.
   const originalHeight = svg.viewBox.baseVal.height
-  let lastHeight = originalHeight
+
   return time=>{
     const h = document.documentElement.clientHeight
     const [top,pool,index,delta,sea] = [hero,about,work,process,contact].map(el=>el.getBoundingClientRect())
     const full = Math.round((sea.bottom-top.top-galleryDistance)*width/top.width)
-    if(full !== lastHeight){
-      svg.setAttribute('viewBox',`0 0 ${width} ${full}`)
-      lastHeight = full
-    }
+
     // Measure all cues in print coordinates so the timeline also works in reverse.
     const u = width/top.width
     const view = h*u, scroll = (-top.top-galleryOffset-cameraLag)*u, origin = top.height*u
@@ -238,7 +235,7 @@ function riverRipples(svg) {
     const point = new DOMPoint(x,y)
     const local = node=>point.matrixTransform(node.getScreenCTM().inverse())
     const p = local(svg)
-    if(p.x<0 || p.x>svg.viewBox.baseVal.width || p.y<0 || p.y>svg.viewBox.baseVal.height) return
+    if(p.x<0 || p.x>svg.viewBox.baseVal.width || p.y<0 || p.y>svg.viewBox.baseVal.y+svg.viewBox.baseVal.height) return
     if(banks.some(path=>path.isPointInFill(local(path)))) return
     const q = local(delta)
     if(front.isPointInFill(q) && shore.isPointInFill(q) && !channels.some(path=>path.isPointInFill(q))) return
@@ -570,7 +567,7 @@ function riverScenes(stops){
     const y=-boxes[0].top-galleryOffset
     // Critically damped tracking keeps the path continuous across wheel
     // pulses, inertial swipes, short reversals and the pinned project strip.
-    const dt=Math.min(.064,Math.max(0,(now-lastTime)/1000))
+    const dt=Math.max(0,(now-lastTime)/1000)
     lastTime=now
     if(eye===null || Math.abs(y-eye)>1.6*h){eye=y;speed=0}
     const rate=phone?7.3:5.4
@@ -596,8 +593,8 @@ function riverScenes(stops){
       // introduce the new heading before its supporting text.
       const lock=i===2?Math.max(start,Math.min(0,end)):enter?start:leave?end:0
       nodes.forEach((node,j)=>{
-        const lag=dir===1?Math.min(3,j)*.034:0
-        const k=ease((ratio+lag-.055)/.36)
+        const lag=dir===1?Math.min(3,j)*.017:0
+        const k=ease((ratio+lag-.055)/.29)
         const shift=k===1?0:-lock+dir*k*22
         if(node._motion===k && node._shift===shift) return
         node._motion=k
@@ -636,12 +633,25 @@ function riverScenes(stops){
     // origin moves with it, while the page grain remains at screen scale.
     const svg=plate.firstElementChild
     if(svg){
+      // Render only the slice of the long SVG near the camera. All art,
+      // hit testing and motion still share the original map coordinates.
+      const height=Math.ceil(h*1.65+w*.52)
+      const slice=Math.floor((cy-height/2)/128)*128
+      const box=[0,slice/px,svg.viewBox.baseVal.width,height/px].join(' ')
+      if(svg.getAttribute('viewBox')!==box){
+        svg.setAttribute('viewBox',box)
+        svg.style.height=height+'px'
+      }
+      cy-=slice
       svg.style.transformOrigin=x+'px '+cy+'px'
-      svg.style.transform='translate3d('+(w/2-x)+'px,'+(scrollY+h/2-cy)+'px,0) perspective('+Math.round(Math.max(w,h)*1.9)+'px) rotateX('+pitch+'deg) rotateZ('+roll+'deg) scale('+zoom+')'
+      svg.style.transform='translate3d('+(w/2-x)+'px,'+(h/2-cy)+'px,0) perspective('+Math.round(Math.max(w,h)*1.9)+'px) rotateX('+pitch+'deg) rotateZ('+roll+'deg) scale('+zoom+')'
     }
   }
   function refresh(){
-    if(!reduced.matches && !frame) frame=requestAnimationFrame(paint)
+    if(!reduced.matches && !frame){
+      lastTime=performance.now()
+      frame=requestAnimationFrame(paint)
+    }
   }
   function motion(){
     cancelAnimationFrame(frame)
